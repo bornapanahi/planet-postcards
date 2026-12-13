@@ -84,4 +84,7 @@ def get_refresh():
     downloaded = datetime.fromisoformat(refresh["downloaded_at"])
     # e.g. "13 December 2026". Written this way so it works on Windows too.
     refresh["date_text"] = f"{downloaded.day} {downloaded:%B %Y}"
+    # The same date in postmark style, e.g. "13 DEC" and "2026".
+    refresh["postmark_day"] = f"{downloaded.day} {downloaded:%b}".upper()
+    refresh["postmark_year"] = str(downloaded.year)
     return refresh

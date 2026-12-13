@@ -84,7 +84,8 @@ class PageTests(unittest.TestCase):
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn("Wish you were there.", page)
         self.assertIn("Every confirmed world beyond our sun", page)
-        self.assertIn("featured planet", page)
+        self.assertIn("Today's postcard", page)
+        self.assertIn("13 DEC", page)                   # the postmark
         self.assertIn('href="/surprise"', page)
         self.assertIn("Data last refreshed from NASA", page)
         self.assertIn("13 December 2026", page)

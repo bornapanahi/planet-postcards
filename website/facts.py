@@ -446,14 +446,13 @@ def discovery_facts(p):
 
 
 def quick_facts(p):
-    """Three short highlights for the top of the page, only from known values."""
+    """Short highlights for the message side of the postcard, only from known values."""
     chips = []
     if p.get("radius_earth") is not None:
         chips.append(times_earth(p["radius_earth"], "size"))
     if p.get("orbital_period_days") is not None:
         chips.append(year_length(p["orbital_period_days"]))
-    if p.get("distance_pc") is not None:
-        chips.append(f"{plural(p['distance_pc'] * LIGHT_YEARS_PER_PARSEC, 'light-year')} away")
+    # (The distance is not repeated here: the postcard's address shows it.)
     return chips
 
 
@@ -461,12 +460,14 @@ def build_planet_page(planet):
     """Everything the planet page template needs, in display order."""
     return {
         "quick_facts": quick_facts(planet),
+        "light_years": (None if planet.get("distance_pc") is None
+                        else plural(planet["distance_pc"] * LIGHT_YEARS_PER_PARSEC, "light-year")),
         "nasa_url": nasa_page_url(planet["name"]),
         "sections": [
-            {"title": "The planet", "facts": planet_facts(planet)},
-            {"title": "Its orbit", "facts": orbit_facts(planet)},
-            {"title": "Its host star", "facts": star_facts(planet)},
-            {"title": "Where it is", "facts": location_facts(planet)},
-            {"title": "Discovery", "facts": discovery_facts(planet)},
+            {"title": "The planet itself", "facts": planet_facts(planet)},
+            {"title": "Its year and orbit", "facts": orbit_facts(planet)},
+            {"title": f"Its star, {planet.get('host_star') or 'unnamed'}", "facts": star_facts(planet)},
+            {"title": "How far, and who's nearby", "facts": location_facts(planet)},
+            {"title": "How it was found", "facts": discovery_facts(planet)},
         ],
     }

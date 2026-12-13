@@ -1,26 +1,48 @@
 {% extends "base.html" %}
+{% import "_postcard.html" as pc %}
 
 {% block title %}{{ planet.name }} · Planet Postcards{% endblock %}
-{% block description %}Facts about the exoplanet {{ planet.name }} in Earth terms, from NASA Exoplanet Archive data.{% endblock %}
+{% block description %}{{ planet.name }}, an exoplanet orbiting {{ planet.host_star or "an unnamed star" }}: every NASA Exoplanet Archive value, in Earth terms, with sources.{% endblock %}
 
 {% block content %}
 <article class="planet">
-  <header class="planet-header">
-    <p class="eyebrow">Postcard from</p>
-    <h1>{{ planet.name }}</h1>
-    <p class="planet-star">An exoplanet orbiting the star {{ planet.host_star or "(unnamed)" }}</p>
 
-    {% if planet.is_disputed %}
-    <p class="notice">
-      Heads up: some published studies question whether this planet really exists.
-    </p>
-    {% endif %}
-
-    {% if page.quick_facts %}
-    <ul class="quick-facts">
-      {% for chip in page.quick_facts %}<li>{{ chip }}</li>{% endfor %}
-    </ul>
-    {% endif %}
+  {# ---- The postcard: a picture on the front, a short message on the back ---- #}
+  <header class="airmail planet-card">
+    <div class="postcard-full">
+      <div class="pc-front">
+        <p class="pc-greeting">Greetings from</p>
+        <h1 class="pc-place">{{ planet.name }}</h1>
+        {{ pc.planet_dot(color, "planet-dot-big") }}
+        <p class="visual-note">Illustration colored by its estimated temperature. Not a photo.</p>
+      </div>
+      <div class="pc-back paper">
+        <div class="pc-message">
+          {% if planet.is_disputed %}
+          <p class="notice">Disputed: some published studies question whether this planet exists.</p>
+          {% endif %}
+          {% if page.quick_facts %}
+          <ul class="pc-quick">
+            {% for chip in page.quick_facts %}<li>{{ chip }}.</li>{% endfor %}
+          </ul>
+          {% else %}
+          <p class="pc-detail">NASA's archive has very little on this one yet. What it does have is below.</p>
+          {% endif %}
+          <p class="pc-signoff">Wish you were there.</p>
+        </div>
+        <div class="pc-address">
+          <div class="pc-stamp-corner">
+            {{ pc.stamp(color, planet.discovery_year or "", planet.discovery_method or "") }}
+            {{ pc.postmark(refresh, "pm-planet") }}
+          </div>
+          <ul class="pc-lines">
+            <li>{{ planet.name }}</li>
+            <li>c/o {{ planet.host_star or "an unnamed star" }}</li>
+            {% if page.light_years %}<li>{{ page.light_years }} from Earth</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
   </header>
 
   <aside class="legend" aria-label="What the labels mean">
@@ -63,10 +85,11 @@
 
   <footer class="planet-sources">
     <p>
-      All numbers come from the NASA Exoplanet Archive{% if refresh %}, data last refreshed
+      Every number on this page comes from the NASA Exoplanet Archive{% if refresh %}, last refreshed
       {{ refresh.date_text }}{% endif %}.
-      <a href="{{ page.nasa_url }}" rel="noopener">See {{ planet.name }} on the NASA Exoplanet Archive</a>.
+      <a href="{{ page.nasa_url }}" rel="noopener">Read {{ planet.name }}'s full entry on the archive</a>.
     </p>
+    <p><a class="button-stamp perf" href="{{ url_for('pages.surprise') }}"><span>Send me somewhere else</span></a></p>
   </footer>
 </article>
 {% endblock %}
