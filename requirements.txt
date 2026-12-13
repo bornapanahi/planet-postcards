@@ -1,0 +1,3 @@
+# The data pipeline only uses Python's built-in libraries.
+# Flask is for the website, which comes next.
+Flask>=3.1

@@ -1,0 +1,19 @@
+# Python's compiled files and caches
+__pycache__/
+*.pyc
+
+# Virtual environment (each computer makes its own)
+.venv/
+venv/
+
+# Data made by the pipeline. Anyone can rebuild it by running the pipeline,
+# so it doesn't belong in Git.
+data/planets.db
+data/planets.db.tmp
+data/raw/
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
