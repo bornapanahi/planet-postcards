@@ -16,7 +16,7 @@ How a record works:
 from datetime import date, datetime, timezone
 
 from . import db
-from .facts import location_facts, orbit_facts, planet_facts
+from .facts import discovery_facts, location_facts, orbit_facts, planet_facts
 
 # Each record: which column to sort by, which way, which fact to show,
 # and the hand-written title. `facts` is the facts.py function that builds
@@ -47,10 +47,41 @@ RECORDS = {
         "facts": planet_facts, "label": "Bulk density",
         "title": "The lowest-density known exoplanet",
     },
+    "coldest": {
+        "column": "temperature_k", "highest": False,
+        "facts": planet_facts, "label": "Equilibrium temperature",
+        "title": "The coldest known exoplanet",
+    },
+    "smallest": {
+        "column": "radius_earth", "highest": False,
+        "facts": planet_facts, "label": "Radius",
+        "title": "The smallest known exoplanet",
+    },
+    "farthest": {
+        "column": "distance_pc", "highest": True,
+        "facts": location_facts, "label": "Distance from Earth",
+        "title": "The most distant known exoplanet",
+    },
+    "longest_year": {
+        "column": "orbital_period_days", "highest": True,
+        "facts": orbit_facts, "label": "Orbital period",
+        "title": "The longest known orbital period",
+    },
+    # Many planets are announced in the same month, so this one is "among"
+    # the newest: the latest publication month, with ties settled by name.
+    "newest": {
+        "column": "discovery_pubdate", "highest": True,
+        "facts": discovery_facts, "label": "Discovery year",
+        "title": "Among the newest confirmed exoplanets",
+    },
 }
 
-# The home page's featured planet changes once a day, cycling through these.
-FEATURED_ROTATION = ["closest", "hottest", "shortest_year", "biggest"]
+# The home page's featured planet changes once a day, cycling through these
+# (9 days before it repeats). Opposites are spread apart so two days in a row
+# feel different. "least_dense" is left out because it always has its own
+# Weird worlds postcard further down the page.
+FEATURED_ROTATION = ["closest", "hottest", "smallest", "longest_year", "newest",
+                     "farthest", "coldest", "biggest", "shortest_year"]
 
 WATER_DENSITY = 1.0  # g/cm^3
 
