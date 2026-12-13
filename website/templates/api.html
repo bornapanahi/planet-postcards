@@ -86,6 +86,8 @@
       <tr><td><code>per_page</code></td><td>Planets per page, 1 to {{ max_per_page }}. Default {{ default_per_page }}.</td><td><code>per_page=50</code></td></tr>
       <tr><td><code>sort</code></td><td>One of {% for s in sorts %}<code>{{ s }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Default <code>name</code>. Planets with an unknown value always come last.</td><td><code>sort=distance</code></td></tr>
       <tr><td><code>order</code></td><td><code>asc</code> (default) or <code>desc</code>.</td><td><code>order=desc</code></td></tr>
+      <tr><td><code>search</code></td><td>Planets whose name, or whose star's name, contains this text. Not case-sensitive.</td><td><code>search=trappist</code></td></tr>
+      <tr><td><code>size</code></td><td>A size band by radius, from the classes NASA's Kepler team used (Borucki et al. 2011): {% for key, band in sizes.items() %}<code>{{ key }}</code> ({{ band[0] }}{% if band[1] is none %}, under {{ band[2] }}{% elif band[2] is none %}, {{ band[1] }} or more{% else %}, {{ band[1] }} to under {{ band[2] }}{% endif %} Earth radii){% if not loop.last %}, {% endif %}{% endfor %}.</td><td><code>size=super-earth</code></td></tr>
       <tr><td><code>max_distance_ly</code></td><td>Only planets at most this many light-years from Earth.</td><td><code>max_distance_ly=50</code></td></tr>
       <tr><td><code>min_radius_earth</code><br><code>max_radius_earth</code></td><td>Only planets within this size range, in Earth radii.</td><td><code>max_radius_earth=1.5</code></td></tr>
       <tr><td><code>discovery_method</code></td><td>How it was found: {% for m in methods %}<code>{{ m }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Not case-sensitive.</td><td><code>discovery_method=imaging</code></td></tr>

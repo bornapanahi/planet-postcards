@@ -10,7 +10,7 @@ NASA Exoplanet Archive, translated into Earth terms, with every number's source.
 ## Status
 
 Work in progress. Done so far: the data pipeline, the planet pages, the postcard-style
-home page and the public JSON API.
+home page, the public JSON API and the Explore page.
 
 ## Project layout
 
@@ -22,14 +22,16 @@ planet-postcards/
 │   ├── __init__.py          create_app(): builds the app
 │   ├── db.py                reads planets from data/planets.db
 │   ├── facts.py             turns raw numbers into facts in Earth terms
-│   ├── views.py             the pages: /, /planet/<slug>, /surprise and the /api docs
+│   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore and the /api docs
 │   ├── api.py               the JSON API: /api/planets, /api/planets/<slug>, /api/random
+│   ├── explore.py           the Explore page's helpers (/explore: filters, search, sort, pages)
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   └── static/css/style.css the look of the site
 ├── tests/
 │   ├── test_pipeline.py     tests for the pipeline (run offline)
 │   ├── test_website.py      tests for the website (run offline)
 │   ├── test_api.py          tests for the JSON API (run offline)
+│   ├── test_explore.py      tests for the Explore page (run offline)
 │   └── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── requirements.txt         Python packages the project needs
@@ -75,6 +77,8 @@ flask --app website run --debug
 
 Then open http://127.0.0.1:5000 in your browser. A planet page lives at
 `/planet/<slug>`, for example http://127.0.0.1:5000/planet/kepler-22-b.
+The Explore page, with every planet in a filterable list, is at
+http://127.0.0.1:5000/explore.
 `--debug` reloads the site whenever you save a file. Press Ctrl+C to stop it.
 
 ## How a planet page labels its numbers

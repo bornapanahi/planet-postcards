@@ -2,14 +2,15 @@
 The pages of the site. Each function below answers one web address.
 
 A Blueprint is a group of pages that create_app() plugs into the app.
-Later pages (Explore, Charts, About, the API) get added here too.
+Later pages (Charts, About) get added here too.
 """
 
 import json
 
-from flask import Blueprint, abort, make_response, redirect, render_template, url_for
+from flask import (Blueprint, abort, make_response, redirect, render_template,
+                   request, url_for)
 
-from . import api, db, highlights
+from . import api, db, explore as ex, highlights
 from .facts import STATUS_LABELS, build_planet_page
 
 pages = Blueprint("pages", __name__)
@@ -75,6 +76,41 @@ def planet(slug):
                            status_labels=STATUS_LABELS)
 
 
+@pages.route("/explore")
+def explore():
+    """Every planet in a list, a page at a time, with filters (see explore.py)."""
+    args = ex.clean_args(request.args)
+    sort = args.get("sort", "name")
+    methods = db.get_discovery_methods()
+    refresh = db.get_refresh()
+
+    error, status = None, 200
+    total, page, total_pages, cards, chips = 0, 1, 0, [], []
+    try:
+        # The API's own query code: same filters, same order, same checks.
+        total, page, _, total_pages, planets = api.find_page(args, default_per_page=ex.PER_PAGE)
+        cards = [ex.planet_card(p, sort) for p in planets]
+        chips = ex.filter_chips(args, methods)
+    except api.ApiError as problem:
+        # A bad value in the address (e.g. sort=banana, or a page past the
+        # end) shows a short message on the page instead of crashing.
+        error, status = problem.message, problem.status
+
+    json_url = url_for("api.planets", **{**args, "per_page": ex.PER_PAGE})
+    return render_template(
+        "explore.html",
+        args=args, sort=sort, order=args.get("order", "asc"),
+        cards=cards, total=total, page=page, total_pages=total_pages,
+        first_number=(page - 1) * ex.PER_PAGE + 1, last_number=(page - 1) * ex.PER_PAGE + len(cards),
+        links=ex.page_links(args, page, total_pages), chips=chips, error=error,
+        sizes=[(key, ex.size_label(key)) for key in api.SIZES],
+        distances=ex.DISTANCES, sort_choices=ex.SORT_CHOICES,
+        methods=methods, method_help=ex.method_help(methods),
+        years=ex.since_years(int(refresh["postmark_year"]) if refresh else None),
+        json_url=json_url,
+    ), status
+
+
 # The planet used in the API docs' examples, if the data has it.
 DOCS_EXAMPLE_SLUG = "kepler-22-b"
 
@@ -123,7 +159,7 @@ def api_docs():
     return render_template(
         "api.html", examples=examples,
         base_url=url_for("pages.home", _external=True).rstrip("/"),
-        fields=api.FIELDS, sorts=api.SORTS,
+        fields=api.FIELDS, sorts=api.SORTS, sizes=api.SIZES,
         default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
         methods=db.get_discovery_methods(),
     )

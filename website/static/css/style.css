@@ -685,9 +685,132 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .api-table td:first-child { white-space: nowrap; }
 .api-table code { white-space: nowrap; }
 
+/* ---- Explore ----
+   The filters are a cream "postal form"; each result is a mini postcard
+   with its stamp (colored by temperature, showing the discovery year). */
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.explore-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 22px;
+  padding: 24px 26px 26px;
+  border-radius: var(--radius);
+  border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(135deg, #ff5b3a 0 14px, var(--paper) 14px 22px, var(--airmail-blue) 22px 36px, var(--paper) 36px 44px) 6;
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-search { grid-column: 1 / -1; }
+.field label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.field input, .field select {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fffaf0;
+  border: 1.5px solid #1c1b2955;
+  border-radius: 3px;
+  padding: 9px 10px;
+  width: 100%;
+  min-height: 44px;            /* a comfortable tap target on phones */
+}
+.field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--ink-red); outline-offset: 1px; }
+.field-hint { margin: 0; font-size: 0.78rem; color: var(--ink-muted); line-height: 1.4; }
+.field-hint dfn { color: var(--ink); font-weight: 600; }
+.form-actions { display: flex; align-items: center; gap: 18px; align-self: end; }
+.explore-form .button-stamp { background: #ff5b3a; border: 0; cursor: pointer; font: inherit; }
+.explore-form .button-stamp span { color: var(--ink); padding: 10px 24px; font-size: 1.05rem; }
+.clear-link { font-weight: 600; }
+
+.quick-trips { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; font-size: 0.92rem; }
+.quick-trips span { color: var(--muted); }
+
+.explore-results { padding-top: 40px; }
+.results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.results-head h2 { font-size: 1.4rem; }
+.json-link { font-size: 0.88rem; }
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; }
+.chips a {
+  display: inline-block;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.chips a span { color: var(--accent); margin-left: 4px; font-weight: 700; }
+.chips a:hover { background: var(--accent-soft); }
+
+.planet-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+/* Undo the small red caps that .postcard h3 uses for category titles. */
+.planet-row h3.postcard-name {
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.2rem;
+  margin: 2px 76px 10px 0;
+  min-height: 2.4em;           /* keeps the label below clear of the stamp */
+  overflow-wrap: anywhere;
+}
+.row-label {
+  margin: 0 70px 0 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.row-headline { margin: 4px 0 0; font-family: var(--heading-font); font-weight: 600; font-size: 1.08rem; line-height: 1.3; }
+.row-unknown { font-family: var(--body-font); font-weight: 400; font-size: 0.92rem; color: var(--unknown); }
+.row-badges { display: flex; gap: 6px; margin: 10px 0 0; }
+.badge-disputed { color: var(--estimated); }
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 22px;
+  margin: 32px 0 8px;
+  font-weight: 600;
+}
+.pager a { text-decoration: none; padding: 8px 4px; }
+.pager span { color: var(--muted); font-weight: 500; }
+
+.notice-panel {
+  background: var(--panel);
+  border: 1px dashed var(--panel-edge);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-top: 16px;
+}
+.notice-panel h2 { font-size: 1.3rem; margin-bottom: 8px; }
+.notice-panel p { margin: 6px 0 0; }
+
+.method-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px 28px;
+  margin: 16px 0 0;
+}
+.method-list dt { font-family: var(--heading-font); font-weight: 600; }
+.method-list dd { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
 /* ---- Phones and small screens ---- */
 
 @media (max-width: 860px) {
+  .explore-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-mark { display: none; }   /* the postmark still appears on the postcard below */
   .postcard-full { grid-template-columns: 1fr; }
   .pc-front { padding: 26px 20px 20px; }
@@ -709,6 +832,10 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   body { font-size: 16px; }
   .hero { padding: 28px 0 36px; }
   .airmail { padding: 5px; }
+  .explore-form { grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px 16px 20px; }
+  .explore-form .field-hint { display: none; }   /* the terms are explained further down */
+  .explore-form .field-search .field-hint { display: block; }
+  .form-actions { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

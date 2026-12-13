@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}Explore{% if total and page > 1 %} (page {{ page }}){% endif %} · Planet Postcards{% endblock %}
+{% block description %}Browse every confirmed exoplanet: filter by size, distance, discovery method and year, search by name, and sort. Exact NASA Exoplanet Archive values in Earth terms.{% endblock %}
+
+{% block content %}
+<article class="explore">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">Explore</p>
+    <h1>Every planet, one list</h1>
+    <p class="lead">
+      {% if refresh %}All {{ "{:,}".format(refresh.planet_count) }} confirmed exoplanets{% else %}Every confirmed exoplanet{% endif %},
+      a page at a time. Narrow them down, sort them, then pick one to turn over.
+    </p>
+  </div>
+</section>
+
+{# ---- The filters: a plain GET form, so the choices end up in the address ---- #}
+<form class="explore-form paper" method="get" action="{{ url_for('pages.explore') }}" role="search" aria-label="Filter planets">
+  <div class="field field-search">
+    <label for="f-search">Name</label>
+    <input id="f-search" name="search" type="search" value="{{ args.search or '' }}"
+           placeholder="e.g. TRAPPIST or Kepler-22" maxlength="100" autocomplete="off">
+    <p class="field-hint">Planet or star name, any part of it.</p>
+  </div>
+
+  <div class="field">
+    <label for="f-size">Size</label>
+    <select id="f-size" name="size">
+      <option value="">Any size</option>
+      {% for key, text in sizes %}
+      <option value="{{ key }}"{% if args.size == key %} selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+    <p class="field-hint">By <dfn>radius</dfn>, in Earth radii. <a href="#terms">Size bands explained</a>.</p>
+  </div>
+
+  <div class="field">
+    <label for="f-distance">Distance</label>
+    <select id="f-distance" name="max_distance_ly">
+      <option value="">Any distance</option>
+      {% for ly in distances %}
+      <option value="{{ ly }}"{% if args.max_distance_ly and args.max_distance_ly|float == ly %} selected{% endif %}>Within {{ "{:,}".format(ly) }} light-years</option>
+      {% endfor %}
+      {% if args.max_distance_ly and args.max_distance_ly|float not in distances %}
+      <option value="{{ args.max_distance_ly }}" selected>Within {{ args.max_distance_ly }} light-years</option>
+      {% endif %}
+    </select>
+    <p class="field-hint">A <dfn>light-year</dfn> is how far light travels in a year: about 9.5 trillion km.</p>
+  </div>
+
+  <div class="field">
+    <label for="f-method">Found by</label>
+    <select id="f-method" name="discovery_method">
+      <option value="">Any method</option>
+      {% for m in methods %}
+      <option value="{{ m }}"{% if args.discovery_method and args.discovery_method|lower == m|lower %} selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+    <p class="field-hint">How astronomers found it. <a href="#methods">What each one means</a>.</p>
+  </div>
+
+  <div class="field">
+    <label for="f-since">Found since</label>
+    <select id="f-since" name="discovered_since">
+      <option value="">Any year</option>
+      {% for y in years %}
+      <option value="{{ y }}"{% if args.discovered_since == y|string %} selected{% endif %}>{{ y }} or later</option>
+      {% endfor %}
+      {% if args.discovered_since and args.discovered_since not in years|map('string')|list %}
+      <option value="{{ args.discovered_since }}" selected>{{ args.discovered_since }} or later</option>
+      {% endif %}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="f-sort">Sort by</label>
+    <select id="f-sort" name="sort">
+      {% for key, text in sort_choices %}
+      <option value="{{ key }}"{% if sort == key %} selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="f-order">Order</label>
+    <select id="f-order" name="order">
+      <option value="asc"{% if order == "asc" %} selected{% endif %}>Low to high</option>
+      <option value="desc"{% if order == "desc" %} selected{% endif %}>High to low</option>
+    </select>
+  </div>
+
+  <div class="form-actions">
+    <button class="button-stamp perf" type="submit"><span>Show planets</span></button>
+    {% if args %}<a class="clear-link" href="{{ url_for('pages.explore') }}">Clear all</a>{% endif %}
+  </div>
+</form>
+
+<p class="quick-trips">
+  <span>Quick trips:</span>
+  <a href="{{ url_for('pages.explore', sort='distance') }}">Closest to Earth</a>
+  <a href="{{ url_for('pages.explore', size='earth', sort='distance') }}">Earth-size worlds</a>
+  <a href="{{ url_for('pages.explore', sort='discovery_year', order='desc') }}">Newest discoveries</a>
+  <a href="{{ url_for('pages.explore', discovery_method='Imaging', sort='distance') }}">Photographed directly</a>
+  <a href="{{ url_for('pages.explore', sort='temperature', order='desc') }}">Hottest first</a>
+</p>
+
+{# ---- The results ---- #}
+<section class="explore-results" aria-labelledby="results-title">
+  {% if error %}
+    <div class="notice-panel" role="alert">
+      <h2 id="results-title">That address didn't work</h2>
+      <p>{{ error }}</p>
+      <p><a href="{{ url_for('pages.explore') }}">Start again with every planet</a></p>
+    </div>
+  {% else %}
+    <div class="results-head">
+      <h2 id="results-title">
+        {% if total %}Showing {{ "{:,}".format(first_number) }}&ndash;{{ "{:,}".format(last_number) }} of {{ "{:,}".format(total) }} planet{{ "s" if total != 1 }}
+        {% else %}No planets match{% endif %}
+      </h2>
+      <a class="json-link" href="{{ json_url }}">This list as JSON</a>
+    </div>
+
+    {% if chips %}
+    <ul class="chips" aria-label="Filters in use">
+      {% for text, remove_url in chips %}
+      <li><a href="{{ remove_url }}" title="Remove this filter">{{ text }} <span aria-hidden="true">&times;</span><span class="visually-hidden"> (remove)</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if total %}
+    <div class="legend">
+      <p><span class="badge badge-measured">Measured</span> observed by astronomers</p>
+      <p><span class="badge badge-estimated">Estimated</span> worked out from other values</p>
+      <p><span class="badge badge-unknown">Unknown</span> not known yet, so we don't guess</p>
+    </div>
+
+    <ul class="postcard-grid planet-list">
+      {% for card in cards %}
+      {% set p = card.planet %}
+      {% set f = card.fact %}
+      <li>
+        <a class="postcard planet-row" href="{{ url_for('pages.planet', slug=p.slug) }}">
+          {{ pc.stamp(card.color, p.discovery_year or "?", "", "stamp-small") }}
+          <h3 class="postcard-name">{{ p.name }}</h3>
+          <p class="row-label">{{ f.label }}</p>
+          <p class="row-headline{% if f.status == 'unknown' %} row-unknown{% endif %}">{{ f.headline }}</p>
+          {% if f.detail %}<p class="postcard-detail">{{ f.detail }}</p>{% endif %}
+          <p class="row-badges">
+            <span class="badge badge-{{ f.status }}" title="{{ f.status_note }}">{{ f.status|capitalize }}</span>
+            {% if p.is_disputed %}<span class="badge badge-disputed" title="Some published studies question whether this planet exists.">Disputed</span>{% endif %}
+          </p>
+          <p class="postcard-foot">
+            {% if f.label == "Distance from Earth" %}c/o {{ p.host_star or "an unnamed star" }}
+            {% else %}{{ card.light_years ~ " away" if card.light_years else "Distance unknown" }}{% endif %}
+            &middot; {{ p.discovery_method or "Method unknown" }}
+          </p>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if total_pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if links.first %}<a href="{{ links.first }}">&laquo; First</a>{% endif %}
+      {% if links.previous %}<a href="{{ links.previous }}" rel="prev">&lsaquo; Previous</a>{% endif %}
+      <span aria-current="page">Page {{ page }} of {{ "{:,}".format(total_pages) }}</span>
+      {% if links.next %}<a href="{{ links.next }}" rel="next">Next &rsaquo;</a>{% endif %}
+      {% if links.last %}<a href="{{ links.last }}">Last &raquo;</a>{% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="notice-panel">
+      <p>No confirmed planet matches all of these at once. Try removing a filter above.</p>
+    </div>
+    {% endif %}
+
+    <p class="api-note">
+      Filters leave out planets whose value is unknown (a planet with no known distance isn't
+      "within 50 light-years"), and when you sort, unknown values always come last.
+      Each card shows the value you sorted by; sorting by name or year shows its size.
+    </p>
+  {% endif %}
+</section>
+
+{# ---- Short definitions of the terms used above ---- #}
+<section class="fact-section explore-terms" id="terms" aria-labelledby="terms-title">
+  <h2 id="terms-title">The terms, briefly</h2>
+  <dl class="method-list">
+    <div>
+      <dt>Radius</dt>
+      <dd>A planet's size, from its center to its surface. 1 Earth radius is 6,371 km.
+        The size bands are the classes NASA's Kepler team used (Borucki et al. 2011):
+        {% for key, text in sizes %}{{ text }}{{ "; " if not loop.last else "." }}{% endfor %}</dd>
+    </div>
+    <div>
+      <dt>Light-year</dt>
+      <dd>The distance light travels in one year, about 9.5 trillion km. NASA's archive gives
+        distances in parsecs (1 parsec = 3.26 light-years).</dd>
+    </div>
+    <div>
+      <dt>Equilibrium temperature</dt>
+      <dd>The temperature a planet would settle at from its star's light alone, assuming no
+        atmosphere traps heat. Always an estimate.</dd>
+    </div>
+    <div>
+      <dt>Orbital period</dt>
+      <dd>The time a planet takes to orbit its star once: the length of its year.</dd>
+    </div>
+  </dl>
+
+  <h3 class="api-h3" id="methods">How planets are found</h3>
+  <p class="api-note">Almost no exoplanet has been seen directly. Most are found from what they do to their star:</p>
+  <dl class="method-list">
+    {% for m, how in method_help %}
+    <div>
+      <dt><a href="{{ url_for('pages.explore', discovery_method=m) }}">{{ m }}</a></dt>
+      <dd>{{ (how[0]|upper ~ how[1:] ~ ".") if how else "One of the methods recorded by the NASA Exoplanet Archive." }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+
+</article>
+{% endblock %}
