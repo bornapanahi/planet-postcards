@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}No planet data yet · Planet Postcards{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="hero-text">
+    <h1>The mailbag is empty.</h1>
+    <p class="lead">
+      The planet database hasn't been built yet. From the project folder, run
+      <code>python pipeline/update_data.py</code> and then reload this page.
+    </p>
+  </div>
+</section>
+{% endblock %}

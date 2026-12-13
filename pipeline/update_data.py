@@ -100,6 +100,14 @@ REFERENCE_COLUMNS = [
     ("pl_eqt_reflink", "temperature"),
     ("st_teff_reflink", "star_temperature"),
     ("sy_dist_reflink", "distance"),
+    ("pl_orbsmax_reflink", "orbit_size"),
+    ("pl_orbeccen_reflink", "eccentricity"),
+    ("pl_insol_reflink", "sunlight"),
+    ("pl_dens_reflink", "density"),
+    ("st_spectype_reflink", "star_type"),
+    ("st_rad_reflink", "star_radius"),
+    ("st_mass_reflink", "star_mass"),
+    ("st_age_reflink", "star_age"),
 ]
 
 # When NASA has no measured radius or mass, it calculates one from the
@@ -192,7 +200,7 @@ def clean_rows(raw_path):
         expected = [nasa for nasa, _, _ in COLUMNS] + [nasa for nasa, _ in REFERENCE_COLUMNS]
         missing = [col for col in expected if col not in header]
         if missing:
-            print(f"  Note: NASA's file has no {', '.join(missing)}. Those values stay unknown.")
+            print(f"  Note: NASA's file has no {', '.join(missing)}. Those columns stay empty (unknown).")
 
         planets = []
         used_slugs = set()
