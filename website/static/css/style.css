@@ -91,7 +91,7 @@ body {
 }
 
 /* Depth: a faint nebula glow fixed behind everything. A warm haze in the
-   stamp-red family top right, a cool navy one lower left, both very dim so
+   stamp-red family top right, a rose one and a cool navy one lower left, all dim so
    text stays crisp. It's a fixed layer (not background-attachment: fixed,
    which is slow on phones) and it never moves, so nothing to animate. */
 body::before {
@@ -103,6 +103,9 @@ body::before {
   background:
     radial-gradient(ellipse 55% 45% at 88% 8%, #ff5b3a24 0%, transparent 70%),
     radial-gradient(ellipse 40% 35% at 72% 22%, #8a3f7a2c 0%, transparent 70%),
+    /* a second warm glow, bottom left: rose rather than stamp red */
+    radial-gradient(ellipse 45% 38% at 4% 96%, #ff3d6e30 0%, transparent 70%),
+    radial-gradient(ellipse 32% 28% at 18% 84%, #c2457a22 0%, transparent 70%),
     radial-gradient(ellipse 60% 50% at 6% 85%, #22346a66 0%, transparent 70%),
     radial-gradient(ellipse 35% 30% at 20% 95%, #2b3f7a33 0%, transparent 70%);
 }
