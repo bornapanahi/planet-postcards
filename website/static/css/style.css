@@ -335,17 +335,21 @@ code {
   border-left: 1px solid #1c1b2933;
   padding-left: 24px;
 }
-.pc-stamp-corner { position: relative; align-self: flex-end; margin-bottom: 26px; }
+/* Stamp in the corner, postmark beside it (not on top, so both stay readable). */
+.pc-stamp-corner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 26px;
+}
 .pc-stamp-corner .stamp { transform: rotate(3deg); }
 .pc-stamp-corner .postmark {
-  position: absolute;
-  left: -64px;
-  top: 34px;
-  width: 104px;
+  order: -1;
+  width: 96px;
   color: var(--ink-red);
   opacity: 0.8;
-  transform: rotate(-14deg);
-  mix-blend-mode: multiply;
+  transform: rotate(-12deg);
 }
 .pc-lines { list-style: none; margin: 0; padding: 0; font-size: 0.95rem; }
 .pc-lines li {
@@ -553,11 +557,10 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   .site-nav { justify-content: flex-start; }
   .pc-back { grid-template-columns: 1fr; gap: 18px; padding: 22px 20px 24px; }
   /* On a phone the address side goes on top, like turning the card. */
-  .pc-address { order: -1; border-left: 0; padding-left: 0; flex-direction: row; align-items: flex-start; gap: 50px; }
-  .pc-lines { flex: 1; order: -1; }
+  .pc-address { order: -1; border-left: 0; padding-left: 0; gap: 14px; }
   .pc-stamp-corner { margin: 0; }
   .pc-stamp-corner .stamp { width: 84px; }
-  .pc-stamp-corner .postmark { width: 78px; left: -44px; top: 50px; }
+  .pc-stamp-corner .postmark { width: 80px; }
 }
 
 @media (max-width: 520px) {
