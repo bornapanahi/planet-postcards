@@ -9,7 +9,8 @@ NASA Exoplanet Archive, translated into Earth terms, with every number's source.
 
 ## Status
 
-Work in progress. Done so far: the data pipeline (step 1) and the planet pages (step 2).
+Work in progress. Done so far: the data pipeline, the planet pages, the postcard-style
+home page and the public JSON API.
 
 ## Project layout
 
@@ -21,12 +22,14 @@ planet-postcards/
 │   ├── __init__.py          create_app(): builds the app
 │   ├── db.py                reads planets from data/planets.db
 │   ├── facts.py             turns raw numbers into facts in Earth terms
-│   ├── views.py             the pages: / and /planet/<slug>
+│   ├── views.py             the pages: /, /planet/<slug>, /surprise and the /api docs
+│   ├── api.py               the JSON API: /api/planets, /api/planets/<slug>, /api/random
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   └── static/css/style.css the look of the site
 ├── tests/
 │   ├── test_pipeline.py     tests for the pipeline (run offline)
 │   ├── test_website.py      tests for the website (run offline)
+│   ├── test_api.py          tests for the JSON API (run offline)
 │   └── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── requirements.txt         Python packages the project needs
@@ -86,6 +89,21 @@ Every fact gets one of three labels:
 
 Each fact links to its source: the published paper when NASA names one,
 otherwise the planet's page on the NASA Exoplanet Archive.
+
+## The API
+
+Every planet is also available as JSON, for other programs to use. With the
+site running, open http://127.0.0.1:5000/api for the full guide.
+
+| Address | What you get |
+|---|---|
+| `GET /api/planets` | Planets 25 at a time. Filters: `max_distance_ly`, `min_radius_earth`, `max_radius_earth`, `discovery_method`, `discovered_since`. Also `sort`, `order`, `page`, `per_page` (up to 100). |
+| `GET /api/planets/<slug>` | One planet: every value with its unit, Earth-terms translation, measured/estimated/unknown label and source. |
+| `GET /api/random` | One random planet, same shape as above. |
+
+Unknown values are `null` with the status `unknown`. Every response says when
+the data was last refreshed from NASA. Errors come back as JSON with a status
+code (400 for a bad parameter, 404 for an unknown planet).
 
 ## Run the tests
 

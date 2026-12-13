@@ -77,6 +77,32 @@ def get_random_slug():
     return row["slug"] if row else None
 
 
+def find_planets(where, params, order_by, limit, offset):
+    """One page of planets for the API, plus how many match in total.
+
+    `where` and `order_by` are SQL pieces built by api.build_query() from
+    fixed text only; every value the visitor typed is in `params` and goes
+    in through "?" placeholders, never pasted into the SQL.
+    """
+    conn = get_db()
+    where_sql = f"WHERE {where}" if where else ""
+    total = conn.execute(f"SELECT COUNT(*) FROM planets {where_sql}", params).fetchone()[0]
+    rows = conn.execute(
+        f"SELECT * FROM planets {where_sql} ORDER BY {order_by} LIMIT ? OFFSET ?",
+        [*params, limit, offset],
+    ).fetchall()
+    return total, [dict(row) for row in rows]
+
+
+def get_discovery_methods():
+    """Every discovery method in the data, e.g. ["Imaging", "Transit", ...]."""
+    rows = get_db().execute(
+        "SELECT DISTINCT discovery_method FROM planets "
+        "WHERE discovery_method IS NOT NULL ORDER BY discovery_method"
+    ).fetchall()
+    return [row[0] for row in rows]
+
+
 def get_refresh():
     """When the data was downloaded, from where, and how many planets it had."""
     row = get_db().execute("SELECT * FROM data_refresh").fetchone()

@@ -5,9 +5,11 @@ A Blueprint is a group of pages that create_app() plugs into the app.
 Later pages (Explore, Charts, About, the API) get added here too.
 """
 
+import json
+
 from flask import Blueprint, abort, make_response, redirect, render_template, url_for
 
-from . import db, highlights
+from . import api, db, highlights
 from .facts import STATUS_LABELS, build_planet_page
 
 pages = Blueprint("pages", __name__)
@@ -71,3 +73,57 @@ def planet(slug):
     color = highlights.planet_color(planet.get("temperature_k"))
     return render_template("planet.html", planet=planet, page=page, color=color,
                            status_labels=STATUS_LABELS)
+
+
+# The planet used in the API docs' examples, if the data has it.
+DOCS_EXAMPLE_SLUG = "kepler-22-b"
+
+
+def pretty_json(data):
+    """JSON text indented for reading, the way the API sends it."""
+    return json.dumps(data, indent=2, ensure_ascii=False)
+
+
+@pages.route("/api")
+def api_docs():
+    """The human-readable guide to the API.
+
+    The example responses are built live from the current data by the same
+    functions the API uses, so the docs can't drift out of date.
+    """
+    example = db.get_planet(DOCS_EXAMPLE_SLUG)
+    if example is None:
+        found = db.find_planets("", [], "name ASC", limit=1, offset=0)[1]
+        example = found[0] if found else None
+
+    examples = {}
+    if example is not None:
+        detail = api.planet_json(example)
+        all_facts = detail["facts"]
+        # Two of the facts are enough to show the shape: one known, and one
+        # unknown if this planet has one.
+        shown = ["radius_earth"]
+        unknown = [k for k, v in all_facts.items() if v["status"] == "unknown"]
+        shown.append(unknown[0] if unknown else "temperature_k")
+        detail["facts"] = {k: all_facts[k] for k in shown}
+        examples["detail"] = pretty_json({"planet": detail, "data": api.data_info()})
+        examples["detail_slug"] = example["slug"]
+        examples["fact_count"] = len(all_facts)
+
+        listing = api.list_planets({"sort": "distance", "per_page": "1"})
+        examples["list"] = pretty_json(listing)
+
+    examples["error"] = pretty_json({"error": {
+        "status": 404, "title": "Not found",
+        "message": "No planet has the slug 'kepler-999-z'. Slugs are lower-case names "
+                   "with dashes, like kepler-22-b. GET /api/planets lists them all.",
+        "docs": url_for("pages.api_docs", _external=True),
+    }})
+
+    return render_template(
+        "api.html", examples=examples,
+        base_url=url_for("pages.home", _external=True).rstrip("/"),
+        fields=api.FIELDS, sorts=api.SORTS,
+        default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
+        methods=db.get_discovery_methods(),
+    )
