@@ -121,6 +121,32 @@ class PageTests(unittest.TestCase):
         days = {highlights.featured_key(date(2026, 12, d)) for d in range(1, 5)}
         self.assertEqual(days, set(highlights.FEATURED_ROTATION))
 
+    def test_todays_postcard_changes_each_day_and_repeats_after_the_cycle(self):
+        from datetime import date, timedelta
+        from unittest import mock
+        start = date(2026, 12, 13)
+        keys = [highlights.featured_key(start + timedelta(days=i)) for i in range(8)]
+        for a, b in zip(keys, keys[1:]):
+            self.assertNotEqual(a, b)                          # a new one every day
+        self.assertEqual(keys[:4], keys[4:])                   # the cycle repeats
+        self.assertEqual(highlights.featured_key(start), highlights.featured_key(start))  # stable all day
+
+        # The home page really shows a different planet on different days.
+        pages = {}
+        for offset in range(4):
+            day = start + timedelta(days=offset)
+            with mock.patch.object(highlights, "today_utc", return_value=day):
+                pages[day] = self.client.get("/").get_data(as_text=True)
+        titles = {highlights.RECORDS[highlights.featured_key(d)]["title"] for d in pages}
+        for day, page in pages.items():
+            title = highlights.RECORDS[highlights.featured_key(day)]["title"]
+            self.assertIn(f'id="featured-title">{title}<', page)
+        self.assertEqual(len(titles), 4)
+
+    def test_home_page_is_not_cached(self):
+        response = self.client.get("/")
+        self.assertEqual(response.headers["Cache-Control"], "no-cache")
+
     def test_planet_page_shows_facts_sources_and_date(self):
         response = self.client.get("/planet/kepler-22-b")
         self.assertEqual(response.status_code, 200)
