@@ -8,7 +8,7 @@
   <header class="planet-header">
     <p class="eyebrow">Postcard from</p>
     <h1>{{ planet.name }}</h1>
-    <p class="planet-star">A planet orbiting the star {{ planet.host_star or "(unnamed)" }}</p>
+    <p class="planet-star">An exoplanet orbiting the star {{ planet.host_star or "(unnamed)" }}</p>
 
     {% if planet.is_disputed %}
     <p class="notice">
@@ -39,6 +39,12 @@
           <h3>{{ fact.label }}</h3>
           <span class="badge badge-{{ fact.status }}" title="{{ fact.status_note }}">{{ status_labels[fact.status] }}</span>
         </div>
+        {% if fact.define %}
+        <details class="fact-define">
+          <summary>What is this?</summary>
+          <p>{{ fact.define }}</p>
+        </details>
+        {% endif %}
         <p class="fact-headline">{{ fact.headline }}</p>
         {% if fact.detail %}<p class="fact-detail">{{ fact.detail }}</p>{% endif %}
         {% if fact.explain %}<p class="fact-explain">{{ fact.explain }}</p>{% endif %}

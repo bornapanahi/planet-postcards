@@ -31,11 +31,11 @@ def home():
     # Explore, shows "Coming soon").
     postcards = [
         {"title": "Surprise me", "endpoint": "pages.surprise", "example": None,
-         "blurb": "One real planet, picked at random. Every visit is a new one."},
+         "blurb": "One confirmed exoplanet, picked at random. Every visit is a new one."},
         {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird},
         {"title": "Record breakers", "endpoint": "pages.records", "example": record},
         {"title": "Explore all", "endpoint": "pages.explore", "example": None,
-         "blurb": "Browse and filter every planet in the archive."},
+         "blurb": "Browse and filter every confirmed exoplanet in the archive."},
     ]
     return render_template("home.html", featured=featured, postcards=postcards)
 

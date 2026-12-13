@@ -4,7 +4,8 @@ Turning a planet's raw numbers into friendly facts.
 Every fact on a planet page is a dictionary like this:
 
     {
-        "label":    "Size",
+        "label":    "Radius",                   # the research term
+        "define":   "The planet's size...",      # a one-line definition of it
         "headline": "2.1x Earth's size",        # the number in Earth terms
         "detail":   "Radius: 2.1 Earth radii",   # the raw value with its unit
         "explain":  None,                        # a plain-words note, if needed
@@ -100,11 +101,13 @@ def is_calculated(ref):
 
 
 def make_fact(planet, label, value, headline, detail, ref_prefix=None,
-              always_estimated=None, explain=None, measured_note=None):
+              always_estimated=None, explain=None, measured_note=None, define=None):
     """Build one fact dictionary and decide its measured/estimated/unknown label.
 
     value            the raw number (None means unknown)
     ref_prefix       which *_ref / *_ref_url columns name the source
+    define           a short definition of the term in `label`, shown under
+                     "What is this?" on the page
     always_estimated a note, for values that are never directly measured
                      (like temperature), so they're always called estimated
     """
@@ -113,7 +116,8 @@ def make_fact(planet, label, value, headline, detail, ref_prefix=None,
 
     if value is None:
         return {
-            "label": label, "headline": UNKNOWN_TEXT, "detail": None, "explain": None,
+            "label": label, "define": define,
+            "headline": UNKNOWN_TEXT, "detail": None, "explain": None,
             "status": "unknown", "status_note": "NASA's archive has no value for this yet.",
             "source_name": None, "source_url": None,
         }
@@ -137,7 +141,8 @@ def make_fact(planet, label, value, headline, detail, ref_prefix=None,
         ref_url = nasa_page_url(planet["name"])
 
     return {
-        "label": label, "headline": headline, "detail": detail, "explain": explain,
+        "label": label, "define": define,
+        "headline": headline, "detail": detail, "explain": explain,
         "status": status, "status_note": status_note,
         "source_name": source_name, "source_url": ref_url,
     }
@@ -207,7 +212,9 @@ def planet_facts(p):
         detail = f"Radius: {exact(r)} Earth radii"
         if r >= 6:
             detail += f" ({nice_number(r / JUPITER_RADIUS_IN_EARTHS)}x Jupiter)"
-    fact = make_fact(p, "Size", r, times_earth(r, "size"), detail, "radius")
+    fact = make_fact(p, "Radius", r, times_earth(r, "size"), detail, "radius",
+                     define="The planet's size, from its center to its surface. "
+                            "1 Earth radius is 6,371 km.")
     if fact["status"] == "estimated":
         fact["status_note"] = ("Not measured directly. NASA worked it out from the planet's "
                                "mass, using how size and mass usually go together.")
@@ -226,37 +233,40 @@ def planet_facts(p):
         headline = "At least " + headline[0].lower() + headline[1:]
     fact = make_fact(
         p, "Mass", m, headline, detail, "mass",
-        explain="Mass is the amount of matter in the planet.",
+        define="The amount of matter in the planet. 1 Earth mass is about 5.97 × 10²⁴ kg.",
     )
     if fact["status"] == "estimated":
         fact["status_note"] = ("Not measured directly. NASA worked it out from the planet's "
                                "size, using how size and mass usually go together.")
     elif fact["status"] == "measured" and minimum:
-        fact["status_note"] = ("Measured, but only as a lower limit: the method used can't "
-                               "tell the exact mass, so the real value could be higher.")
+        fact["status_note"] = ("Measured as a minimum mass (M sin i): the method used can't see "
+                               "how the orbit is tilted from our view, so the true mass could be higher.")
     facts.append(fact)
 
     # Density
     d = p.get("density_g_cm3")
     facts.append(make_fact(
-        p, "Density", d,
+        p, "Bulk density", d,
         None if d is None else f"{nice_number(d / EARTH_DENSITY)}x as dense as Earth",
         None if d is None else f"{exact(d)} g/cm³ (Earth: {EARTH_DENSITY} g/cm³)",
         "density",
         always_estimated="Worked out from the planet's mass and size.",
-        explain="Density hints at what a planet is made of: rocky planets are dense, gas giants are not.",
+        define=("Mass divided by volume. It hints at composition: rocky planets are "
+                "dense, gas giants are not. Water is 1 g/cm³."),
     ))
 
     # Temperature
     t = p.get("temperature_k")
     headline, compare = temperature_phrase(t)
     facts.append(make_fact(
-        p, "Temperature", t, headline,
+        p, "Equilibrium temperature", t, headline,
         None if t is None else f"{exact(t)} K (kelvin)",
         "temperature",
-        always_estimated=("Nobody has taken its temperature directly. This is worked out "
-                          "from how much starlight it gets, ignoring any atmosphere."),
+        always_estimated=("Not measured directly. Calculated from the energy the planet "
+                          "receives from its star."),
         explain=compare,
+        define=("The temperature the planet would settle at from its star's light alone, "
+                "assuming no atmosphere traps heat. Real surfaces can be much hotter."),
     ))
     return facts
 
@@ -267,29 +277,32 @@ def orbit_facts(p):
 
     days = p.get("orbital_period_days")
     facts.append(make_fact(
-        p, "Length of a year", days, year_length(days),
+        p, "Orbital period", days, year_length(days),
         None if days is None else f"Orbital period: {exact(days)} Earth days",
         "orbital_period",
-        explain="A planet's year is the time it takes to orbit its star once.",
+        define="The time the planet takes to orbit its star once: the length of its year.",
     ))
 
     au = p.get("orbit_size_au")
     facts.append(make_fact(
-        p, "Distance from its star", au,
+        p, "Semi-major axis", au,
         None if au is None else f"{nice_number(au)}x Earth's distance from the Sun",
         None if au is None else f"Semi-major axis: {exact(au)} au",
         "orbit_size",
         always_estimated="Usually worked out from the length of its year and its star's mass.",
-        explain="1 au is the distance from Earth to the Sun, about 150 million km.",
+        define=("Half the longest width of the orbit, which works as the planet's average "
+                "distance from its star. 1 au (astronomical unit) is the Earth-Sun "
+                "distance, about 150 million km."),
     ))
 
     s = p.get("sunlight_vs_earth")
     facts.append(make_fact(
-        p, "Starlight it gets", s,
+        p, "Insolation flux", s,
         None if s is None else f"{nice_number(s)}x the sunlight Earth gets",
         None if s is None else f"Insolation: {exact(s)} (Earth = 1)",
         "sunlight",
         always_estimated="Worked out from its star's brightness and its distance from the star.",
+        define="How much energy from its star reaches the planet, compared with what Earth gets from the Sun.",
     ))
 
     e = p.get("eccentricity")
@@ -302,10 +315,10 @@ def orbit_facts(p):
         else:
             shape = "A very stretched, oval orbit"
     facts.append(make_fact(
-        p, "Shape of its orbit", e, shape,
+        p, "Orbital eccentricity", e, shape,
         None if e is None else f"Eccentricity: {exact(e)} (Earth: 0.017)",
         "eccentricity",
-        explain="0 is a perfect circle. The closer to 1, the more stretched the oval.",
+        define="How stretched the orbit is. 0 is a perfect circle; the closer to 1, the longer and thinner the oval.",
     ))
     return facts
 
@@ -315,46 +328,50 @@ def star_facts(p):
     facts = []
 
     facts.append(make_fact(
-        p, "Star type", p.get("star_type"),
+        p, "Spectral type", p.get("star_type"),
         p.get("star_type") and f"Type {p['star_type']}",
         None, "star_type",
-        explain="Scientists sort stars by color and temperature. The Sun is type G2 V.",
+        define=("How astronomers classify a star by its light: O, B, A, F, G, K, M from "
+                "hottest to coolest. The Sun is G2 V."),
     ))
 
     t = p.get("star_temperature_k")
     facts.append(make_fact(
-        p, "Star temperature", t,
+        p, "Effective temperature", t,
         None if t is None else f"{nice_number(t / SUN_TEMPERATURE_K)}x as hot as the Sun's surface",
         None if t is None else f"{exact(t)} K at the surface (Sun: {SUN_TEMPERATURE_K:,} K)",
         "star_temperature",
-        measured_note="Measured from the color of the star's light, reported in a published study.",
+        measured_note="Measured from the star's spectrum, reported in a published study.",
+        define="The temperature of the star's visible surface.",
     ))
 
     r = p.get("star_radius_sun")
     facts.append(make_fact(
-        p, "Star size", r,
+        p, "Stellar radius", r,
         None if r is None else (
             "About the same size as the Sun" if 0.95 <= r <= 1.05 else f"{nice_number(r)}x the Sun's size"
         ),
         None if r is None else f"{exact(r)} Sun radii",
         "star_radius",
         always_estimated="Worked out from the star's brightness, temperature and distance.",
+        define="The star's size. 1 solar radius is about 696,000 km.",
     ))
 
     m = p.get("star_mass_sun")
     facts.append(make_fact(
-        p, "Star mass", m,
+        p, "Stellar mass", m,
         None if m is None else (
             "About the same mass as the Sun" if 0.95 <= m <= 1.05 else f"{nice_number(m)}x the Sun's mass"
         ),
         None if m is None else f"{exact(m)} Sun masses",
         "star_mass",
         always_estimated="Worked out using models of how stars behave.",
+        define="The amount of matter in the star, compared with the Sun.",
     ))
 
     age = p.get("star_age_gyr")
     facts.append(make_fact(
-        p, "Star age", age,
+        p, "Stellar age", age,
         None if age is None else f"About {nice_number(age)} billion years old",
         None if age is None else f"{exact(age)} billion years (Sun: about 4.6)",
         "star_age",
@@ -377,7 +394,9 @@ def location_facts(p):
                    f"The light we see from this star left it about {plural(ly, 'year')} ago.")
     facts.append(make_fact(
         p, "Distance from Earth", pc, headline, detail, "distance", explain=explain,
-        measured_note="Measured from the star's tiny shift in the sky as Earth orbits the Sun.",
+        measured_note="Measured by parallax: the star's tiny shift in the sky as Earth orbits the Sun.",
+        define=("Astronomers measure star distances in parsecs. 1 parsec is about "
+                "3.26 light-years, or 31 trillion km."),
     ))
 
     n = p.get("planets_in_system")
@@ -407,7 +426,7 @@ def discovery_facts(p):
     facts = []
     year = p.get("discovery_year")
     facts.append(make_fact(
-        p, "Discovered", year, year and f"Found in {year}",
+        p, "Discovery year", year, year and f"Found in {year}",
         p.get("discovery_facility") and f"By {p['discovery_facility']}",
         "discovery",
         measured_note="From the study that announced the discovery.",
@@ -416,7 +435,7 @@ def discovery_facts(p):
     method = p.get("discovery_method")
     how = DISCOVERY_METHODS.get(method)
     facts.append(make_fact(
-        p, "How it was found", method,
+        p, "Discovery method", method,
         method and f"{method} method",
         None,
         "discovery",
@@ -445,9 +464,9 @@ def build_planet_page(planet):
         "nasa_url": nasa_page_url(planet["name"]),
         "sections": [
             {"title": "The planet", "facts": planet_facts(planet)},
-            {"title": "Its year", "facts": orbit_facts(planet)},
-            {"title": "Its star", "facts": star_facts(planet)},
+            {"title": "Its orbit", "facts": orbit_facts(planet)},
+            {"title": "Its host star", "facts": star_facts(planet)},
             {"title": "Where it is", "facts": location_facts(planet)},
-            {"title": "How we found it", "facts": discovery_facts(planet)},
+            {"title": "Discovery", "facts": discovery_facts(planet)},
         ],
     }

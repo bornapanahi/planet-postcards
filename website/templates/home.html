@@ -10,11 +10,12 @@
 {# ---- 1. Hero: the tagline and the Surprise me button ---- #}
 <section class="hero">
   <h1>{{ tagline }}</h1>
+  {% if subtitle %}<p class="hero-subtitle">{{ subtitle }}</p>{% endif %}
   <a class="button button-big" href="{{ url_for('pages.surprise') }}">Surprise me</a>
   {% if refresh %}
   <p class="hero-note">
-    Takes you to one of {{ "{:,}".format(refresh.planet_count) }} confirmed planets
-    around other stars, picked at random.
+    Takes you to one of {{ "{:,}".format(refresh.planet_count) }} confirmed exoplanets
+    (planets orbiting stars other than the Sun), picked at random.
   </p>
   {% endif %}
 </section>
