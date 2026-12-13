@@ -13,7 +13,7 @@ How a record works:
    so after a NASA refresh it always names the current record holder.
 """
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 from . import db
 from .facts import location_facts, orbit_facts, planet_facts
@@ -72,9 +72,20 @@ def get_record(key):
             "color": planet_color(planet.get("temperature_k"))}
 
 
+def today_utc():
+    """Today's date in UTC, so every visitor sees the same postcard all day,
+    whatever their time zone and wherever the server runs."""
+    return datetime.now(timezone.utc).date()
+
+
 def featured_key(today=None):
-    """Which record is featured today. Same answer all day, a new one tomorrow."""
-    today = today or date.today()
+    """Which record is featured today. Same answer all day, a new one tomorrow.
+
+    toordinal() turns a date into a day number (1 January of year 1 is day 1),
+    so it goes up by exactly 1 each day. Taking it modulo the length of the
+    rotation walks through the list one step per day and starts over at the end.
+    """
+    today = today or today_utc()
     return FEATURED_ROTATION[today.toordinal() % len(FEATURED_ROTATION)]
 
 

@@ -5,7 +5,7 @@ A Blueprint is a group of pages that create_app() plugs into the app.
 Later pages (Explore, Charts, About, the API) get added here too.
 """
 
-from flask import Blueprint, abort, redirect, render_template, url_for
+from flask import Blueprint, abort, make_response, redirect, render_template, url_for
 
 from . import db, highlights
 from .facts import STATUS_LABELS, build_planet_page
@@ -46,7 +46,11 @@ def home():
          "blurb": "Every confirmed exoplanet in one list, sorted by size, "
                   "distance or the year it was found."},
     ]
-    return render_template("home.html", featured=featured, postcards=postcards)
+    response = make_response(render_template("home.html", featured=featured, postcards=postcards))
+    # Today's postcard changes at midnight UTC, so browsers and any cache in
+    # between must check for a fresh copy instead of reusing yesterday's page.
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 @pages.route("/surprise")
