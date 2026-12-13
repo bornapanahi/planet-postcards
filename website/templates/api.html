@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}API · Planet Postcards{% endblock %}
+{% block description %}A free, read-only JSON API for every confirmed exoplanet: exact NASA Exoplanet Archive values, units, Earth terms, measured/estimated/unknown labels and sources.{% endblock %}
+
+{% block content %}
+<article class="api-docs">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">For developers</p>
+    <h1>The Planet Postcards API</h1>
+    <p class="lead">
+      Every planet on this site as JSON: the same exact values, units, Earth-term
+      translations, labels and sources you see on the planet pages, built by the same code.
+    </p>
+  </div>
+</section>
+
+{# ---- The quick-start postcard ---- #}
+<section class="airmail api-card" aria-label="Quick start">
+  <div class="pc-back paper">
+    <div class="pc-message">
+      <p class="eyebrow">Quick start</p>
+      <h2>One request, one real planet</h2>
+      <pre class="code code-paper"><code>curl {{ base_url }}/api/random</code></pre>
+      <ul class="pc-quick">
+        <li>Free, no key, no sign-up.</li>
+        <li>Read-only: every endpoint is a GET.</li>
+        <li>Callable from any website (CORS is on).</li>
+      </ul>
+      <p class="pc-source"><a href="{{ url_for('api.random_planet') }}">Open /api/random in your browser</a></p>
+    </div>
+    <div class="pc-address">
+      <div class="pc-stamp-corner">
+        <span class="stamp perf" aria-hidden="true"><span class="stamp-face api-stamp"><span class="stamp-value">GET</span><span class="stamp-label">JSON</span></span></span>
+        {{ pc.postmark(refresh, "pm-api") }}
+      </div>
+      <ul class="pc-lines">
+        <li>{{ base_url }}/api</li>
+        <li>3 endpoints</li>
+        {% if refresh %}<li>{{ "{:,}".format(refresh.planet_count) }} planets</li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{# ---- The three endpoints at a glance ---- #}
+<section class="fact-section" aria-labelledby="endpoints">
+  <h2 id="endpoints">Endpoints</h2>
+  <div class="endpoint-grid">
+    <a class="postcard endpoint" href="#list">
+      <h3>List planets</h3>
+      <p class="endpoint-path"><span class="method">GET</span> /api/planets</p>
+      <p class="postcard-fact">Every planet, a page at a time, with filters and sorting.</p>
+    </a>
+    <a class="postcard endpoint" href="#one">
+      <h3>One planet</h3>
+      <p class="endpoint-path"><span class="method">GET</span> /api/planets/&lt;slug&gt;</p>
+      <p class="postcard-fact">Every value for one planet, with its label and source.</p>
+    </a>
+    <a class="postcard endpoint" href="#random">
+      <h3>Random planet</h3>
+      <p class="endpoint-path"><span class="method">GET</span> /api/random</p>
+      <p class="postcard-fact">One planet drawn at random. The API behind Surprise me.</p>
+    </a>
+  </div>
+</section>
+
+{# ---- /api/planets ---- #}
+<section class="fact-section api-section" id="list">
+  <h2><span class="method">GET</span> /api/planets</h2>
+  <p>
+    Returns planets {{ default_per_page }} at a time (up to {{ max_per_page }} with <code>per_page</code>).
+    This is <dfn>pagination</dfn>: rather than sending all {{ "{:,}".format(refresh.planet_count) if refresh else "" }} planets
+    in one large response, the API sends one page and links to the next, so responses stay fast and small.
+    Each planet comes with a few highlights; its <code>links.self</code> address has everything.
+  </p>
+
+  <div class="table-wrap">
+  <table class="api-table">
+    <thead><tr><th scope="col">Parameter</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>page</code></td><td>Which page to return, from 1.</td><td><code>page=2</code></td></tr>
+      <tr><td><code>per_page</code></td><td>Planets per page, 1 to {{ max_per_page }}. Default {{ default_per_page }}.</td><td><code>per_page=50</code></td></tr>
+      <tr><td><code>sort</code></td><td>One of {% for s in sorts %}<code>{{ s }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Default <code>name</code>. Planets with an unknown value always come last.</td><td><code>sort=distance</code></td></tr>
+      <tr><td><code>order</code></td><td><code>asc</code> (default) or <code>desc</code>.</td><td><code>order=desc</code></td></tr>
+      <tr><td><code>max_distance_ly</code></td><td>Only planets at most this many light-years from Earth.</td><td><code>max_distance_ly=50</code></td></tr>
+      <tr><td><code>min_radius_earth</code><br><code>max_radius_earth</code></td><td>Only planets within this size range, in Earth radii.</td><td><code>max_radius_earth=1.5</code></td></tr>
+      <tr><td><code>discovery_method</code></td><td>How it was found: {% for m in methods %}<code>{{ m }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Not case-sensitive.</td><td><code>discovery_method=imaging</code></td></tr>
+      <tr><td><code>discovered_since</code></td><td>Only planets discovered in or after this year.</td><td><code>discovered_since=2020</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="api-note">Filters leave out planets whose value is unknown: a planet with no known distance is not "within 50 light-years".</p>
+
+  <h3 class="api-h3">Example: the closest known exoplanet</h3>
+  <pre class="code"><code>curl "{{ base_url }}/api/planets?sort=distance&amp;per_page=1"</code></pre>
+  <p class="api-try"><a href="{{ url_for('api.planets', sort='distance', per_page=1) }}">Try it</a> · <a href="{{ url_for('api.planets', max_distance_ly=50, max_radius_earth=1.5, sort='distance') }}">Small planets within 50 light-years</a></p>
+  {% if examples.list %}<pre class="code code-response"><code>{{ examples.list }}</code></pre>{% endif %}
+</section>
+
+{# ---- /api/planets/<slug> ---- #}
+<section class="fact-section api-section" id="one">
+  <h2><span class="method">GET</span> /api/planets/&lt;slug&gt;</h2>
+  <p>
+    One planet with all {{ examples.fact_count or fields|length }} of its values. The <dfn>slug</dfn> is the planet's name in
+    lower case with dashes, the same as on its page: <code>Kepler-22 b</code> is <code>kepler-22-b</code>.
+  </p>
+  {% if examples.detail %}
+  <h3 class="api-h3">Example</h3>
+  <pre class="code"><code>curl {{ base_url }}/api/planets/{{ examples.detail_slug }}</code></pre>
+  <p class="api-try"><a href="{{ url_for('api.planet', slug=examples.detail_slug) }}">Try it</a></p>
+  <pre class="code code-response"><code>{{ examples.detail }}</code></pre>
+  <p class="api-note">Shortened to 2 of its {{ examples.fact_count }} facts. Every fact has the same shape.</p>
+  {% endif %}
+</section>
+
+{# ---- /api/random ---- #}
+<section class="fact-section api-section" id="random">
+  <h2><span class="method">GET</span> /api/random</h2>
+  <p>
+    One planet drawn at random, in the same shape as <code>/api/planets/&lt;slug&gt;</code>.
+    It answers with the planet directly (not a redirect), so one request is enough, and it is
+    never cached, so every call is a fresh draw.
+  </p>
+  <pre class="code"><code>curl {{ base_url }}/api/random</code></pre>
+</section>
+
+{# ---- How to read a value ---- #}
+<section class="fact-section api-section" id="values">
+  <h2>Reading a value</h2>
+  <p>Every fact in <code>facts</code> has the same fields:</p>
+  <div class="table-wrap">
+  <table class="api-table">
+    <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>value</code></td><td>The exact value from NASA, or <code>null</code> when it isn't known. Never guessed.</td></tr>
+      <tr><td><code>unit</code></td><td>The unit of <code>value</code>, e.g. <code>Earth radii</code> or <code>K</code>. The field name says it too.</td></tr>
+      <tr><td><code>status</code></td><td><code>measured</code>, <code>estimated</code> or <code>unknown</code> (see below).</td></tr>
+      <tr><td><code>status_note</code></td><td>Why it has that status.</td></tr>
+      <tr><td><code>earth_terms</code></td><td>The value in Earth terms, e.g. "2.1x Earth's size". Always shown alongside <code>value</code>, never instead of it.</td></tr>
+      <tr><td><code>detail</code>, <code>note</code></td><td>The value written out with its unit, and an extra comparison where one helps.</td></tr>
+      <tr><td><code>term</code>, <code>definition</code></td><td>The research term and a one-line definition of it.</td></tr>
+      <tr><td><code>source</code></td><td>The study the value comes from (<code>name</code>, <code>url</code>), or NASA's page for the planet.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="legend">
+    <p><span class="badge badge-measured">Measured</span> observed by astronomers</p>
+    <p><span class="badge badge-estimated">Estimated</span> worked out from other values</p>
+    <p><span class="badge badge-unknown">Unknown</span> not known yet, so <code>value</code> is null</p>
+  </div>
+
+  <h3 class="api-h3">All the facts</h3>
+  <div class="table-wrap">
+  <table class="api-table api-fields">
+    <thead><tr><th scope="col">Field</th><th scope="col">Research term</th><th scope="col">Unit</th></tr></thead>
+    <tbody>
+      {% for term, (field, column, unit) in fields.items() %}
+      <tr><td><code>{{ field }}</code></td><td>{{ term }}</td><td>{{ unit or "—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="api-note">Two facts carry one extra field: <code>mass_earth.is_minimum</code> is true when only the minimum mass (M sin i) is known, and <code>distance_pc.light_years</code> gives the distance in light-years.</p>
+</section>
+
+{# ---- Errors ---- #}
+<section class="fact-section api-section" id="errors">
+  <h2>Errors</h2>
+  <p>Errors come back as JSON with an HTTP status code that says what went wrong:</p>
+  <div class="table-wrap">
+  <table class="api-table">
+    <thead><tr><th scope="col">Status</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><td><code>200 OK</code></td><td>It worked.</td></tr>
+      <tr><td><code>304 Not Modified</code></td><td>You sent the response's <code>ETag</code> back and nothing changed, so there's no body to send.</td></tr>
+      <tr><td><code>400 Bad Request</code></td><td>A parameter is wrong, e.g. <code>per_page=500</code> or <code>sort=size</code>. <code>parameter</code> names it.</td></tr>
+      <tr><td><code>404 Not Found</code></td><td>No planet has that slug, the page number is past the end, or the address doesn't exist.</td></tr>
+      <tr><td><code>405 Method Not Allowed</code></td><td>Anything but GET. The API is read-only.</td></tr>
+      <tr><td><code>503 Service Unavailable</code></td><td>The planet data hasn't been loaded yet.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <pre class="code code-response"><code>{{ examples.error }}</code></pre>
+</section>
+
+{# ---- Caching, CORS, credit ---- #}
+<section class="fact-section api-section" id="fair-use">
+  <h2>Freshness, caching and credit</h2>
+  <ul class="api-list">
+    <li>
+      Every response has a <code>data</code> block saying when the numbers were last refreshed
+      from the NASA Exoplanet Archive{% if refresh %} (currently {{ refresh.date_text }}){% endif %}.
+    </li>
+    <li>
+      Planet responses may be cached for an hour (<code>Cache-Control: public, max-age=3600</code>) and carry an
+      <code>ETag</code>, so repeat requests can be answered with a quick 304.
+    </li>
+    <li>CORS is on for every endpoint, so a page on any website can call the API from the browser.</li>
+    <li>There's no key or rate limit yet. Please be gentle: cache what you can.</li>
+    <li>
+      If you publish something built on this data, credit the NASA Exoplanet Archive. The
+      acknowledgment text is in every response (<code>data.acknowledgment</code>).
+      Planet Postcards is unofficial and not run or endorsed by NASA.
+    </li>
+  </ul>
+</section>
+
+</article>
+{% endblock %}

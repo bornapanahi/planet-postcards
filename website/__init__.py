@@ -15,7 +15,7 @@ from pathlib import Path
 
 from flask import Flask, render_template
 
-from . import db, views
+from . import api, db, views
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
@@ -47,8 +47,14 @@ def create_app(test_config=None):
     # Close the database connection at the end of every request.
     app.teardown_appcontext(db.close_db)
 
-    # The pages themselves live in views.py.
+    # The pages themselves live in views.py, the JSON API in api.py.
     app.register_blueprint(views.pages)
+    app.register_blueprint(api.api)
+
+    # Keep JSON keys in the order the API builds them (instead of A to Z),
+    # and write characters like ° and ³ as themselves.
+    app.json.sort_keys = False
+    app.json.ensure_ascii = False
 
     # Every template gets the data refresh info, so the footer can always
     # say where the numbers came from and how fresh they are.
@@ -67,12 +73,26 @@ def create_app(test_config=None):
             return endpoint in app.view_functions
         return {"tagline": TAGLINE, "subtitle": SUBTITLE, "nav_links": NAV_LINKS, "page_exists": page_exists}
 
+    # Errors: addresses under /api/ get a JSON error (programs read those),
+    # everything else gets a friendly page (people read those).
     @app.errorhandler(404)
     def not_found(error):
+        if api.is_api_request():
+            return api.error_response(404, "Nothing lives at this address. "
+                                           "The API's endpoints are listed in the docs.")
         return render_template("404.html"), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        if api.is_api_request():
+            return api.error_response(405, "The API is read-only: use GET.")
+        return error
 
     @app.errorhandler(db.NoDataError)
     def no_data(error):
+        if api.is_api_request():
+            return api.error_response(503, "The planet database hasn't been built yet. "
+                                           "Run pipeline/update_data.py first.")
         return render_template("no_data.html"), 503
 
     return app
