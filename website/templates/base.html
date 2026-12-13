@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Planet Postcards{% endblock %}</title>
-  <meta name="description" content="{% block description %}Real exoplanets, explained for fun. Built on NASA Exoplanet Archive data.{% endblock %}">
+  <meta name="description" content="{% block description %}{{ tagline }} Planets around other stars, in Earth terms, built on NASA Exoplanet Archive data.{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -14,7 +14,13 @@
   <header class="site-header">
     <a class="logo" href="{{ url_for('pages.home') }}">Planet Postcards</a>
     <nav class="site-nav" aria-label="Main">
-      {# Surprise me, Explore and About links go here once those pages exist. #}
+      {% for text, endpoint in nav_links %}
+        {% if page_exists(endpoint) %}
+          <a href="{{ url_for(endpoint) }}">{{ text }}</a>
+        {% else %}
+          <span class="nav-soon" title="Coming soon">{{ text }}<small>soon</small></span>
+        {% endif %}
+      {% endfor %}
     </nav>
   </header>
 
@@ -23,7 +29,7 @@
   </main>
 
   <footer class="site-footer">
-    <p class="credit">Made by <a href="https://github.com/bornapanahi">Borna Panahi</a></p>
+    <p class="credit">Designed and built by <a href="https://github.com/bornapanahi">Borna Panahi</a></p>
     <p>
       Data from the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>{% if refresh %},
       last refreshed {{ refresh.date_text }} ({{ "{:,}".format(refresh.planet_count) }} planets){% endif %}.

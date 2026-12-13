@@ -80,7 +80,17 @@ code {
   letter-spacing: 0.01em;
 }
 
-.site-nav { display: flex; gap: 20px; }
+.site-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 20px; }
+.site-nav a { color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.site-nav a:hover { color: var(--accent); }
+.nav-soon { color: var(--muted); opacity: 0.6; font-size: 0.95rem; cursor: default; }
+.nav-soon small {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-left: 4px;
+  vertical-align: super;
+}
 
 .site-footer {
   border-top: 1px solid var(--panel-edge);
@@ -95,8 +105,9 @@ code {
 
 /* ---- Home ---- */
 
-.hero { padding: 72px 0 40px; }
-.hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); }
+.hero { padding: 72px 0 48px; }
+.hero h1 { font-size: clamp(2.3rem, 6.5vw, 4rem); max-width: 18ch; text-wrap: balance; }
+.hero-note { color: var(--muted); font-size: 0.92rem; margin: 14px 0 0; }
 .lead { color: var(--muted); font-size: 1.15rem; max-width: 620px; }
 
 .button {
@@ -107,30 +118,122 @@ code {
   padding: 10px 22px;
   font-weight: 600;
   text-decoration: none;
+  transition: background 0.15s, transform 0.15s;
 }
+.button:hover { background: #fff; color: var(--bg); }
+.button-big { font-size: 1.15rem; padding: 14px 34px; margin-top: 32px; }
+.button-big:hover { transform: translateY(-1px); }
 
-.starters h2 { font-size: 1.4rem; margin-bottom: 16px; }
+.text-link { font-weight: 500; text-decoration: none; }
 
-.planet-list {
+/* A drawn planet: a circle with a soft highlight. The color comes from the
+   planet's estimated temperature (see highlights.planet_color). */
+.planet-dot {
+  --planet: #7c8197;
+  display: inline-block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffffffcc 0%, var(--planet) 28%, #05060d 100%);
+  box-shadow: 0 0 24px -6px var(--planet);
+}
+.planet-dot-big { width: min(220px, 52vw); height: min(220px, 52vw); }
+.planet-unknown   { --planet: #7c8197; }
+.planet-icy       { --planet: #8ad1ff; }
+.planet-temperate { --planet: #4fb3a2; }
+.planet-warm      { --planet: #d9a35b; }
+.planet-hot       { --planet: #ff7a3d; }
+.planet-scorching { --planet: #ffd9a8; }
+.planet-mystery   { --planet: #8f7cff; }
+
+.featured {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 40px;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 22px;
+  padding: 36px 40px;
+}
+.featured-visual { text-align: center; }
+.visual-note { color: var(--muted); font-size: 0.72rem; max-width: 200px; margin: 14px auto 0; }
+.featured h2 { font-size: 1.5rem; }
+.featured h2 a { color: var(--text); }
+.featured-headline {
+  font-family: var(--heading-font);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  margin: 14px 0 4px;
+}
+.featured-detail { margin: 0; opacity: 0.85; }
+.featured-explain { color: var(--muted); margin: 4px 0 0; }
+.featured-source { color: var(--muted); font-size: 0.85rem; margin: 16px 0; overflow-wrap: anywhere; }
+.featured-source .badge { margin-right: 6px; }
+
+.postcards { padding-top: 56px; }
+.postcards h2 { font-size: 1.5rem; margin-bottom: 18px; }
+
+.postcard-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
 }
-.planet-list a {
+.postcard-grid li { display: flex; }
+
+/* The mini postcard: a card with a "stamp" in the corner. */
+.postcard {
+  position: relative;
   display: block;
-  background: var(--panel);
+  width: 100%;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 10px, #ffffff05 10px 20px),
+    var(--panel);
   border: 1px solid var(--panel-edge);
   border-radius: var(--radius);
-  padding: 16px 18px;
+  padding: 20px 20px 18px;
+  color: var(--text);
   text-decoration: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, transform 0.15s;
 }
-.planet-list a:hover { border-color: var(--accent); }
-.planet-name { display: block; color: var(--text); font-family: var(--heading-font); font-size: 1.15rem; }
-.planet-star { display: block; color: var(--muted); font-size: 0.9rem; }
+a.postcard:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+.postcard h3 {
+  font-size: 0.8rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-right: 70px;
+}
+.postcard-stamp {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border: 2px dashed var(--accent);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: var(--heading-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transform: rotate(6deg);
+}
+.postcard-planet { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; }
+.postcard-name { font-family: var(--heading-font); font-size: 1.2rem; font-weight: 700; }
+.postcard-fact { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+.postcard-detail { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; }
+.postcard-note { margin: 10px 0 0; color: var(--muted); font-size: 0.75rem; font-style: italic; }
+.postcard-soon { opacity: 0.65; }
+.postcard-soon .postcard-stamp { border-color: var(--muted); color: var(--muted); }
+
+.refresh-line { color: var(--muted); font-size: 0.9rem; margin: 40px 0 0; }
+.refresh-line strong { color: var(--text); font-weight: 600; }
 
 /* ---- Planet page ---- */
 
@@ -144,7 +247,7 @@ code {
   margin: 0 0 6px;
 }
 .planet-header h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
-.planet-header .planet-star { font-size: 1.05rem; margin-top: 6px; }
+.planet-header .planet-star { color: var(--muted); font-size: 1.05rem; margin-top: 6px; }
 
 .notice {
   border: 1px solid var(--estimated);
@@ -235,12 +338,20 @@ code {
   font-size: 0.9rem;
 }
 
+@media (max-width: 640px) {
+  .featured { grid-template-columns: 1fr; gap: 20px; padding: 26px 22px; }
+  .planet-dot-big { width: 140px; height: 140px; }
+  .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .site-nav { justify-content: flex-start; }
+}
+
 @media (max-width: 520px) {
   body { font-size: 16px; }
-  .hero { padding-top: 40px; }
+  .hero { padding-top: 32px; }
   .planet-header { padding-top: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  a.postcard:hover, .button-big:hover { transform: none; }
 }

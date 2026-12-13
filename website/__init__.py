@@ -20,6 +20,21 @@ from . import db, views
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
 
+# The big line on the home page. Change it here and it updates everywhere.
+TAGLINE = "Real planets. Real data. Wish you were there."
+
+# The links in the top menu: (text, Flask endpoint). An endpoint is the
+# name Flask gives a page function, "blueprint.function". Pages that don't
+# exist yet show as "soon" instead of a broken link, and turn into real
+# links by themselves once their page function is added.
+NAV_LINKS = [
+    ("Surprise me", "pages.surprise"),
+    ("Explore", "pages.explore"),
+    ("Charts", "pages.charts"),
+    ("About", "pages.about"),
+    ("API", "pages.api_docs"),
+]
+
 
 def create_app(test_config=None):
     app = Flask(__name__)
@@ -41,6 +56,14 @@ def create_app(test_config=None):
             return {"refresh": db.get_refresh()}
         except db.NoDataError:
             return {"refresh": None}
+
+    # Things every template can use: the tagline, the menu, and a helper
+    # that says whether a page exists yet.
+    @app.context_processor
+    def add_site_info():
+        def page_exists(endpoint):
+            return endpoint in app.view_functions
+        return {"tagline": TAGLINE, "nav_links": NAV_LINKS, "page_exists": page_exists}
 
     @app.errorhandler(404)
     def not_found(error):

@@ -2,36 +2,51 @@
 The pages of the site. Each function below answers one web address.
 
 A Blueprint is a group of pages that create_app() plugs into the app.
-Later pages (Surprise me, Explore, About, charts) get added here too.
+Later pages (Explore, Charts, About, the API) get added here too.
 """
 
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, redirect, render_template, url_for
 
-from . import db
+from . import db, highlights
 from .facts import STATUS_LABELS, build_planet_page
 
 pages = Blueprint("pages", __name__)
 
-# Hand-picked planets for the home page, until Surprise me and Explore exist.
-# Only the ones that are in the database get shown.
-STARTER_PLANETS = [
-    "TRAPPIST-1 e",
-    "Proxima Cen b",
-    "51 Peg b",
-    "KELT-9 b",
-    "Kepler-22 b",
-    "TOI-700 d",
-    "HD 189733 b",
-    "55 Cnc e",
-]
-
 
 @pages.route("/")
 def home():
-    starters = db.get_planets_by_name(STARTER_PLANETS)
-    if len(starters) < 4:
-        starters = db.get_some_planets(8)
-    return render_template("home.html", starters=starters)
+    # Today's featured record, plus a different record for the
+    # "Record breakers" postcard so the same planet isn't shown twice.
+    featured_key = highlights.featured_key()
+    rotation = highlights.FEATURED_ROTATION
+    next_key = rotation[(rotation.index(featured_key) + 1) % len(rotation)]
+
+    featured = highlights.get_record(featured_key)
+    record = highlights.get_record(next_key)
+    weird = highlights.get_record("least_dense")
+
+    # The postcards under the hero. Each one says where it links to:
+    # `endpoint` is the page for that category. If that page hasn't been
+    # built yet, the card links to its example planet instead (or, for
+    # Explore, shows "Coming soon").
+    postcards = [
+        {"title": "Surprise me", "endpoint": "pages.surprise", "example": None,
+         "blurb": "One real planet, picked at random. Every visit is a new one."},
+        {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird},
+        {"title": "Record breakers", "endpoint": "pages.records", "example": record},
+        {"title": "Explore all", "endpoint": "pages.explore", "example": None,
+         "blurb": "Browse and filter every planet in the archive."},
+    ]
+    return render_template("home.html", featured=featured, postcards=postcards)
+
+
+@pages.route("/surprise")
+def surprise():
+    """Send the visitor to a random planet page."""
+    slug = db.get_random_slug()
+    if slug is None:
+        abort(404)
+    return redirect(url_for("pages.planet", slug=slug))
 
 
 @pages.route("/planet/<slug>")
