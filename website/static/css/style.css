@@ -1,0 +1,246 @@
+/* Planet Postcards: dark, clean, one idea per screen. */
+
+:root {
+  --bg: #070a14;
+  --panel: #10152a;
+  --panel-edge: #1f2747;
+  --text: #e8ecf8;
+  --muted: #9aa3c0;
+  --accent: #8fb4ff;
+  --measured: #6fdcaa;
+  --estimated: #ffc86b;
+  --unknown: #8a90a8;
+  --radius: 14px;
+  --heading-font: "Space Grotesk", system-ui, sans-serif;
+  --body-font: "Inter", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 20% -10%, #1a2350 0%, transparent 55%),
+    radial-gradient(ellipse at 110% 30%, #241640 0%, transparent 45%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+}
+
+h1, h2, h3, .logo {
+  font-family: var(--heading-font);
+  line-height: 1.15;
+  margin: 0;
+}
+
+a { color: var(--accent); }
+a:hover { color: #fff; }
+
+code {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.9em;
+}
+
+/* ---- Header and footer ---- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.logo {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.site-nav { display: flex; gap: 20px; }
+
+.site-footer {
+  border-top: 1px solid var(--panel-edge);
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 28px 20px 40px;
+  text-align: center;
+}
+.site-footer p { max-width: 720px; margin: 6px auto; }
+.site-footer .credit { color: var(--text); font-size: 0.95rem; }
+.site-footer .acknowledgment { font-size: 0.78rem; opacity: 0.8; margin-top: 14px; }
+
+/* ---- Home ---- */
+
+.hero { padding: 72px 0 40px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 620px; }
+
+.button {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.starters h2 { font-size: 1.4rem; margin-bottom: 16px; }
+
+.planet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.planet-list a {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.planet-list a:hover { border-color: var(--accent); }
+.planet-name { display: block; color: var(--text); font-family: var(--heading-font); font-size: 1.15rem; }
+.planet-star { display: block; color: var(--muted); font-size: 0.9rem; }
+
+/* ---- Planet page ---- */
+
+.planet-header { padding: 48px 0 24px; }
+.eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.planet-header h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
+.planet-header .planet-star { font-size: 1.05rem; margin-top: 6px; }
+
+.notice {
+  border: 1px solid var(--estimated);
+  color: var(--estimated);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  max-width: 620px;
+}
+
+.quick-facts {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.quick-facts li {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 500;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin: 8px 0 8px;
+}
+.legend p { margin: 0; }
+
+.fact-section { padding-top: 40px; }
+.fact-section h2 { font-size: 1.6rem; margin-bottom: 16px; }
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.fact {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.fact p { margin: 0; }
+.fact-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.fact h3 {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.fact-headline {
+  font-family: var(--heading-font);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  margin: 10px 0 6px !important;
+}
+.fact-unknown .fact-headline { color: var(--unknown); font-size: 1.05rem; font-family: var(--body-font); }
+.fact-detail { color: var(--text); opacity: 0.85; font-size: 0.92rem; }
+.fact-explain { color: var(--muted); font-size: 0.88rem; margin-top: 6px !important; }
+.fact-note { color: var(--muted); font-size: 0.8rem; margin-top: 12px !important; }
+.fact-source { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+.badge-measured { color: var(--measured); }
+.badge-estimated { color: var(--estimated); }
+.badge-unknown { color: var(--unknown); }
+
+.planet-sources {
+  margin-top: 48px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .hero { padding-top: 40px; }
+  .planet-header { padding-top: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Lost in space · Planet Postcards{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Lost in space.</h1>
+  <p class="lead">We couldn't find that page. Maybe the planet has a different name?</p>
+  <p><a class="button" href="{{ url_for('pages.home') }}">Back to the home page</a></p>
+</section>
+{% endblock %}
