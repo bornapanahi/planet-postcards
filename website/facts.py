@@ -43,17 +43,17 @@ STATUS_LABELS = {
 
 # How each discovery method works, in plain words.
 DISCOVERY_METHODS = {
-    "Transit": "spotted when it passed in front of its star and dimmed it a tiny bit",
-    "Radial Velocity": "spotted from the tiny wobble its gravity causes in its star",
-    "Imaging": "photographed directly, as a dot of light next to its star",
-    "Microlensing": "its gravity briefly magnified the light of a star far behind it",
-    "Transit Timing Variations": "spotted because it tugs on another planet and changes when that planet passes its star",
-    "Eclipse Timing Variations": "spotted from small changes in when two stars eclipse each other",
-    "Pulsar Timing": "spotted from tiny changes in the radio beats of a pulsar (a dead, spinning star)",
-    "Pulsation Timing Variations": "spotted from tiny changes in the regular pulsing of its star",
-    "Orbital Brightness Modulation": "spotted from the way the system's brightness changes as it orbits",
-    "Astrometry": "spotted from the tiny wobble of its star's position in the sky",
-    "Disk Kinematics": "spotted from the way it disturbs the disk of gas around a young star",
+    "Transit": "detected when the planet passed in front of its star and slightly dimmed its light",
+    "Radial Velocity": "detected from the small wobble the planet's gravity causes in its star",
+    "Imaging": "photographed directly, as a faint point of light next to its star",
+    "Microlensing": "detected when its gravity briefly magnified the light of a more distant star",
+    "Transit Timing Variations": "detected from its pull on another planet, which shifts when that planet transits",
+    "Eclipse Timing Variations": "detected from small shifts in the timing of eclipses between two stars",
+    "Pulsar Timing": "detected from tiny shifts in the radio pulses of a pulsar (a dense, spinning dead star)",
+    "Pulsation Timing Variations": "detected from tiny shifts in the regular pulsations of its star",
+    "Orbital Brightness Modulation": "detected from changes in the system's brightness as the planet orbits",
+    "Astrometry": "detected from the small wobble in its star's position in the sky",
+    "Disk Kinematics": "detected from the way it disturbs the gas disk around a young star",
 }
 
 
@@ -71,6 +71,11 @@ def nice_number(x):
     if "e" in text:  # very small numbers: avoid scientific notation
         text = f"{x:.6f}".rstrip("0").rstrip(".")
     return text
+
+
+def exact(x):
+    """The value as NASA gives it (up to 6 significant digits): 289.86 -> '289.86'."""
+    return f"{x:,.6g}"
 
 
 def plural(x, word):
@@ -199,7 +204,7 @@ def planet_facts(p):
     r = p.get("radius_earth")
     detail = None
     if r is not None:
-        detail = f"Radius: {nice_number(r)} Earth radii"
+        detail = f"Radius: {exact(r)} Earth radii"
         if r >= 6:
             detail += f" ({nice_number(r / JUPITER_RADIUS_IN_EARTHS)}x Jupiter)"
     fact = make_fact(p, "Size", r, times_earth(r, "size"), detail, "radius")
@@ -212,7 +217,7 @@ def planet_facts(p):
     m = p.get("mass_earth")
     detail = None
     if m is not None:
-        detail = f"{nice_number(m)} Earth masses"
+        detail = f"{exact(m)} Earth masses"
         if m >= 50:
             detail += f" ({nice_number(m / JUPITER_MASS_IN_EARTHS)}x Jupiter)"
     minimum = (p.get("mass_kind") or "").lower() == "msini"
@@ -221,7 +226,7 @@ def planet_facts(p):
         headline = "At least " + headline[0].lower() + headline[1:]
     fact = make_fact(
         p, "Mass", m, headline, detail, "mass",
-        explain="Mass is how much stuff a planet is made of.",
+        explain="Mass is the amount of matter in the planet.",
     )
     if fact["status"] == "estimated":
         fact["status_note"] = ("Not measured directly. NASA worked it out from the planet's "
@@ -236,10 +241,10 @@ def planet_facts(p):
     facts.append(make_fact(
         p, "Density", d,
         None if d is None else f"{nice_number(d / EARTH_DENSITY)}x as dense as Earth",
-        None if d is None else f"{nice_number(d)} g/cm³ (Earth is {EARTH_DENSITY})",
+        None if d is None else f"{exact(d)} g/cm³ (Earth: {EARTH_DENSITY} g/cm³)",
         "density",
         always_estimated="Worked out from the planet's mass and size.",
-        explain="Density says how tightly packed it is: rock is dense, gas is not.",
+        explain="Density hints at what a planet is made of: rocky planets are dense, gas giants are not.",
     ))
 
     # Temperature
@@ -247,7 +252,7 @@ def planet_facts(p):
     headline, compare = temperature_phrase(t)
     facts.append(make_fact(
         p, "Temperature", t, headline,
-        None if t is None else f"{nice_number(t)} K (kelvin, the scientists' scale)",
+        None if t is None else f"{exact(t)} K (kelvin)",
         "temperature",
         always_estimated=("Nobody has taken its temperature directly. This is worked out "
                           "from how much starlight it gets, ignoring any atmosphere."),
@@ -263,16 +268,16 @@ def orbit_facts(p):
     days = p.get("orbital_period_days")
     facts.append(make_fact(
         p, "Length of a year", days, year_length(days),
-        None if days is None else f"Orbital period: {plural(days, 'Earth day')}",
+        None if days is None else f"Orbital period: {exact(days)} Earth days",
         "orbital_period",
-        explain="One year is one trip around its star.",
+        explain="A planet's year is the time it takes to orbit its star once.",
     ))
 
     au = p.get("orbit_size_au")
     facts.append(make_fact(
         p, "Distance from its star", au,
         None if au is None else f"{nice_number(au)}x Earth's distance from the Sun",
-        None if au is None else f"{nice_number(au)} au",
+        None if au is None else f"Semi-major axis: {exact(au)} au",
         "orbit_size",
         always_estimated="Usually worked out from the length of its year and its star's mass.",
         explain="1 au is the distance from Earth to the Sun, about 150 million km.",
@@ -282,7 +287,7 @@ def orbit_facts(p):
     facts.append(make_fact(
         p, "Starlight it gets", s,
         None if s is None else f"{nice_number(s)}x the sunlight Earth gets",
-        None if s is None else f"Insolation: {nice_number(s)} (Earth = 1)",
+        None if s is None else f"Insolation: {exact(s)} (Earth = 1)",
         "sunlight",
         always_estimated="Worked out from its star's brightness and its distance from the star.",
     ))
@@ -298,7 +303,7 @@ def orbit_facts(p):
             shape = "A very stretched, oval orbit"
     facts.append(make_fact(
         p, "Shape of its orbit", e, shape,
-        None if e is None else f"Eccentricity: {nice_number(e)} (Earth's is 0.017)",
+        None if e is None else f"Eccentricity: {exact(e)} (Earth: 0.017)",
         "eccentricity",
         explain="0 is a perfect circle. The closer to 1, the more stretched the oval.",
     ))
@@ -320,7 +325,7 @@ def star_facts(p):
     facts.append(make_fact(
         p, "Star temperature", t,
         None if t is None else f"{nice_number(t / SUN_TEMPERATURE_K)}x as hot as the Sun's surface",
-        None if t is None else f"{nice_number(t)} K at the surface (the Sun is {SUN_TEMPERATURE_K:,} K)",
+        None if t is None else f"{exact(t)} K at the surface (Sun: {SUN_TEMPERATURE_K:,} K)",
         "star_temperature",
         measured_note="Measured from the color of the star's light, reported in a published study.",
     ))
@@ -331,7 +336,7 @@ def star_facts(p):
         None if r is None else (
             "About the same size as the Sun" if 0.95 <= r <= 1.05 else f"{nice_number(r)}x the Sun's size"
         ),
-        None if r is None else f"{nice_number(r)} Sun radii",
+        None if r is None else f"{exact(r)} Sun radii",
         "star_radius",
         always_estimated="Worked out from the star's brightness, temperature and distance.",
     ))
@@ -342,7 +347,7 @@ def star_facts(p):
         None if m is None else (
             "About the same mass as the Sun" if 0.95 <= m <= 1.05 else f"{nice_number(m)}x the Sun's mass"
         ),
-        None if m is None else f"{nice_number(m)} Sun masses",
+        None if m is None else f"{exact(m)} Sun masses",
         "star_mass",
         always_estimated="Worked out using models of how stars behave.",
     ))
@@ -351,7 +356,7 @@ def star_facts(p):
     facts.append(make_fact(
         p, "Star age", age,
         None if age is None else f"About {nice_number(age)} billion years old",
-        None if age is None else "The Sun is about 4.6 billion years old",
+        None if age is None else f"{exact(age)} billion years (Sun: about 4.6)",
         "star_age",
         always_estimated="Star ages are hard to pin down. This comes from models of how stars age.",
     ))
@@ -367,8 +372,8 @@ def location_facts(p):
     if pc is not None:
         ly = pc * LIGHT_YEARS_PER_PARSEC
         headline = f"About {plural(ly, 'light-year')} away"
-        detail = f"{nice_number(pc)} parsecs"
-        explain = (f"A light-year is how far light travels in a year. "
+        detail = f"{exact(pc)} parsecs (1 parsec = 3.26 light-years)"
+        explain = (f"A light-year is the distance light travels in one year. "
                    f"The light we see from this star left it about {plural(ly, 'year')} ago.")
     facts.append(make_fact(
         p, "Distance from Earth", pc, headline, detail, "distance", explain=explain,
@@ -412,9 +417,10 @@ def discovery_facts(p):
     how = DISCOVERY_METHODS.get(method)
     facts.append(make_fact(
         p, "How it was found", method,
-        method and (how[0].upper() + how[1:] if how else method),
-        method and f"Method: {method}",
+        method and f"{method} method",
+        None,
         "discovery",
+        explain=how and how[0].upper() + how[1:] + ".",
         measured_note="From the study that announced the discovery.",
     ))
     return facts
