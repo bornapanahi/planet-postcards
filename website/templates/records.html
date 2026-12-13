@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}Record breakers · Planet Postcards{% endblock %}
+{% block description %}The biggest, smallest, hottest, coldest, closest and farthest confirmed exoplanets, with exact NASA Exoplanet Archive values, sources and Earth-terms comparisons.{% endblock %}
+
+{% block content %}
+<article class="records">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">Record breakers</p>
+    <h1>The extremes of the known</h1>
+    <p class="lead">
+      The biggest, the hottest, the farthest and the rest, out of
+      {% if refresh %}all {{ "{:,}".format(refresh.planet_count) }}{% else %}every{% endif %} confirmed exoplanets.
+      Each record is worked out again from the data every time NASA's archive is refreshed,
+      so it always names the current holder.
+    </p>
+  </div>
+</section>
+
+<div class="records-rules paper">
+  <p><strong>House rules.</strong>
+    A planet only holds a record if the archive has a value for it, and planets that some
+    published studies doubt exist are left out. If two planets tie, the one first in
+    alphabetical order is shown. Records are only as good as the measurements behind them,
+    so each one carries its label and its source.</p>
+</div>
+
+{{ pc.legend() }}
+
+{% for group in groups %}
+<section class="record-group" aria-labelledby="group-{{ loop.index }}">
+  <h2 id="group-{{ loop.index }}">{{ group.title }}</h2>
+  <ul class="record-grid">
+    {% for r in group.records %}
+    {% set f = r.fact %}
+    {% set p = r.planet %}
+    <li class="record-card paper" id="{{ r.key }}">
+      <div class="record-head">
+        <div>
+          <p class="eyebrow">{{ r.title }}</p>
+          <h3 class="record-name"><a href="{{ url_for('pages.planet', slug=p.slug) }}">{{ p.name }}</a></h3>
+          <p class="record-host">c/o {{ p.host_star or "an unnamed star" }}</p>
+        </div>
+        {{ pc.stamp(r.color, p.discovery_year or "", "", "stamp-small") }}
+      </div>
+
+      <p class="record-headline">{{ f.headline }}</p>
+      {% if f.detail %}<p class="record-detail">{{ f.detail }}</p>{% endif %}
+      {% if f.explain %}<p class="record-explain">{{ f.explain }}</p>{% endif %}
+      {% if f.define %}
+      <details class="fact-define">
+        <summary>What is this?</summary>
+        <p>{{ f.define }}</p>
+      </details>
+      {% endif %}
+
+      <p class="record-source">
+        <span class="badge badge-{{ f.status }}" title="{{ f.status_note }}">{{ status_labels[f.status] }}</span>
+        Source: {% if f.source_url %}<a href="{{ f.source_url }}" rel="noopener">{{ f.source_name }}</a>{% else %}{{ f.source_name }}{% endif %}
+      </p>
+      <p class="record-foot">
+        <a class="turn-over" href="{{ url_for('pages.planet', slug=p.slug) }}">Every number on {{ p.name }} &rarr;</a>
+        {% if r.key == featured_key %}<span class="record-today">On today's postcard</span>{% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<div class="notice-panel"><h2>No records yet</h2><p>The database has no values to rank. Run the data pipeline first.</p></div>
+{% endfor %}
+
+<footer class="planet-sources">
+  <p>
+    Every number on this page comes from the NASA Exoplanet Archive{% if refresh %}, last refreshed
+    {{ refresh.date_text }}{% endif %}. The same records take turns as today's postcard on the
+    <a href="{{ url_for('pages.home') }}">home page</a>.
+  </p>
+  {{ pc.more_ways("pages.records", page_exists) }}
+</footer>
+</article>
+{% endblock %}

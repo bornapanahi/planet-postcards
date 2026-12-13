@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import api, db, explore as ex, highlights
+from . import api, db, explore as ex, highlights, weird
 from .facts import STATUS_LABELS, build_planet_page
 
 pages = Blueprint("pages", __name__)
@@ -35,15 +35,17 @@ def home():
     # The postcards under the hero. Each one says where it links to:
     # `endpoint` is the page for that category. If that page hasn't been
     # built yet, the card links to its example planet instead (or, for
-    # Explore, shows "Coming soon"). `name`, `blurb` and `action` are only
-    # used by cards without an example planet.
+    # Explore, shows "Coming soon"). `action` is the link text once the page
+    # exists; `name` and `blurb` are only used by cards without an example planet.
     postcards = [
         {"title": "Surprise me", "endpoint": "pages.surprise", "example": None,
          "name": "Anywhere", "action": "Draw a planet",
          "blurb": f"A random draw from all {count} confirmed worlds. "
                   "Hot giants, frozen rocks and everything in between."},
-        {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird},
-        {"title": "Record breakers", "endpoint": "pages.records", "example": record},
+        {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird,
+         "action": "Meet the oddballs"},
+        {"title": "Record breakers", "endpoint": "pages.records", "example": record,
+         "action": "See every record"},
         {"title": "Explore all", "endpoint": "pages.explore", "example": None,
          "name": f"All {count}", "action": "Browse",
          "blurb": "Every confirmed exoplanet in one list, sorted by size, "
@@ -109,6 +111,24 @@ def explore():
         years=ex.since_years(int(refresh["postmark_year"]) if refresh else None),
         json_url=json_url,
     ), status
+
+
+@pages.route("/records")
+def records():
+    """Record breakers: every record from highlights.py, grouped.
+
+    These are the same records (same planets, same wording) that take turns
+    as "Today's postcard" on the home page, so the card that's on the home
+    page today is marked.
+    """
+    return render_template("records.html", groups=highlights.get_record_groups(),
+                           featured_key=highlights.featured_key(), status_labels=STATUS_LABELS)
+
+
+@pages.route("/weird")
+def weird_worlds():
+    """Weird worlds: the strangest planets, with headlines backed by numbers (see weird.py)."""
+    return render_template("weird.html", entries=weird.get_weird_worlds(), status_labels=STATUS_LABELS)
 
 
 # The planet used in the API docs' examples, if the data has it.

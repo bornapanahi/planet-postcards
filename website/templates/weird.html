@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}Weird worlds · Planet Postcards{% endblock %}
+{% block description %}The strangest confirmed exoplanets: a planet wider than its star, a planet around a dead star, worlds lighter than water. Every claim backed by NASA Exoplanet Archive numbers.{% endblock %}
+
+{% block content %}
+<article class="weird">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">Weird worlds</p>
+    <h1>Stranger than fiction, and measured</h1>
+    <p class="lead">
+      The oddest planets in NASA's archive. The headlines are ours; the numbers under them
+      are NASA's, with their sources, and anything we worked out from them shows its formula.
+    </p>
+  </div>
+</section>
+
+{{ pc.legend() }}
+
+<ol class="weird-list">
+  {% for w in entries %}
+  {% set p = w.planet %}
+  <li class="weird-card" id="{{ w.key }}">
+    <div class="weird-front">
+      <p class="weird-number">No. {{ "%02d"|format(loop.index) }}</p>
+      <p class="weird-kicker">{{ w.kicker }}</p>
+      {{ pc.planet_dot(w.color, "planet-dot-mid") }}
+      <p class="weird-name"><a href="{{ url_for('pages.planet', slug=p.slug) }}">{{ p.name }}</a></p>
+      <p class="weird-host">c/o {{ p.host_star or "an unnamed star" }}</p>
+    </div>
+    <div class="weird-back paper">
+      <h2>{{ w.headline }}</h2>
+      <p class="weird-story">{{ w.story }}</p>
+
+      {% if w.worked %}
+      <div class="worked">
+        <p class="worked-top"><span>{{ w.worked.label }}</span> <span class="badge worked-badge badge-estimated" title="Worked out on this site from the NASA values below.">Estimated</span></p>
+        <p class="worked-value">{{ w.worked.value }}</p>
+        <p class="worked-how">Worked out here: {{ w.worked.how }}.</p>
+      </div>
+      {% endif %}
+
+      <h3 class="numbers-title">The numbers</h3>
+      <ul class="numbers">
+        {% for f in w.facts %}
+        <li>
+          <p class="numbers-top"><span class="numbers-label">{{ f.label }}</span>
+            <span class="badge badge-{{ f.status }}" title="{{ f.status_note }}">{{ status_labels[f.status] }}</span></p>
+          <p class="numbers-value">{{ f.headline }}{% if f.detail %} <span>&middot; {{ f.detail }}</span>{% endif %}</p>
+          {% if f.explain %}<p class="numbers-source">{{ f.explain }}</p>{% endif %}
+          {% if f.define %}<p class="numbers-define">{{ f.define }}</p>{% endif %}
+          {% if f.status != "unknown" %}
+          <p class="numbers-source">Source: {% if f.source_url %}<a href="{{ f.source_url }}" rel="noopener">{{ f.source_name }}</a>{% else %}{{ f.source_name }}{% endif %}</p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <a class="turn-over" href="{{ url_for('pages.planet', slug=p.slug) }}">Every number on {{ p.name }} &rarr;</a>
+    </div>
+  </li>
+  {% else %}
+  <li class="notice-panel"><h2>Nothing weird yet</h2><p>The database has no values to compare. Run the data pipeline first.</p></li>
+  {% endfor %}
+</ol>
+
+<footer class="planet-sources">
+  <p>
+    Each entry is picked again from the data every time NASA's archive is refreshed{% if refresh %}
+    (last on {{ refresh.date_text }}){% endif %}. Planets some studies doubt exist are left out,
+    and an entry is dropped entirely if the numbers to back it up are missing.
+  </p>
+  {{ pc.more_ways("pages.weird_worlds", page_exists) }}
+</footer>
+</article>
+{% endblock %}
