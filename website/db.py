@@ -48,7 +48,7 @@ def get_planet(slug):
 # the SQL text (SQLite can't use a ? placeholder for a column name), so only
 # names from this fixed list are allowed. That rules out SQL injection.
 RECORD_COLUMNS = {"distance_pc", "temperature_k", "orbital_period_days",
-                  "radius_earth", "density_g_cm3"}
+                  "radius_earth", "density_g_cm3", "discovery_pubdate"}
 
 
 def get_record(column, highest):
@@ -64,7 +64,9 @@ def get_record(column, highest):
     row = get_db().execute(
         f"SELECT * FROM planets WHERE {column} IS NOT NULL "
         f"AND COALESCE(is_disputed, 0) = 0 "
-        f"ORDER BY {column} {direction} LIMIT 1"
+        # If two planets tie, the name decides, so the pick never changes
+        # from one page load to the next.
+        f"ORDER BY {column} {direction}, name ASC LIMIT 1"
     ).fetchone()
     return dict(row) if row else None
 

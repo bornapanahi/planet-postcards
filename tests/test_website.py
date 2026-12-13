@@ -116,24 +116,40 @@ class PageTests(unittest.TestCase):
         self.assertEqual(record["fact"]["detail"], "279 K (kelvin)")
         self.assertEqual(record["fact"]["status"], "estimated")
 
+    def test_every_record_in_the_rotation_finds_a_planet(self):
+        with self.app.test_request_context():
+            for key in highlights.FEATURED_ROTATION:
+                record = highlights.get_record(key)
+                self.assertIsNotNone(record, key)
+                self.assertEqual(record["fact"]["label"], highlights.RECORDS[key]["label"])
+
+    def test_new_records_pick_the_right_planets(self):
+        with self.app.test_request_context():
+            self.assertEqual(highlights.get_record("smallest")["planet"]["name"], "TOI-700 d")
+            self.assertEqual(highlights.get_record("coldest")["planet"]["name"], "TOI-700 d")
+            self.assertEqual(highlights.get_record("farthest")["planet"]["name"], "Kepler-22 b")
+            self.assertEqual(highlights.get_record("longest_year")["planet"]["name"], "Kepler-22 b")
+            # Mystery-1 b (2024-03) is newer but disputed, so it's skipped.
+            self.assertEqual(highlights.get_record("newest")["planet"]["name"], "TOI-700 d")
+
     def test_featured_rotates_by_day(self):
         from datetime import date
-        days = {highlights.featured_key(date(2026, 12, d)) for d in range(1, 5)}
+        days = {highlights.featured_key(date(2026, 12, d)) for d in range(1, 1 + len(highlights.FEATURED_ROTATION))}
         self.assertEqual(days, set(highlights.FEATURED_ROTATION))
 
     def test_todays_postcard_changes_each_day_and_repeats_after_the_cycle(self):
         from datetime import date, timedelta
         from unittest import mock
         start = date(2026, 12, 13)
-        keys = [highlights.featured_key(start + timedelta(days=i)) for i in range(8)]
-        for a, b in zip(keys, keys[1:]):
-            self.assertNotEqual(a, b)                          # a new one every day
-        self.assertEqual(keys[:4], keys[4:])                   # the cycle repeats
+        n = len(highlights.FEATURED_ROTATION)
+        keys = [highlights.featured_key(start + timedelta(days=i)) for i in range(2 * n)]
+        self.assertEqual(len(set(keys[:n])), n)                # n different days in a row
+        self.assertEqual(keys[:n], keys[n:])                   # then the cycle repeats
         self.assertEqual(highlights.featured_key(start), highlights.featured_key(start))  # stable all day
 
         # The home page really shows a different planet on different days.
         pages = {}
-        for offset in range(4):
+        for offset in range(n):
             day = start + timedelta(days=offset)
             with mock.patch.object(highlights, "today_utc", return_value=day):
                 pages[day] = self.client.get("/").get_data(as_text=True)
@@ -141,7 +157,7 @@ class PageTests(unittest.TestCase):
         for day, page in pages.items():
             title = highlights.RECORDS[highlights.featured_key(day)]["title"]
             self.assertIn(f'id="featured-title">{title}<', page)
-        self.assertEqual(len(titles), 4)
+        self.assertEqual(len(titles), n)
 
     def test_home_page_is_not_cached(self):
         response = self.client.get("/")
