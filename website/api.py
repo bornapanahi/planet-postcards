@@ -80,9 +80,20 @@ SORTS = {
     "discovery_year": "discovery_year",
 }
 
-LIST_PARAMETERS = {"page", "per_page", "sort", "order", "max_distance_ly",
-                   "min_radius_earth", "max_radius_earth", "discovery_method",
-                   "discovered_since"}
+# Size bands, by radius in Earth radii. The boundaries are the size classes
+# NASA's Kepler team used (Borucki et al. 2011). Each band includes its lower
+# edge and stops just below its upper edge, so no planet is in two bands.
+#   ?size= value -> (name shown on the site, lowest radius, top radius or None)
+SIZES = {
+    "earth":   ("Earth-size", None, 1.25),
+    "super-earth": ("Super-Earth", 1.25, 2.0),
+    "neptune": ("Neptune-size", 2.0, 6.0),
+    "giant":   ("Jupiter-size and up", 6.0, None),
+}
+
+LIST_PARAMETERS = {"page", "per_page", "sort", "order", "search", "size",
+                   "max_distance_ly", "min_radius_earth", "max_radius_earth",
+                   "discovery_method", "discovered_since"}
 
 # How long browsers and caches may reuse a response before asking again.
 # The data only changes when the pipeline runs, so an hour is safe.
@@ -292,6 +303,30 @@ def build_query(args):
 
     where, params = [], []
 
+    search = (args.get("search") or "").strip()
+    if search:
+        if len(search) > 100:
+            raise ApiError(400, "search can be at most 100 characters.", "search")
+        # Matches anywhere in the planet's name or its star's name, ignoring
+        # case: "trappist" finds TRAPPIST-1 b to h. In LIKE, % means "any
+        # text" and _ "any one character", so those are escaped with a
+        # backslash first to make them match themselves.
+        pattern = "%" + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        where.append("(name LIKE ? ESCAPE '\\' OR host_star LIKE ? ESCAPE '\\')")
+        params.extend([pattern, pattern])
+
+    size = args.get("size")
+    if size is not None:
+        if size not in SIZES:
+            raise ApiError(400, f"size must be one of: {', '.join(SIZES)}. Got '{size}'.", "size")
+        _, low, high = SIZES[size]
+        if low is not None:
+            where.append("radius_earth >= ?")
+            params.append(low)
+        if high is not None:
+            where.append("radius_earth < ?")
+            params.append(high)
+
     max_ly = number_param(args, "max_distance_ly")
     if max_ly is not None:
         # The database stores parsecs; people think in light-years.
@@ -339,10 +374,14 @@ def build_query(args):
     return " AND ".join(where), params, order_by
 
 
-def list_planets(args):
-    """The payload for /api/planets, given the query string as a dict."""
+def find_page(args, default_per_page=DEFAULT_PER_PAGE):
+    """One page of planets for these filters: (total, page, per_page, total_pages, planets).
+
+    Both the API and the Explore page call this, so a filter means exactly
+    the same thing in both places.
+    """
     where, params, order_by = build_query(args)
-    per_page = int_param(args, "per_page", DEFAULT_PER_PAGE, 1, MAX_PER_PAGE)
+    per_page = int_param(args, "per_page", default_per_page, 1, MAX_PER_PAGE)
     page = int_param(args, "page", 1, 1)
 
     total, planets = db.find_planets(where, params, order_by,
@@ -352,6 +391,12 @@ def list_planets(args):
         raise ApiError(404, f"Page {page} doesn't exist. There "
                             f"{'is 1 page' if total_pages == 1 else f'are {total_pages} pages'} "
                             f"for these filters.", "page")
+    return total, page, per_page, total_pages, planets
+
+
+def list_planets(args):
+    """The payload for /api/planets, given the query string as a dict."""
+    total, page, per_page, total_pages, planets = find_page(args)
 
     def page_link(number):
         query = {k: v for k, v in args.items()}

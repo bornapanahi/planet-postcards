@@ -93,8 +93,8 @@ class PageTests(unittest.TestCase):
 
     def test_unbuilt_pages_are_marked_soon_not_linked(self):
         page = self.client.get("/").get_data(as_text=True)
-        self.assertIn("Coming soon", page)
-        self.assertNotIn('href="/explore"', page)
+        self.assertIn('Charts<small>soon</small>', page)
+        self.assertNotIn('href="/charts"', page)
 
     def test_surprise_me_redirects_to_a_planet(self):
         response = self.client.get("/surprise")
