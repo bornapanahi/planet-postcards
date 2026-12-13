@@ -44,22 +44,35 @@ def get_planet(slug):
     return dict(row) if row else None
 
 
-def get_planets_by_name(names):
-    """The planets with these names that exist in the database, in the same order."""
-    placeholders = ", ".join("?" for _ in names)
-    rows = get_db().execute(
-        f"SELECT name, slug, host_star FROM planets WHERE name IN ({placeholders})", names
-    ).fetchall()
-    found = {row["name"]: dict(row) for row in rows}
-    return [found[name] for name in names if name in found]
+# Columns that get_record() may sort by. The column name goes straight into
+# the SQL text (SQLite can't use a ? placeholder for a column name), so only
+# names from this fixed list are allowed. That rules out SQL injection.
+RECORD_COLUMNS = {"distance_pc", "temperature_k", "orbital_period_days",
+                  "radius_earth", "density_g_cm3"}
 
 
-def get_some_planets(limit):
-    """A few planets in alphabetical order (a fallback for the home page)."""
-    rows = get_db().execute(
-        "SELECT name, slug, host_star FROM planets ORDER BY name LIMIT ?", (limit,)
-    ).fetchall()
-    return [dict(row) for row in rows]
+def get_record(column, highest):
+    """The planet with the highest (or lowest) value in a column.
+
+    Planets with no value are skipped, and so are planets that some
+    scientists doubt exist (is_disputed = 1), so a record is never held by
+    a planet that might not be real.
+    """
+    if column not in RECORD_COLUMNS:
+        raise ValueError(f"Not a record column: {column}")
+    direction = "DESC" if highest else "ASC"
+    row = get_db().execute(
+        f"SELECT * FROM planets WHERE {column} IS NOT NULL "
+        f"AND COALESCE(is_disputed, 0) = 0 "
+        f"ORDER BY {column} {direction} LIMIT 1"
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def get_random_slug():
+    """The slug of one planet picked at random (for Surprise me)."""
+    row = get_db().execute("SELECT slug FROM planets ORDER BY RANDOM() LIMIT 1").fetchone()
+    return row["slug"] if row else None
 
 
 def get_refresh():

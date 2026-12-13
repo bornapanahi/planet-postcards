@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pipeline import update_data
 from website import create_app
-from website import facts
+from website import facts, highlights
 
 SAMPLE = Path(__file__).parent / "sample_pscomppars.csv"
 
@@ -69,15 +69,50 @@ class PageTests(unittest.TestCase):
         planets = update_data.clean_rows(SAMPLE)
         update_data.load(planets, SAMPLE, "2026-12-13T12:00:00+00:00",
                          db_path=db_path, min_planets=1)
-        app = create_app({"TESTING": True, "DATABASE": str(db_path)})
-        self.client = app.test_client()
+        self.app = create_app({"TESTING": True, "DATABASE": str(db_path)})
+        self.client = self.app.test_client()
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_home_page_links_to_planets(self):
+    def test_home_page_has_tagline_featured_planet_and_refresh_date(self):
         page = self.client.get("/").get_data(as_text=True)
-        self.assertIn('href="/planet/kepler-22-b"', page)
+        self.assertIn("Wish you were there.", page)
+        self.assertIn("featured planet", page)
+        self.assertIn('href="/surprise"', page)
+        self.assertIn("Data last refreshed from NASA", page)
+        self.assertIn("13 December 2026", page)
+        self.assertIn("Designed and built by", page)
+
+    def test_unbuilt_pages_are_marked_soon_not_linked(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn("Coming soon", page)
+        self.assertNotIn('href="/explore"', page)
+
+    def test_surprise_me_redirects_to_a_planet(self):
+        response = self.client.get("/surprise")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/planet/", response.headers["Location"])
+
+    def test_records_skip_disputed_planets(self):
+        # Mystery-1 b has the shortest year in the sample, but it's disputed,
+        # so the record goes to TOI-700 d (37.42 days) instead.
+        with self.app.test_request_context():
+            record = highlights.get_record("shortest_year")
+        self.assertEqual(record["planet"]["name"], "TOI-700 d")
+        self.assertEqual(record["fact"]["headline"], "A year lasts 37.4 days")
+
+    def test_hottest_record_shows_exact_number_and_source(self):
+        with self.app.test_request_context():
+            record = highlights.get_record("hottest")
+        self.assertEqual(record["planet"]["name"], "Kepler-22 b")
+        self.assertEqual(record["fact"]["detail"], "279 K (kelvin)")
+        self.assertEqual(record["fact"]["status"], "estimated")
+
+    def test_featured_rotates_by_day(self):
+        from datetime import date
+        days = {highlights.featured_key(date(2026, 12, d)) for d in range(1, 5)}
+        self.assertEqual(days, set(highlights.FEATURED_ROTATION))
 
     def test_planet_page_shows_facts_sources_and_date(self):
         response = self.client.get("/planet/kepler-22-b")
@@ -87,7 +122,7 @@ class PageTests(unittest.TestCase):
         self.assertIn("Kunimoto &amp; Matthews 2020", page)  # source of the radius
         self.assertIn("13 December 2026", page)              # data refresh date
         self.assertIn("not run or endorsed by NASA", page)
-        self.assertIn("Made by", page)
+        self.assertIn("Designed and built by", page)
 
     def test_planet_with_missing_data_shows_unknown(self):
         page = self.client.get("/planet/mystery-1-b").get_data(as_text=True)
