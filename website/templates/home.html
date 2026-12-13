@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Real exoplanets,<br>explained for fun.</h1>
+  <p class="lead">
+    Planets around other stars, straight from NASA's data and translated into Earth terms.
+    {% if refresh %}There are {{ "{:,}".format(refresh.planet_count) }} of them so far.{% endif %}
+  </p>
+</section>
+
+<section class="starters">
+  <h2>Pick a planet to start</h2>
+  <ul class="planet-list">
+    {% for p in starters %}
+    <li>
+      <a href="{{ url_for('pages.planet', slug=p.slug) }}">
+        <span class="planet-name">{{ p.name }}</span>
+        <span class="planet-star">orbits {{ p.host_star or "an unnamed star" }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
