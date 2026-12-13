@@ -1,16 +1,36 @@
-/* Planet Postcards: dark, clean, one idea per screen. */
+/* Planet Postcards: dark space, with postcards in it.
+
+   The look in one paragraph: the page is the night sky (near-black with a
+   few faint stars). Anything you can "hold" is a postcard: a dark picture
+   side, a cream paper side with ink text, a perforated stamp and a round
+   postmark that carries the date the data was last refreshed from NASA.
+   One accent color, stamp red, marks everything you can click.
+*/
 
 :root {
-  --bg: #070a14;
-  --panel: #10152a;
-  --panel-edge: #1f2747;
-  --text: #e8ecf8;
-  --muted: #9aa3c0;
-  --accent: #8fb4ff;
+  /* Space */
+  --bg: #0a0c13;
+  --panel: #121522;
+  --panel-edge: #262a3d;
+  --text: #eceaf2;
+  --muted: #a09eb2;
+
+  /* Post: stamp red (accent), cream paper, ink, airmail navy */
+  --accent: #ff5b3a;
+  --accent-soft: #ff5b3a33;
+  --paper: #f3ead8;
+  --paper-edge: #e2d6bd;
+  --ink: #1c1b29;
+  --ink-muted: #5d586c;
+  --ink-red: #b3301a;        /* stamp red, darkened to be readable on paper */
+  --airmail-blue: #1c2a55;
+
+  /* Data labels */
   --measured: #6fdcaa;
   --estimated: #ffc86b;
-  --unknown: #8a90a8;
-  --radius: 14px;
+  --unknown: #8f8da3;
+
+  --radius: 4px;             /* postcards have small, crisp corners */
   --heading-font: "Space Grotesk", system-ui, sans-serif;
   --body-font: "Inter", system-ui, sans-serif;
 }
@@ -24,11 +44,16 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /* A sparse star field: a few tiny dots in a repeating tile. Pure CSS,
+     so there is no image to download. */
   background:
-    radial-gradient(ellipse at 20% -10%, #1a2350 0%, transparent 55%),
-    radial-gradient(ellipse at 110% 30%, #241640 0%, transparent 45%),
+    radial-gradient(1px 1px at 37px 61px, #ffffff70 50%, transparent 51%),
+    radial-gradient(1px 1px at 211px 143px, #ffffff50 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 302px 27px, #ffffff60 50%, transparent 51%),
+    radial-gradient(1px 1px at 128px 277px, #ffffff40 50%, transparent 51%),
+    radial-gradient(1px 1px at 351px 331px, #ffffff55 50%, transparent 51%),
     var(--bg);
-  background-attachment: fixed;
+  background-size: 380px 380px;
   color: var(--text);
   font-family: var(--body-font);
   font-size: 17px;
@@ -38,26 +63,47 @@ body {
 main {
   flex: 1;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 0 20px 64px;
 }
 
 h1, h2, h3, .logo {
   font-family: var(--heading-font);
-  line-height: 1.15;
+  line-height: 1.12;
   margin: 0;
 }
 
-a { color: var(--accent); }
+a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: #fff; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+dfn { font-style: normal; color: var(--text); }
 
 code {
   background: var(--panel);
   border: 1px solid var(--panel-edge);
-  border-radius: 6px;
+  border-radius: 3px;
   padding: 2px 6px;
   font-size: 0.9em;
+}
+
+/* ---- Perforated edges ----
+   Used by stamps, the logo and the Surprise me button. The element gets a
+   thin padding band; a mask punches half-circles along that band, like the
+   edge of a real stamp. The inside (content-box) stays solid. */
+.perf {
+  --perf: 5px;
+  padding: var(--perf);
+  -webkit-mask:
+    conic-gradient(#000 0 0) content-box,
+    radial-gradient(circle calc(var(--perf) * 0.8), #0000 95%, #000)
+      calc(var(--perf) * -1) calc(var(--perf) * -1) / calc(var(--perf) * 2) calc(var(--perf) * 2) round;
+  mask:
+    conic-gradient(#000 0 0) content-box,
+    radial-gradient(circle calc(var(--perf) * 0.8), #0000 95%, #000)
+      calc(var(--perf) * -1) calc(var(--perf) * -1) / calc(var(--perf) * 2) calc(var(--perf) * 2) round;
 }
 
 /* ---- Header and footer ---- */
@@ -66,34 +112,43 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1040px;
+  max-width: 1080px;
   width: 100%;
   margin: 0 auto;
   padding: 20px;
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--text);
   text-decoration: none;
   font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+}
+.logo-stamp { --perf: 3px; display: inline-block; background: var(--accent); width: 26px; height: 30px; }
+.logo-stamp span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, var(--bg) 0 5px, transparent 5.5px), var(--accent);
 }
 
-.site-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 20px; }
+.site-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 22px; }
 .site-nav a { color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
 .site-nav a:hover { color: var(--accent); }
 .nav-soon { color: var(--muted); opacity: 0.6; font-size: 0.95rem; cursor: default; }
 .nav-soon small {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   margin-left: 4px;
   vertical-align: super;
 }
 
 .site-footer {
-  border-top: 1px solid var(--panel-edge);
+  border-top: 1px dashed var(--panel-edge);
   color: var(--muted);
   font-size: 0.85rem;
   padding: 28px 20px 40px;
@@ -103,32 +158,80 @@ code {
 .site-footer .credit { color: var(--text); font-size: 0.95rem; }
 .site-footer .acknowledgment { font-size: 0.78rem; opacity: 0.8; margin-top: 14px; }
 
-/* ---- Home ---- */
+/* ---- Buttons ---- */
 
-.hero { padding: 72px 0 48px; }
-.hero h1 { font-size: clamp(2.3rem, 6.5vw, 4rem); max-width: 18ch; text-wrap: balance; }
-.hero-subtitle { color: var(--muted); font-size: clamp(1.15rem, 2.6vw, 1.45rem); margin: 16px 0 0; }
-.hero-note { color: var(--muted); font-size: 0.92rem; margin: 14px 0 0; }
-.lead { color: var(--muted); font-size: 1.15rem; max-width: 620px; }
-
-.button {
+/* The main button is a stamp: red, perforated, dark ink text. */
+.button-stamp {
+  --perf: 5px;
   display: inline-block;
   background: var(--accent);
-  color: var(--bg);
-  border-radius: 999px;
-  padding: 10px 22px;
-  font-weight: 600;
   text-decoration: none;
-  transition: background 0.15s, transform 0.15s;
+  transition: transform 0.15s, background 0.15s;
 }
-.button:hover { background: #fff; color: var(--bg); }
-.button-big { font-size: 1.15rem; padding: 14px 34px; margin-top: 32px; }
-.button-big:hover { transform: translateY(-1px); }
+.button-stamp span {
+  display: block;
+  padding: 12px 30px;
+  color: var(--bg);
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+.button-stamp:hover { background: #ff7a5e; transform: rotate(-2deg); }
 
-.text-link { font-weight: 500; text-decoration: none; }
+/* ---- Home: hero ---- */
 
-/* A drawn planet: a circle with a soft highlight. The color comes from the
-   planet's estimated temperature (see highlights.planet_color). */
+.hero { position: relative; padding: 64px 0 56px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -0.01em; }
+@media (min-width: 641px) { .hero h1 .sentence { display: inline-block; white-space: nowrap; } }
+.hero-subtitle { color: var(--muted); font-size: clamp(1.15rem, 2.6vw, 1.45rem); margin: 16px 0 30px; }
+.hero-note { color: var(--muted); font-size: 0.92rem; margin: 16px 0 0; max-width: 560px; }
+.hero-small { padding-bottom: 24px; }
+.lead { color: var(--muted); font-size: 1.15rem; max-width: 620px; margin: 16px 0 28px; }
+
+/* The big postmark sits beside the button, carrying the refresh date. */
+.hero-mark { position: absolute; right: 0; bottom: 40px; color: var(--accent); }
+.hero-mark .postmark { width: 300px; transform: rotate(-10deg); opacity: 0.85; }
+
+/* ---- Postmark (round date stamp, inline SVG) ---- */
+
+.postmark { display: block; width: 120px; height: auto; overflow: visible; }
+.postmark text { fill: currentColor; font-family: var(--heading-font); font-weight: 700; }
+.postmark .pm-ring { font-size: 8.5px; letter-spacing: 0.12em; }
+.postmark .pm-day { font-size: 15px; letter-spacing: 0.04em; }
+.postmark .pm-year { font-size: 12px; letter-spacing: 0.12em; }
+
+/* ---- Stamp ---- */
+
+.stamp {
+  display: inline-block;
+  background: var(--paper);
+  width: 104px;
+  flex: none;
+}
+.stamp-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid var(--ink-red);
+  margin: 3px;
+  padding: 10px 6px 7px;
+  background: radial-gradient(circle at 50% 38%, #1d2140 0 30%, var(--bg) 70%);
+  color: var(--paper);
+  text-align: center;
+}
+.stamp .planet-dot { width: 44px; height: 44px; }
+.stamp-value { font-family: var(--heading-font); font-weight: 700; font-size: 1.05rem; line-height: 1; margin-top: 4px; }
+.stamp-label { font-size: 0.56rem; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+.stamp-small { width: 64px; --perf: 4px; }
+.stamp-small .stamp-face { padding: 7px 4px 5px; margin: 2px; }
+.stamp-small .planet-dot { width: 26px; height: 26px; }
+.stamp-small .stamp-value { font-size: 0.75rem; margin-top: 2px; }
+
+/* ---- A drawn planet ----
+   A circle with a soft highlight. The color comes from the planet's
+   estimated temperature (see highlights.planet_color). */
 .planet-dot {
   --planet: #7c8197;
   display: inline-block;
@@ -139,7 +242,7 @@ code {
   background: radial-gradient(circle at 32% 30%, #ffffffcc 0%, var(--planet) 28%, #05060d 100%);
   box-shadow: 0 0 24px -6px var(--planet);
 }
-.planet-dot-big { width: min(220px, 52vw); height: min(220px, 52vw); }
+.planet-dot-big { width: min(200px, 48vw); height: min(200px, 48vw); }
 .planet-unknown   { --planet: #7c8197; }
 .planet-icy       { --planet: #8ad1ff; }
 .planet-temperate { --planet: #4fb3a2; }
@@ -148,33 +251,157 @@ code {
 .planet-scorching { --planet: #ffd9a8; }
 .planet-mystery   { --planet: #8f7cff; }
 
-.featured {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 40px;
-  align-items: center;
-  background: var(--panel);
-  border: 1px solid var(--panel-edge);
-  border-radius: 22px;
-  padding: 36px 40px;
-}
-.featured-visual { text-align: center; }
-.visual-note { color: var(--muted); font-size: 0.72rem; max-width: 200px; margin: 14px auto 0; }
-.featured h2 { font-size: 1.5rem; }
-.featured h2 a { color: var(--text); }
-.featured-headline {
-  font-family: var(--heading-font);
-  font-size: clamp(1.7rem, 4vw, 2.4rem);
-  line-height: 1.15;
-  margin: 14px 0 4px;
-}
-.featured-detail { margin: 0; opacity: 0.85; }
-.featured-explain { color: var(--muted); margin: 4px 0 0; }
-.featured-source { color: var(--muted); font-size: 0.85rem; margin: 16px 0; overflow-wrap: anywhere; }
-.featured-source .badge { margin-right: 6px; }
+/* ---- The full postcard (home featured planet and top of planet pages) ----
+   .airmail draws the red, cream and navy striped edge of an airmail
+   envelope. Inside: the front (picture) and the back (cream paper). */
 
-.postcards { padding-top: 56px; }
-.postcards h2 { font-size: 1.5rem; margin-bottom: 18px; }
+.airmail {
+  padding: 6px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 14px, var(--paper) 14px 22px,
+    var(--airmail-blue) 22px 36px, var(--paper) 36px 44px);
+  box-shadow: 0 40px 80px -40px #000;
+}
+.postcard-full {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pc-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 34px 28px 24px;
+  background:
+    radial-gradient(1px 1px at 20% 30%, #ffffff90 50%, transparent 51%),
+    radial-gradient(1px 1px at 80% 18%, #ffffff70 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 82%, #ffffff60 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 12% 76%, #ffffff70 50%, transparent 51%),
+    radial-gradient(ellipse at 50% 60%, #1b1f3a 0%, #0c0e18 70%);
+}
+.pc-greeting {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pc-place {
+  margin: 4px 0 22px;
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.visual-note { color: var(--muted); font-size: 0.72rem; max-width: 220px; margin: 16px auto 0; }
+
+/* The back of the card: cream paper, ink text, a line down the middle
+   between the message (left) and the address and stamp (right). */
+.paper {
+  background:
+    repeating-linear-gradient(0deg, #0000 0 3px, #00000006 3px 4px),
+    var(--paper);
+  color: var(--ink);
+  /* Inside paper, links and labels switch to ink-friendly colors. */
+  --accent: var(--ink-red);
+  --muted: var(--ink-muted);
+  --measured: #1d7a4f;
+  --estimated: #946000;
+  --unknown: #6b6878;
+}
+.paper a:hover { color: var(--ink); }
+
+.pc-back {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px;
+  padding: 26px 28px 28px;
+}
+.pc-message { min-width: 0; }
+.pc-address {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid #1c1b2933;
+  padding-left: 24px;
+}
+.pc-stamp-corner { position: relative; align-self: flex-end; margin-bottom: 26px; }
+.pc-stamp-corner .stamp { transform: rotate(3deg); }
+.pc-stamp-corner .postmark {
+  position: absolute;
+  left: -64px;
+  top: 34px;
+  width: 104px;
+  color: var(--ink-red);
+  opacity: 0.8;
+  transform: rotate(-14deg);
+  mix-blend-mode: multiply;
+}
+.pc-lines { list-style: none; margin: 0; padding: 0; font-size: 0.95rem; }
+.pc-lines li {
+  border-bottom: 1px solid #1c1b2940;
+  padding: 6px 0 3px;
+  overflow-wrap: anywhere;
+}
+.pc-lines li:first-child { font-family: var(--heading-font); font-weight: 700; }
+
+.eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.pc-back h2 { font-size: 1.25rem; font-weight: 600; }
+.pc-headline {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+  line-height: 1.12;
+  margin: 12px 0 6px;
+}
+.pc-detail { margin: 0; }
+.pc-explain { color: var(--muted); margin: 4px 0 0; }
+.pc-source { color: var(--muted); font-size: 0.85rem; margin: 16px 0; overflow-wrap: anywhere; }
+.pc-source .badge { margin-right: 6px; }
+.turn-over { font-weight: 600; }
+
+.pc-quick { list-style: none; margin: 0; padding: 0; }
+.pc-quick li {
+  font-family: var(--heading-font);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  line-height: 1.25;
+  padding: 7px 0;
+  border-bottom: 1px solid #1c1b2924;
+}
+.pc-signoff { margin: 18px 0 0; color: var(--ink-red); font-family: var(--heading-font); font-weight: 600; font-style: italic; }
+
+.notice {
+  border: 1.5px solid var(--estimated);
+  color: var(--estimated);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ---- Home: four mini postcards ---- */
+
+.postcards { padding-top: 64px; }
+.postcards h2, .fact-section h2 { font-size: 1.6rem; margin-bottom: 18px; }
 
 .postcard-grid {
   list-style: none;
@@ -186,93 +413,57 @@ code {
 }
 .postcard-grid li { display: flex; }
 
-/* The mini postcard: a card with a "stamp" in the corner. */
 .postcard {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  background:
-    repeating-linear-gradient(-45deg, transparent 0 10px, #ffffff05 10px 20px),
-    var(--panel);
+  background: var(--panel);
   border: 1px solid var(--panel-edge);
   border-radius: var(--radius);
-  padding: 20px 20px 18px;
+  padding: 20px 20px 16px;
   color: var(--text);
   text-decoration: none;
   transition: border-color 0.15s, transform 0.15s;
 }
-a.postcard:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+a.postcard:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px) rotate(-0.5deg); }
+.postcard .stamp { position: absolute; top: 14px; right: 14px; transform: rotate(4deg); }
 .postcard h3 {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--accent);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-  margin-right: 70px;
-}
-.postcard-stamp {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  border: 2px dashed var(--accent);
-  color: var(--accent);
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-family: var(--heading-font);
-  font-size: 0.72rem;
+  letter-spacing: 0.16em;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  transform: rotate(6deg);
+  margin-right: 76px;
 }
-.postcard-planet { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; }
-.postcard-name { font-family: var(--heading-font); font-size: 1.2rem; font-weight: 700; }
+.postcard-name {
+  font-family: var(--heading-font);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 10px 76px 14px 0;
+  min-height: 2.3em;
+}
 .postcard-fact { margin: 0; font-size: 0.95rem; line-height: 1.45; }
 .postcard-detail { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; }
-.postcard-note { margin: 10px 0 0; color: var(--muted); font-size: 0.75rem; font-style: italic; }
-.postcard-soon { opacity: 0.65; }
-.postcard-soon .postcard-stamp { border-color: var(--muted); color: var(--muted); }
+.postcard-foot {
+  margin: auto 0 0;
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.postcard-foot .visit { color: var(--accent); font-weight: 600; }
+.postcard-note { display: block; font-size: 0.75rem; }
+.postcard-soon { opacity: 0.7; }
+.postcard-soon .stamp { filter: grayscale(1); }
 
 .refresh-line { color: var(--muted); font-size: 0.9rem; margin: 40px 0 0; }
 .refresh-line strong { color: var(--text); font-weight: 600; }
 
 /* ---- Planet page ---- */
 
-.planet-header { padding: 48px 0 24px; }
-.eyebrow {
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.78rem;
-  font-weight: 600;
-  margin: 0 0 6px;
-}
-.planet-header h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
-.planet-header .planet-star { color: var(--muted); font-size: 1.05rem; margin-top: 6px; }
-
-.notice {
-  border: 1px solid var(--estimated);
-  color: var(--estimated);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  max-width: 620px;
-}
-
-.quick-facts {
-  list-style: none;
-  padding: 0;
-  margin: 22px 0 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.quick-facts li {
-  background: var(--panel);
-  border: 1px solid var(--panel-edge);
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-weight: 500;
-}
+.planet-card { margin: 32px 0 20px; }
+.planet-card .pc-place { font-size: clamp(2.2rem, 6vw, 3.6rem); }
 
 .legend {
   display: flex;
@@ -280,12 +471,11 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   gap: 8px 24px;
   color: var(--muted);
   font-size: 0.88rem;
-  margin: 8px 0 8px;
+  margin: 24px 0 8px;
 }
 .legend p { margin: 0; }
 
 .fact-section { padding-top: 40px; }
-.fact-section h2 { font-size: 1.6rem; margin-bottom: 16px; }
 
 .fact-grid {
   display: grid;
@@ -302,60 +492,81 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .fact p { margin: 0; }
 .fact-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .fact h3 {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 .fact-headline {
   font-family: var(--heading-font);
   font-size: 1.35rem;
+  font-weight: 600;
   line-height: 1.25;
   margin: 10px 0 6px !important;
 }
-.fact-unknown .fact-headline { color: var(--unknown); font-size: 1.05rem; font-family: var(--body-font); }
+.fact-unknown .fact-headline { color: var(--unknown); font-size: 1.02rem; font-family: var(--body-font); font-weight: 400; }
 .fact-define { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
 .fact-define summary { cursor: pointer; color: var(--accent); width: fit-content; }
 .fact-define p { margin: 4px 0 0 !important; line-height: 1.45; }
-.fact-detail { color: var(--text); opacity: 0.85; font-size: 0.92rem; }
+.fact-detail { color: var(--text); opacity: 0.88; font-size: 0.92rem; }
 .fact-explain { color: var(--muted); font-size: 0.88rem; margin-top: 6px !important; }
 .fact-note { color: var(--muted); font-size: 0.8rem; margin-top: 12px !important; }
 .fact-source { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
 
+/* Measured / Estimated / Unknown look like small rubber-stamped labels. */
 .badge {
   display: inline-block;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 2px 10px;
+  border-radius: 2px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 1px 7px;
   white-space: nowrap;
-  border: 1px solid currentColor;
+  border: 1.5px solid currentColor;
 }
 .badge-measured { color: var(--measured); }
 .badge-estimated { color: var(--estimated); }
 .badge-unknown { color: var(--unknown); }
 
 .planet-sources {
-  margin-top: 48px;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--panel-edge);
   color: var(--muted);
   font-size: 0.9rem;
 }
+.planet-sources .button-stamp { margin-top: 12px; }
+
+/* ---- Phones and small screens ---- */
+
+@media (max-width: 860px) {
+  .hero-mark { display: none; }   /* the postmark still appears on the postcard below */
+  .postcard-full { grid-template-columns: 1fr; }
+  .pc-front { padding: 26px 20px 20px; }
+  .planet-dot-big { width: 130px; height: 130px; }
+}
 
 @media (max-width: 640px) {
-  .featured { grid-template-columns: 1fr; gap: 20px; padding: 26px 22px; }
-  .planet-dot-big { width: 140px; height: 140px; }
   .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
   .site-nav { justify-content: flex-start; }
+  .pc-back { grid-template-columns: 1fr; gap: 18px; padding: 22px 20px 24px; }
+  /* On a phone the address side goes on top, like turning the card. */
+  .pc-address { order: -1; border-left: 0; padding-left: 0; flex-direction: row; align-items: flex-start; gap: 50px; }
+  .pc-lines { flex: 1; order: -1; }
+  .pc-stamp-corner { margin: 0; }
+  .pc-stamp-corner .stamp { width: 84px; }
+  .pc-stamp-corner .postmark { width: 78px; left: -44px; top: 50px; }
 }
 
 @media (max-width: 520px) {
   body { font-size: 16px; }
-  .hero { padding-top: 32px; }
-  .planet-header { padding-top: 24px; }
+  .hero { padding: 28px 0 36px; }
+  .airmail { padding: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
-  a.postcard:hover, .button-big:hover { transform: none; }
+  a.postcard:hover, .button-stamp:hover { transform: none; }
 }

@@ -1,0 +1,57 @@
+{#
+  The postcard pieces used across the site. Import them in a template with:
+
+      {% import "_postcard.html" as pc %}
+
+  Everything here is drawn with HTML, CSS and a little inline SVG, so there
+  are no image files to download (fast on phones).
+#}
+
+{# A drawn planet: a circle colored by estimated temperature (see
+   highlights.planet_color). An illustration, never a photo. #}
+{% macro planet_dot(color, size="") %}
+  <span class="planet-dot {{ color }} {{ size }}" aria-hidden="true"></span>
+{% endmacro %}
+
+
+{# A postage stamp with perforated edges and a planet inside.
+   `value` is the big text on the stamp (e.g. the discovery year) and
+   `label` the small text under it (e.g. the discovery method). #}
+{% macro stamp(color, value="", label="", size="") %}
+  <span class="stamp perf {{ size }}" aria-hidden="true">
+    <span class="stamp-face">
+      <span class="planet-dot {{ color }}"></span>
+      {% if value %}<span class="stamp-value">{{ value }}</span>{% endif %}
+      {% if label %}<span class="stamp-label">{{ label }}</span>{% endif %}
+    </span>
+  </span>
+{% endmacro %}
+
+
+{# A round postmark: the date the data was last refreshed from NASA.
+   `id` must be unique on the page, because the curved text uses it.
+   With `waves`, the wavy cancellation lines are drawn beside it. #}
+{% macro postmark(refresh, id, bottom="DATA REFRESHED", waves=False) %}
+{% if refresh %}
+<svg class="postmark{% if waves %} postmark-waves{% endif %}" viewBox="0 0 {{ 250 if waves else 120 }} 120"
+     role="img" aria-label="Data refreshed from the NASA Exoplanet Archive on {{ refresh.date_text }}">
+  <defs>
+    <path id="{{ id }}-top" d="M 19,60 a 41,41 0 1,1 82,0"></path>
+    <path id="{{ id }}-bottom" d="M 13,60 a 47,47 0 0,0 94,0"></path>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="2.5"></circle>
+  <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+  <text class="pm-ring"><textPath href="#{{ id }}-top" startOffset="50%" text-anchor="middle">NASA EXOPLANET ARCHIVE</textPath></text>
+  <text class="pm-ring"><textPath href="#{{ id }}-bottom" startOffset="50%" text-anchor="middle">{{ bottom }}</textPath></text>
+  <text class="pm-day" x="60" y="59" text-anchor="middle">{{ refresh.postmark_day }}</text>
+  <text class="pm-year" x="60" y="76" text-anchor="middle">{{ refresh.postmark_year }}</text>
+  {% if waves %}
+  <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    {% for y in [34, 50, 66, 82] %}
+    <path d="M 126,{{ y }} q 15,-9 30,0 t 30,0 t 30,0 t 30,0"></path>
+    {% endfor %}
+  </g>
+  {% endif %}
+</svg>
+{% endif %}
+{% endmacro %}

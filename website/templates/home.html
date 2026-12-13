@@ -1,53 +1,69 @@
 {% extends "base.html" %}
-
-{# A small drawn planet. `color` is a CSS class from highlights.planet_color(). #}
-{% macro planet_dot(color, size="") %}
-  <span class="planet-dot {{ color }} {{ size }}" aria-hidden="true"></span>
-{% endmacro %}
+{% import "_postcard.html" as pc %}
 
 {% block content %}
 
-{# ---- 1. Hero: the tagline and the Surprise me button ---- #}
+{# ---- 1. Hero: the tagline, the Surprise me stamp and today's postmark ---- #}
 <section class="hero">
-  <h1>{{ tagline }}</h1>
-  {% if subtitle %}<p class="hero-subtitle">{{ subtitle }}</p>{% endif %}
-  <a class="button button-big" href="{{ url_for('pages.surprise') }}">Surprise me</a>
-  {% if refresh %}
-  <p class="hero-note">
-    Takes you to one of {{ "{:,}".format(refresh.planet_count) }} confirmed exoplanets
-    (planets orbiting stars other than the Sun), picked at random.
-  </p>
-  {% endif %}
+  <div class="hero-text">
+    {# Each sentence of the tagline is kept on one line on wider screens. #}
+    <h1>{% for sentence in tagline.replace(". ", ".|").split("|") %}<span class="sentence">{{ sentence }}</span> {% endfor %}</h1>
+    {% if subtitle %}<p class="hero-subtitle">{{ subtitle }}</p>{% endif %}
+    <a class="button-stamp perf" href="{{ url_for('pages.surprise') }}"><span>Surprise me</span></a>
+    {% if refresh %}
+    <p class="hero-note">
+      Draws one of {{ "{:,}".format(refresh.planet_count) }} confirmed exoplanets at random.
+      An <dfn>exoplanet</dfn> is any planet orbiting a star other than the Sun.
+    </p>
+    {% endif %}
+  </div>
+  <div class="hero-mark">{{ pc.postmark(refresh, "pm-hero", bottom="{:,} WORLDS".format(refresh.planet_count) if refresh else "", waves=True) }}</div>
 </section>
 
-{# ---- 2. Featured planet: one record, with its exact number and source ---- #}
+{# ---- 2. Today's postcard: one record-holding planet, front and back ---- #}
 {% if featured %}
 {% set f = featured.fact %}
-<section class="featured" aria-labelledby="featured-title">
-  <div class="featured-visual">
-    {{ planet_dot(featured.color, "planet-dot-big") }}
-    <p class="visual-note">Illustration: color from its estimated temperature, not a photo.</p>
-  </div>
-  <div class="featured-text">
-    <p class="eyebrow">Today's featured planet</p>
-    <h2 id="featured-title">{{ featured.title }}:
-      <a href="{{ url_for('pages.planet', slug=featured.planet.slug) }}">{{ featured.planet.name }}</a></h2>
-    <p class="featured-headline">{{ f.headline }}</p>
-    {% if f.detail %}<p class="featured-detail">{{ f.detail }}</p>{% endif %}
-    {% if f.explain %}<p class="featured-explain">{{ f.explain }}</p>{% endif %}
-    <p class="featured-source">
-      <span class="badge badge-{{ f.status }}">{{ f.status|capitalize }}</span>
-      Source:
-      {% if f.source_url %}<a href="{{ f.source_url }}">{{ f.source_name }}</a>{% else %}{{ f.source_name }}{% endif %}
-    </p>
-    <a class="text-link" href="{{ url_for('pages.planet', slug=featured.planet.slug) }}">See everything we know about {{ featured.planet.name }} &rarr;</a>
+{% set p = featured.planet %}
+<section class="airmail" aria-labelledby="featured-title">
+  <div class="postcard-full">
+    <div class="pc-front">
+      <p class="pc-greeting">Greetings from</p>
+      <p class="pc-place">{{ p.name }}</p>
+      {{ pc.planet_dot(featured.color, "planet-dot-big") }}
+      <p class="visual-note">Illustration colored by its estimated temperature. Not a photo.</p>
+    </div>
+    <div class="pc-back paper">
+      <div class="pc-message">
+        <p class="eyebrow">Today's postcard</p>
+        <h2 id="featured-title">{{ featured.title }}</h2>
+        <p class="pc-headline">{{ f.headline }}</p>
+        {% if f.detail %}<p class="pc-detail">{{ f.detail }}</p>{% endif %}
+        {% if f.explain %}<p class="pc-explain">{{ f.explain }}</p>{% endif %}
+        <p class="pc-source">
+          <span class="badge badge-{{ f.status }}">{{ f.status|capitalize }}</span>
+          {% if f.source_url %}<a href="{{ f.source_url }}" rel="noopener">{{ f.source_name }}</a>{% else %}{{ f.source_name }}{% endif %}
+        </p>
+        <a class="turn-over" href="{{ url_for('pages.planet', slug=p.slug) }}">Turn it over: every number on {{ p.name }} &rarr;</a>
+      </div>
+      <div class="pc-address">
+        <div class="pc-stamp-corner">
+          {{ pc.stamp(featured.color, p.discovery_year or "", p.discovery_method or "") }}
+          {{ pc.postmark(refresh, "pm-featured") }}
+        </div>
+        <ul class="pc-lines">
+          <li>{{ p.name }}</li>
+          <li>c/o {{ p.host_star or "an unnamed star" }}</li>
+          {% if p.distance_pc is not none %}<li>{{ "{:,.0f}".format(p.distance_pc * 3.26156) }} light-years from Earth</li>{% endif %}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 {% endif %}
 
-{# ---- 3. Postcards: quick links, each a mini postcard ---- #}
+{# ---- 3. Four ways in: mini postcards ---- #}
 <section class="postcards" aria-labelledby="postcards-title">
-  <h2 id="postcards-title">Where to next?</h2>
+  <h2 id="postcards-title">Four ways in</h2>
   <ul class="postcard-grid">
     {% for card in postcards %}
       {% set ex = card.example %}
@@ -60,24 +76,21 @@
       {% endif %}
     <li>
       {% if link %}<a class="postcard" href="{{ link }}">{% else %}<div class="postcard postcard-soon">{% endif %}
-        <span class="postcard-stamp" aria-hidden="true">{{ "Visit" if link else "Soon" }}</span>
+        {{ pc.stamp(ex.color if ex else "planet-mystery", ex.planet.discovery_year if ex else "?", "", "stamp-small") }}
         <h3>{{ card.title }}</h3>
         {% if ex %}
-          <div class="postcard-planet">
-            {{ planet_dot(ex.color) }}
-            <span class="postcard-name">{{ ex.planet.name }}</span>
-          </div>
+          <p class="postcard-name">{{ ex.planet.name }}</p>
           <p class="postcard-fact">{{ ex.title }}. {{ ex.fact.headline }}.</p>
           {% if ex.fact.detail %}<p class="postcard-detail">{{ ex.fact.detail }}</p>{% endif %}
-          {% if not page_exists(card.endpoint) %}<p class="postcard-note">Full list coming soon</p>{% endif %}
         {% else %}
-          <div class="postcard-planet">
-            {{ planet_dot("planet-mystery") }}
-            <span class="postcard-name">{% if link %}Any planet{% else %}Every planet{% endif %}</span>
-          </div>
+          <p class="postcard-name">{{ card.name }}</p>
           <p class="postcard-fact">{{ card.blurb }}</p>
-          {% if not link %}<p class="postcard-note">Coming soon</p>{% endif %}
         {% endif %}
+        <p class="postcard-foot">
+          {% if not link %}Coming soon
+          {% elif not page_exists(card.endpoint) %}<span class="visit">Visit {{ ex.planet.name }} &rarr;</span> <span class="postcard-note">Full list soon</span>
+          {% else %}<span class="visit">{{ card.action }} &rarr;</span>{% endif %}
+        </p>
       {% if link %}</a>{% else %}</div>{% endif %}
     </li>
     {% endfor %}
@@ -88,6 +101,7 @@
 {% if refresh %}
 <p class="refresh-line">
   Data last refreshed from NASA: <strong>{{ refresh.date_text }}</strong>
+  &middot; {{ "{:,}".format(refresh.planet_count) }} planets
   &middot; <a href="{{ refresh.source_url }}">NASA Exoplanet Archive</a>
 </p>
 {% endif %}

@@ -25,17 +25,26 @@ def home():
     record = highlights.get_record(next_key)
     weird = highlights.get_record("least_dense")
 
+    # How many planets the archive has right now, for the hand-written blurbs.
+    refresh = db.get_refresh()
+    count = "{:,}".format(refresh["planet_count"]) if refresh else "the"
+
     # The postcards under the hero. Each one says where it links to:
     # `endpoint` is the page for that category. If that page hasn't been
     # built yet, the card links to its example planet instead (or, for
-    # Explore, shows "Coming soon").
+    # Explore, shows "Coming soon"). `name`, `blurb` and `action` are only
+    # used by cards without an example planet.
     postcards = [
         {"title": "Surprise me", "endpoint": "pages.surprise", "example": None,
-         "blurb": "One confirmed exoplanet, picked at random. Every visit is a new one."},
+         "name": "Anywhere", "action": "Draw a planet",
+         "blurb": f"A random draw from all {count} confirmed worlds. "
+                  "Hot giants, frozen rocks and everything in between."},
         {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird},
         {"title": "Record breakers", "endpoint": "pages.records", "example": record},
         {"title": "Explore all", "endpoint": "pages.explore", "example": None,
-         "blurb": "Browse and filter every confirmed exoplanet in the archive."},
+         "name": f"All {count}", "action": "Browse",
+         "blurb": "Every confirmed exoplanet in one list, sorted by size, "
+                  "distance or the year it was found."},
     ]
     return render_template("home.html", featured=featured, postcards=postcards)
 
@@ -55,5 +64,6 @@ def planet(slug):
     if planet is None:
         abort(404)  # shows our friendly 404 page
     page = build_planet_page(planet)
-    return render_template("planet.html", planet=planet, page=page,
+    color = highlights.planet_color(planet.get("temperature_k"))
+    return render_template("planet.html", planet=planet, page=page, color=color,
                            status_labels=STATUS_LABELS)

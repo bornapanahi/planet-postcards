@@ -1,7 +1,9 @@
 # Planet Postcards
 
-Real exoplanets, explained for fun. A friendly way into NASA's exoplanet data:
-no lessons, no quizzes, just the weird and wonderful worlds scientists have found.
+Real planets. Real data. Wish you were there.
+
+Every confirmed world beyond our sun, as a postcard: exact values from the
+NASA Exoplanet Archive, translated into Earth terms, with every number's source.
 
 > Planet Postcards is an unofficial project. It is not run or endorsed by NASA.
 

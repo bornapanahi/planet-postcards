@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Planet Postcards{% endblock %}</title>
-  <meta name="description" content="{% block description %}{{ tagline }} Planets around other stars, in Earth terms, built on NASA Exoplanet Archive data.{% endblock %}">
+  <meta name="description" content="{% block description %}{{ tagline }} {{ subtitle }}, with exact NASA Exoplanet Archive values in Earth terms.{% endblock %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -12,7 +12,7 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="logo" href="{{ url_for('pages.home') }}">Planet Postcards</a>
+    <a class="logo" href="{{ url_for('pages.home') }}"><span class="logo-stamp perf" aria-hidden="true"><span></span></span>Planet Postcards</a>
     <nav class="site-nav" aria-label="Main">
       {% for text, endpoint in nav_links %}
         {% if page_exists(endpoint) %}

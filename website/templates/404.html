@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}Lost in space · Planet Postcards{% endblock %}
+{% block title %}Return to sender · Planet Postcards{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <h1>Lost in space.</h1>
-  <p class="lead">We couldn't find that page. Maybe the planet has a different name?</p>
-  <p><a class="button" href="{{ url_for('pages.home') }}">Back to the home page</a></p>
+<section class="hero hero-small">
+  <div class="hero-text">
+    <h1>Return to sender.</h1>
+    <p class="lead">No planet or page lives at this address. Check the spelling of the name, or let us pick a real one for you.</p>
+    <a class="button-stamp perf" href="{{ url_for('pages.surprise') }}"><span>Surprise me</span></a>
+    <p class="hero-note"><a href="{{ url_for('pages.home') }}">Back to the home page</a></p>
+  </div>
 </section>
 {% endblock %}
