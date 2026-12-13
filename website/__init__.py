@@ -20,8 +20,10 @@ from . import db, views
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
 
-# The big line on the home page. Change it here and it updates everywhere.
+# The big line on the home page and the smaller line under it.
+# Change them here and they update everywhere.
 TAGLINE = "Real planets. Real data. Wish you were there."
+SUBTITLE = "Every confirmed world beyond our sun"
 
 # The links in the top menu: (text, Flask endpoint). An endpoint is the
 # name Flask gives a page function, "blueprint.function". Pages that don't
@@ -63,7 +65,7 @@ def create_app(test_config=None):
     def add_site_info():
         def page_exists(endpoint):
             return endpoint in app.view_functions
-        return {"tagline": TAGLINE, "nav_links": NAV_LINKS, "page_exists": page_exists}
+        return {"tagline": TAGLINE, "subtitle": SUBTITLE, "nav_links": NAV_LINKS, "page_exists": page_exists}
 
     @app.errorhandler(404)
     def not_found(error):

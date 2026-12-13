@@ -48,9 +48,14 @@ class FactWordingTests(unittest.TestCase):
 
     def test_temperature_is_always_estimated(self):
         planet = {"name": "X", "temperature_k": 279, "temperature_ref": "Smith 2020"}
-        temp = [f for f in facts.planet_facts(planet) if f["label"] == "Temperature"][0]
+        temp = [f for f in facts.planet_facts(planet) if f["label"] == "Equilibrium temperature"][0]
         self.assertEqual(temp["status"], "estimated")
         self.assertEqual(temp["source_name"], "Smith 2020")
+
+    def test_research_terms_come_with_a_definition(self):
+        planet = {"name": "X", "orbital_period_days": 37.42}
+        period = [f for f in facts.orbit_facts(planet) if f["label"] == "Orbital period"][0]
+        self.assertIn("orbit its star once", period["define"])
 
     def test_minimum_mass_says_at_least(self):
         planet = {"name": "X", "mass_earth": 2.0, "mass_kind": "Msini", "mass_ref": "Smith 2020"}
@@ -78,6 +83,7 @@ class PageTests(unittest.TestCase):
     def test_home_page_has_tagline_featured_planet_and_refresh_date(self):
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn("Wish you were there.", page)
+        self.assertIn("Every confirmed world beyond our sun", page)
         self.assertIn("featured planet", page)
         self.assertIn('href="/surprise"', page)
         self.assertIn("Data last refreshed from NASA", page)

@@ -8,7 +8,7 @@ How a record works:
 2. We reuse the normal planet-page facts from facts.py for that planet, so
    the number, its unit, its measured/estimated label and its source are
    exactly the same as on the planet's own page.
-3. The title ("The hottest planet we know of") is written by hand here.
+3. The title ("The hottest known exoplanet") is written by hand here.
    It stays true because it is computed from the data on every page load,
    so after a NASA refresh it always names the current record holder.
 """
@@ -25,27 +25,27 @@ RECORDS = {
     "closest": {
         "column": "distance_pc", "highest": False,
         "facts": location_facts, "label": "Distance from Earth",
-        "title": "The closest planet to us outside our solar system",
+        "title": "The closest known exoplanet",
     },
     "hottest": {
         "column": "temperature_k", "highest": True,
-        "facts": planet_facts, "label": "Temperature",
-        "title": "The hottest planet we know of",
+        "facts": planet_facts, "label": "Equilibrium temperature",
+        "title": "The hottest known exoplanet",
     },
     "shortest_year": {
         "column": "orbital_period_days", "highest": False,
-        "facts": orbit_facts, "label": "Length of a year",
-        "title": "The shortest year we know of",
+        "facts": orbit_facts, "label": "Orbital period",
+        "title": "The shortest known orbital period",
     },
     "biggest": {
         "column": "radius_earth", "highest": True,
-        "facts": planet_facts, "label": "Size",
-        "title": "The biggest planet we know of",
+        "facts": planet_facts, "label": "Radius",
+        "title": "The largest known exoplanet",
     },
     "least_dense": {
         "column": "density_g_cm3", "highest": False,
-        "facts": planet_facts, "label": "Density",
-        "title": "The least dense planet we know of",
+        "facts": planet_facts, "label": "Bulk density",
+        "title": "The lowest-density known exoplanet",
     },
 }
 
