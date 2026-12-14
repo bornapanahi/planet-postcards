@@ -189,6 +189,36 @@ code {
 .site-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 22px; }
 .site-nav a { color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
 .site-nav a:hover { color: var(--accent); }
+/* The "Discover" drop-down. <details> opens on click, tap or keyboard. */
+.nav-menu { position: relative; }
+.nav-menu summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.nav-menu summary::-webkit-details-marker { display: none; }
+.nav-menu summary::after { content: "▾"; margin-left: 5px; font-size: 0.75em; color: var(--accent); }
+.nav-menu[open] summary::after { content: "▴"; }
+.nav-menu summary:hover { color: var(--accent); }
+.nav-menu ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 10;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 190px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 40px -20px #000;
+}
+.nav-menu li a { display: block; padding: 10px 12px; border-radius: 3px; }
+.nav-menu li a:hover { background: var(--accent-soft); color: var(--text); }
 .nav-soon { color: var(--muted); opacity: 0.6; font-size: 0.95rem; cursor: default; }
 .nav-soon small {
   font-size: 0.6rem;
@@ -207,6 +237,7 @@ code {
 }
 .site-footer p { max-width: 720px; margin: 6px auto; }
 .site-footer .credit { color: var(--text); font-size: 0.95rem; }
+.site-footer .footer-links { font-size: 0.9rem; }
 .site-footer .acknowledgment { font-size: 0.78rem; opacity: 0.8; margin-top: 14px; }
 
 /* ---- Buttons ---- */
@@ -957,6 +988,7 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 @media (max-width: 640px) {
   .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
   .site-nav { justify-content: flex-start; }
+  .nav-menu ul { left: 50%; right: auto; transform: translateX(-50%); }
   .pc-back { grid-template-columns: 1fr; gap: 18px; padding: 22px 20px 24px; }
   /* On a phone the address side goes on top, like turning the card. */
   .pc-address { order: -1; border-left: 0; padding-left: 0; gap: 14px; }

@@ -170,6 +170,16 @@ class RecordsAndWeirdTests(unittest.TestCase):
         self.assertIn("Meet the oddballs", home)
         self.assertIn("See every record", home)
 
+    def test_top_menu_has_a_discover_dropdown(self):
+        page = self.page("/")
+        nav = page[page.index('<nav class="site-nav"'):page.index("</nav>")]
+        self.assertIn("<summary>Discover</summary>", nav)
+        self.assertIn('href="/records">Record breakers</a>', nav)
+        self.assertIn('href="/weird">Weird worlds</a>', nav)
+        self.assertNotIn('href="/api"', nav)                 # the API moved to the footer
+        order = [nav.index(t) for t in ("Surprise me", "Explore", "Discover", "Charts", "About")]
+        self.assertEqual(order, sorted(order))
+
     def test_pages_link_to_each_other(self):
         self.assertIn('href="/weird"', self.page("/records"))
         self.assertIn('href="/records"', self.page("/weird"))
