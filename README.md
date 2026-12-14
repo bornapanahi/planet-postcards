@@ -5,13 +5,15 @@ Real planets. Real data. Wish you were there.
 Every confirmed world beyond our sun, as a postcard: exact values from the
 NASA Exoplanet Archive, translated into Earth terms, with every number's source.
 
+**Live site: https://planet-postcards.onrender.com**
+
 > Planet Postcards is an unofficial project. It is not run or endorsed by NASA.
 
 ## Status
 
 Version 1: the data pipeline, the planet pages, the postcard-style home page, the
 public JSON API, the Explore page, Record breakers, Weird worlds, the charts and
-the About page. Hosted on Render: https://planet-postcards.onrender.com
+the About page. Live on Render since 14 December 2026.
 
 ## Project layout
 
@@ -100,9 +102,11 @@ https://planet-postcards.onrender.com. For a custom domain later, set
 
 ## How the live site is deployed
 
-The live site runs on [Render](https://render.com)'s free plan. Everything Render
-needs is in `render.yaml`, so the setup is written down in the repo instead of
-living only in a dashboard. Every push to `main` deploys again by itself.
+The live site, https://planet-postcards.onrender.com, runs on
+[Render](https://render.com)'s free plan as a Python web service. Its settings
+are written down in `render.yaml` (a Render "Blueprint"), so the setup lives in
+the repo and not only in a dashboard; the same file can recreate the service
+with **New → Blueprint**. Every push to `main` deploys again by itself.
 
 A deploy has two steps:
 

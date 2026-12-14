@@ -124,6 +124,8 @@ class AboutPageTests(unittest.TestCase):
         self.assertIn("A full-stack project", html)
         for layer, _ in about.BUILT_WITH:
             self.assertIn(f"<dt>{layer}</dt>", html)
+        self.assertIn("<dt>Hosting</dt>", html)
+        self.assertIn("Render", html)
         # Only what the site really uses.
         self.assertNotIn("Three.js", html)
 
