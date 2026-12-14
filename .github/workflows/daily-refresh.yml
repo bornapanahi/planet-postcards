@@ -1,0 +1,51 @@
+# Daily NASA data refresh.
+#
+# A GitHub Actions "workflow" is a list of steps GitHub runs for us on one
+# of its own computers ("runner"). This one runs once a day on a schedule:
+# it asks Render to redeploy the live site (each Render build downloads
+# fresh NASA data), then waits until the live site shows the new data.
+# If anything goes wrong the run fails, and GitHub emails the repo owner.
+#
+# The Render deploy hook address is stored as an encrypted repository
+# secret (Settings > Secrets and variables > Actions), never in this file.
+
+name: Daily NASA data refresh
+
+on:
+  schedule:
+    # Cron format: minute hour day-of-month month day-of-week, always in UTC.
+    # 09:17 UTC every day = 1:17 AM in California, 4:17 AM in New York:
+    # few visitors are around. Minute 17 (not 0) avoids the top-of-the-hour
+    # rush, when GitHub delays or drops scheduled runs.
+    - cron: "17 9 * * *"
+  # Adds a "Run workflow" button on the Actions tab, for a manual refresh.
+  workflow_dispatch:
+
+# The job never needs to read or change the repo, so it gets no permissions.
+permissions: {}
+
+# Never run two refreshes at once (for example a manual run during the daily one).
+concurrency:
+  group: daily-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    # Hard stop: the script gives up after 25 minutes of waiting, this is a backstop.
+    timeout-minutes: 35
+    steps:
+      # Copy the repo onto the runner, to get the script.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      # Calls the deploy hook, then checks /healthz until the download date changes.
+      - name: Redeploy on Render and wait for the new data
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: python pipeline/refresh_live_site.py

@@ -45,6 +45,10 @@ BUILT_WITH = [
     ("Hosting", "Render, with the gunicorn web server. Every push to GitHub redeploys the site, "
                 "each deploy rebuilds the database from fresh NASA data, and a health check "
                 "keeps a broken build from going live."),
+    ("Daily data refresh", "Automated with GitHub Actions: a scheduled workflow asks Render to "
+                           "redeploy every day, which downloads fresh NASA data, then checks the "
+                           "live site until the new download date appears and sends an alert "
+                           "email if it doesn't."),
 ]
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"
