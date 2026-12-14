@@ -49,6 +49,12 @@ BUILT_WITH = [
                            "redeploy every day, which downloads fresh NASA data, then checks the "
                            "live site until the new download date appears and sends an alert "
                            "email if it doesn't."),
+    ("Ask about this planet", "An AI question box on every planet page. The server sends the "
+                              "model only that planet's NASA facts, with rules to answer from them "
+                              "and say when they don't cover the question. Cloudflare Workers AI "
+                              "answers, with Groq as a backup, behind one swappable adapter. "
+                              "Fair-use limits are counted per visitor through a daily-salted hash, "
+                              "so no cookies, no sign-up, and no question is ever stored."),
 ]
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"

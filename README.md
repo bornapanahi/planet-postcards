@@ -15,6 +15,9 @@ Version 1: the data pipeline, the planet pages, the postcard-style home page, th
 public JSON API, the Explore page, Record breakers, Weird worlds, the charts and
 the About page. Live on Render since 14 December 2026.
 
+Version 2 so far: the daily data refresh and "Ask about this planet", an AI
+question box on every planet page.
+
 ## Project layout
 
 ```
@@ -31,8 +34,12 @@ planet-postcards/
 │   ├── explore.py           the Explore page's helpers (/explore: filters, search, sort, pages)
 │   ├── highlights.py        the records (biggest, hottest...) for /records and today's postcard
 │   ├── weird.py             the Weird worlds entries (/weird): headlines filled from real numbers
+│   ├── ask.py               "Ask about this planet": the question route and the planet's fact sheet for the AI
+│   ├── ai.py                the AI providers (Cloudflare, Groq, a fake one for tests) behind one ask()
+│   ├── ask_limits.py        fair-use limits: 400 a day site-wide, 10 a day and 3 a minute per visitor
 │   ├── seo.py               link previews, /robots.txt, /sitemap.xml, /favicon.ico, the 500 page, static caching
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
+│   ├── static/js/ask.js     sends a question from the box and shows the answer
 │   └── static/css/style.css the look of the site
 ├── tests/
 │   ├── test_pipeline.py     tests for the pipeline (run offline)
@@ -42,6 +49,7 @@ planet-postcards/
 │   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
 │   ├── test_launch_polish.py  tests for link previews, sitemap, caching and error pages
 │   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
+│   ├── test_ask.py          tests for the AI box: providers, fallback, limits, privacy (no real AI calls)
 │   ├── test_daily_refresh.py  tests for the daily refresh script, its workflow, and the refresh date on every page
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry
@@ -170,6 +178,44 @@ Settings (environment variables, set in `render.yaml`):
 | `SITE_URL` | The public address used in link previews, the sitemap and canonical links. |
 | `TRUST_PROXY` | `1` on Render. Leave it unset on your own computer. |
 | `PORT` | Set by Render itself; gunicorn listens on it. |
+
+## Ask about this planet
+
+Every planet page ends with a question box. A visitor asks something like
+"Could I stand on it?", and an AI writes a short answer.
+
+- **Answers come only from NASA's data.** The server builds a "fact sheet" from
+  the same facts the page shows (with their measured/estimated/unknown labels
+  and sources) and sends only that, with rules: use only the sheet, never
+  invent numbers, and say so when the sheet doesn't cover the question.
+- **Providers.** [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/)
+  (Gemma 4 26B) answers first; [Groq](https://console.groq.com) (gpt-oss-120b)
+  is the backup if Cloudflare fails. Both use the OpenAI-compatible chat format,
+  so one class in `website/ai.py` talks to both. Switching provider is a
+  settings change.
+- **Fair use.** 400 questions a day for the whole site, 10 a day and 3 a minute
+  per visitor, questions up to 300 characters, answers up to about 250 tokens.
+- **Privacy.** No cookies and no sign-up. Visitors are counted by a hash of
+  their IP address mixed with a random salt that changes every day, so the IP
+  is never stored. Only counts are kept, never questions or answers.
+- **No keys, no box.** Without any provider keys the box simply doesn't appear.
+
+Settings (environment variables, set on Render under **Environment**, never in the repo):
+
+| Name | What it does |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Cloudflare Workers AI account and token. |
+| `GROQ_API_KEY` | Groq key, for the backup. |
+| `AI_PROVIDER`, `AI_FALLBACK` | Which provider goes first and second: `cloudflare`, `groq`, `fake` or `off`. Defaults: `cloudflare`, `groq`. |
+| `CLOUDFLARE_MODEL`, `GROQ_MODEL` | Optional: a different model name. |
+
+To try the box on your own computer without any keys, use the fake provider,
+which answers with a test message:
+
+```powershell
+$env:AI_PROVIDER = "fake"
+flask --app website run --debug
+```
 
 ## How a planet page labels its numbers
 

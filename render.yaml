@@ -28,3 +28,12 @@ services:
         value: "1"
       - key: SITE_URL               # the public address used in link previews and the sitemap
         value: https://planet-postcards.onrender.com
+      # "Ask about this planet" (see website/ai.py). The keys are secrets:
+      # sync: false means Render asks for the value in its dashboard and it
+      # never appears in this file. Without them, the box stays hidden.
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

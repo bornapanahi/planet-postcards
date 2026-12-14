@@ -60,6 +60,42 @@
   </section>
   {% endfor %}
 
+  {# ---- Ask about this planet (see ask.py). Only shown when an AI
+       provider has its keys; without JavaScript the box stays hidden. ---- #}
+  {% if ask_enabled %}
+  <section class="fact-section ask" aria-labelledby="ask-title" hidden data-ask-url="{{ url_for('ask.ask_planet', slug=planet.slug) }}">
+    <div class="ask-card paper">
+      <div class="ask-intro">
+        <h2 id="ask-title">Ask about {{ planet.name }}</h2>
+        <p>Curious about something the numbers above don't spell out? Ask. The answer is written by an AI
+          that reads only this planet's NASA data, and it will tell you when the data doesn't say.
+          No sign-up.</p>
+      </div>
+      <form class="ask-form">
+        <label class="ask-label" for="ask-question">Your question</label>
+        <textarea id="ask-question" name="question" rows="2" maxlength="300" required
+                  placeholder="Would I weigh more there than on Earth?"></textarea>
+        <p class="ask-try">Try:
+          <button type="button" class="ask-chip">Could it have liquid water?</button>
+          <button type="button" class="ask-chip">How sure are we about its size?</button>
+          <button type="button" class="ask-chip">How does its star compare to the Sun?</button>
+        </p>
+        <div class="ask-row">
+          <button type="submit" class="button-stamp perf ask-send"><span>Ask</span></button>
+          <p class="ask-count"><span data-ask-count>0</span>/300 characters</p>
+        </div>
+      </form>
+      <div class="ask-answer" aria-live="polite" hidden>
+        <p class="ask-asked"></p>
+        <p class="ask-text"></p>
+        <p class="ask-note"><span class="badge badge-ai">AI-generated</span>
+          Written by an AI from the NASA data above. It can still get things wrong, so the numbers above are the final word.</p>
+      </div>
+      <p class="ask-error" role="alert" hidden></p>
+    </div>
+  </section>
+  {% endif %}
+
   <footer class="planet-sources">
     <p>
       Every number on this page comes from the NASA Exoplanet Archive{% if refresh %}, last refreshed
@@ -69,4 +105,8 @@
     <p><a class="button-stamp perf" href="{{ url_for('pages.surprise') }}"><span>Send me somewhere else</span></a></p>
   </footer>
 </article>
+{% endblock %}
+
+{% block scripts %}
+{% if ask_enabled %}<script src="{{ url_for('static', filename='js/ask.js') }}" defer></script>{% endif %}
 {% endblock %}
