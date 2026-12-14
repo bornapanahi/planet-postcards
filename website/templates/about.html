@@ -282,20 +282,21 @@
   <div class="about-credit paper">
     <p class="eyebrow">About the creator</p>
     <p class="about-byline">Designed and built by <a href="{{ info.AUTHOR_URL }}">Borna Panahi</a></p>
-    <p>
-      A portfolio project, made end to end: the data pipeline that pulls from NASA's archive,
-      the website, and the public API.
-    </p>
     {% if info.CREATOR_BIO %}
     <p>{{ info.CREATOR_BIO }}</p>
     {% elif config.DEBUG %}
     {# Only visible when running locally with --debug, never on the live site. #}
     <p class="about-placeholder">Placeholder (only shown in debug mode): a few lines about Borna go here. Fill in CREATOR_BIO in website/about.py.</p>
     {% endif %}
+    <p class="about-stack-intro">A full-stack project, built end to end:</p>
+    <dl class="about-stack">
+      {% for layer, what in info.BUILT_WITH %}
+      <div><dt>{{ layer }}</dt><dd>{{ what }}</dd></div>
+      {% endfor %}
+    </dl>
     <p>
-      Written in Python with Flask, SQLite and Jinja; charts by Chart.js; type in Space Grotesk
-      and Inter. The source code is on <a href="{{ info.REPO_URL }}">GitHub</a>. Spotted a wrong
-      number or a broken page? <a href="{{ info.REPO_URL }}/issues">Open an issue</a>.
+      The source code is on <a href="{{ info.REPO_URL }}">GitHub</a>. Spotted a wrong number or a
+      broken page? <a href="{{ info.REPO_URL }}/issues">Open an issue</a>.
     </p>
   </div>
 

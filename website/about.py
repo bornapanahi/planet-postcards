@@ -20,15 +20,29 @@ from .facts import (DISCOVERY_METHODS, EARTH_DENSITY, JUPITER_MASS_IN_EARTHS,
 from .weird import (EARTH_ORBITAL_SPEED_KM_S, KM_PER_AU, SECONDS_PER_DAY,
                     SUN_RADIUS_IN_EARTHS, WIEN_CONSTANT_UM_K)
 
-# A few lines about Borna for the "About the creator" box, in Borna's own
-# words. If it's set to None, the box shows only the credit line, plus a
-# marked placeholder when the site runs locally in debug mode.
+# The "About the creator" box: a short bio in Borna's words, then what the
+# site is built with. If CREATOR_BIO is set to None, the box shows only the
+# credit line and the list, plus a marked placeholder in debug mode.
 CREATOR_BIO = (
-    "Borna is a student and aspiring developer who loves game development and web design. "
-    "Astronomy is the subject Borna most wanted to understand better, and building this site "
-    "was a way to learn it one planet at a time. Someday, with a very long runway, the goal "
-    "is to see a few of these worlds in person."
+    "Borna Panahi is a student and aspiring software developer focused on web development "
+    "and game development. Planet Postcards started as a way to study astronomy through the "
+    "real measurements rather than summaries of them. Visiting Mars is a lifelong dream; "
+    "until then, this site is the closest route."
 )
+
+# (layer, what it uses). Only technology the site really uses today.
+BUILT_WITH = [
+    ("Backend", "Python and Flask: one app serves both the web pages and the API."),
+    ("Database", "SQLite, opened read-only by the website."),
+    ("Data pipeline", "A Python script that queries NASA's Exoplanet Archive through its TAP "
+                      "service, cleans every row, and rebuilds the database atomically, keeping "
+                      "the old copy if a download looks wrong."),
+    ("Public API", "A read-only JSON REST API with filtering, sorting and pagination, "
+                   "HTTP caching (ETags) and CORS."),
+    ("Frontend", "Server-rendered Jinja templates, semantic HTML and hand-written CSS with no "
+                 "framework; JavaScript and Chart.js for the charts."),
+    ("Testing", "Automated tests with Python's unittest, run against a small sample database."),
+]
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"
 AUTHOR_URL = "https://github.com/bornapanahi"

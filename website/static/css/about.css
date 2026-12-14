@@ -125,3 +125,19 @@
 @media (max-width: 640px) {
   .about-card .pc-address { order: 1; border-top: 1px solid #1c1b2933; padding-top: 18px; }
 }
+
+/* "Built with": layer name on the left, what it uses on the right. */
+.about-stack-intro { font-weight: 600; margin-top: 14px !important; }
+.about-stack { margin: 0 0 12px; }
+.about-stack div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #1c1b2933;
+}
+.about-stack dt { font-family: var(--heading-font); font-weight: 600; }
+.about-stack dd { margin: 0; }
+@media (max-width: 520px) {
+  .about-stack div { grid-template-columns: 1fr; gap: 2px; }
+}

@@ -117,6 +117,15 @@ class AboutPageTests(unittest.TestCase):
         html = self.page()
         self.assertIn("About the creator", html)
         self.assertIn(about.CREATOR_BIO, html)
+        self.assertIn("Mars", about.CREATOR_BIO)
+
+    def test_built_with_list_is_shown(self):
+        html = self.page()
+        self.assertIn("A full-stack project", html)
+        for layer, _ in about.BUILT_WITH:
+            self.assertIn(f"<dt>{layer}</dt>", html)
+        # Only what the site really uses.
+        self.assertNotIn("Three.js", html)
 
     def test_placeholder_only_in_debug_mode_and_only_without_a_bio(self):
         with mock.patch.object(about, "CREATOR_BIO", None):
