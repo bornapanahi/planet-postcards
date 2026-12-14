@@ -1,0 +1,13 @@
+{
+  "name": "Planet Postcards",
+  "short_name": "Planet Postcards",
+  "description": "Real planets. Real data. Wish you were there.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0a0c13",
+  "theme_color": "#0a0c13",
+  "icons": [
+    { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

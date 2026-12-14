@@ -20,6 +20,10 @@ from . import api, db, views
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
 
+# Link previews, robots.txt, sitemap.xml, the favicon, the 500 error page
+# and caching for static files (see seo.py).
+from . import seo
+
 # The big line on the home page and the smaller line under it.
 # Change them here and they update everywhere.
 TAGLINE = "Real planets. Real data. Wish you were there."
@@ -97,5 +101,7 @@ def create_app(test_config=None):
             return api.error_response(503, "The planet database hasn't been built yet. "
                                            "Run pipeline/update_data.py first.")
         return render_template("no_data.html"), 503
+
+    seo.init_app(app)
 
     return app

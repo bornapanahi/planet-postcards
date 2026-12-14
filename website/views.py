@@ -14,6 +14,7 @@ from . import api, db, explore as ex, highlights, weird
 from .facts import STATUS_LABELS, build_planet_page
 
 from . import charts as chart_data
+from . import seo
 
 pages = Blueprint("pages", __name__)
 
@@ -77,7 +78,8 @@ def planet(slug):
     page = build_planet_page(planet)
     color = highlights.planet_color(planet.get("temperature_k"))
     return render_template("planet.html", planet=planet, page=page, color=color,
-                           status_labels=STATUS_LABELS)
+                           status_labels=STATUS_LABELS,
+                           share_text=seo.planet_share_text(planet, page))
 
 
 @pages.route("/explore")

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{# Shown when something breaks in the site's own code (a "500" error).
+   Kept simple on purpose: it must work even when other things don't. #}
+
+{% block title %}Lost in the post · Planet Postcards{% endblock %}
+
+{% block content %}
+<section class="hero hero-small">
+  <div class="hero-text">
+    <h1>Lost in the post.</h1>
+    <p class="lead">Something went wrong on our side while sending this page. It's not you.
+      Try again in a moment, or head somewhere else in the meantime.</p>
+    <a class="button-stamp perf" href="{{ url_for('pages.home') }}"><span>Back to the home page</span></a>
+  </div>
+</section>
+{% endblock %}

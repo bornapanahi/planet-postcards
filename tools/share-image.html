@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  The design for website/static/img/share-card.jpg: the picture that shows
+  when someone pastes a Planet Postcards link into a chat or social post.
+
+  It's a normal web page, 1200 x 630 pixels (the size Facebook, LinkedIn,
+  X and others expect). To remake the image after changing the design:
+  open this file in Chrome, press F12, turn on the device toolbar, set the
+  size to 1200 x 630, then use "Capture screenshot" from the ... menu, and
+  save it, and convert it to a JPEG (smaller file) named
+  website/static/img/share-card.jpg.
+
+  No numbers on it on purpose: the planet count changes with every data
+  refresh, and a picture can't update itself.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+  html, body { margin: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden; position: relative;
+    background:
+      radial-gradient(ellipse 55% 60% at 92% 4%, #ff5b3a38 0%, transparent 70%),
+      radial-gradient(ellipse 45% 50% at 0% 100%, #ff3d6e30 0%, transparent 70%),
+      radial-gradient(ellipse 60% 60% at 8% 90%, #22346a77 0%, transparent 70%),
+      radial-gradient(2px 2px at 112px 203px, #fff 40%, transparent 60%),
+      radial-gradient(1.6px 1.6px at 590px 88px, #fff4e8 40%, transparent 60%),
+      radial-gradient(1.5px 1.5px at 47px 381px, #ffffffb0 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 263px 61px, #ffffff90 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 498px 302px, #ffe9dd90 50%, transparent 51%),
+      radial-gradient(1px 1px at 37px 61px, #ffffff70 50%, transparent 51%),
+      radial-gradient(1px 1px at 211px 143px, #ffffff50 50%, transparent 51%),
+      radial-gradient(1px 1px at 351px 331px, #ffffff55 50%, transparent 51%),
+      #0a0c13;
+    background-size: auto, auto, auto, 710px 710px, 710px 710px, 530px 530px, 530px 530px, 530px 530px, 380px 380px, 380px 380px, 380px 380px, auto;
+    color: #eceaf2; font-family: Inter, sans-serif;
+  }
+  .text { position: absolute; left: 80px; top: 92px; width: 600px; }
+  .brand { display: flex; align-items: center; gap: 16px; font: 700 34px "Space Grotesk", sans-serif; }
+  .brand img { width: 46px; height: 46px; }
+  h1 { font: 700 70px/1.04 "Space Grotesk", sans-serif; margin: 56px 0 26px; letter-spacing: -0.01em; }
+  h1 em { font-style: normal; color: #ff5b3a; }
+  p { font-size: 27px; margin: 0; color: #c9c6d6; }
+  .card {
+    position: absolute; right: 78px; top: 110px; width: 360px; height: 410px;
+    background: #f3ead8; border-radius: 4px; transform: rotate(4deg);
+    box-shadow: 0 24px 60px #0008; color: #1c1b29;
+    /* the airmail stripes along the edge */
+    outline: 9px solid transparent;
+    background-image: repeating-linear-gradient(-45deg, #ff5b3a 0 14px, #f3ead8 14px 28px, #1c2a55 28px 42px, #f3ead8 42px 56px);
+    padding: 12px; box-sizing: border-box;
+  }
+  .card-inner { background: #f3ead8; height: 100%; border-radius: 2px; position: relative; }
+  .stamp { position: absolute; right: 22px; top: 22px; width: 96px; height: 116px; }
+  .planet {
+    position: absolute; left: 40px; top: 120px; width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffd9b0 0%, #e8743f 32%, #a33a1f 70%, #4a1a12 100%);
+  }
+  .postmark { position: absolute; left: 150px; top: 36px; width: 110px; height: 110px; color: #1c2a55; opacity: .55; }
+  .lines { position: absolute; left: 32px; right: 32px; bottom: 34px; font: 600 19px "Space Grotesk", sans-serif; }
+  .lines div { border-bottom: 2px solid #d8ccb2; padding: 8px 0 4px; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <div class="brand"><img src="../website/static/img/favicon.svg" alt="">Planet Postcards</div>
+    <h1>Real planets. Real data. <em>Wish you were there.</em></h1>
+    <p>Every confirmed world beyond our sun, from the NASA Exoplanet Archive.</p>
+  </div>
+  <div class="card"><div class="card-inner">
+    <svg class="postmark" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <img class="stamp" src="../website/static/img/favicon.svg" alt="">
+    <div class="planet"></div>
+    <div class="lines"><div>Greetings from</div><div>somewhere else</div></div>
+  </div></div>
+</body>
+</html>

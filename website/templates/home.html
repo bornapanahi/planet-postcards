@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% import "_postcard.html" as pc %}
 
+{# The tab title on the home page carries the tagline, for search results. #}
+{% block title %}Planet Postcards · {{ tagline }}{% endblock %}
+
 {% block content %}
 
 {# ---- 1. Hero: the tagline, the Surprise me stamp and today's postmark ---- #}

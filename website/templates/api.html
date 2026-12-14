@@ -24,7 +24,7 @@
     <div class="pc-message">
       <p class="eyebrow">Quick start</p>
       <h2>One request, one real planet</h2>
-      <pre class="code code-paper"><code>curl {{ base_url }}/api/random</code></pre>
+      <pre tabindex="0" class="code code-paper"><code>curl {{ base_url }}/api/random</code></pre>
       <ul class="pc-quick">
         <li>Free, no key, no sign-up.</li>
         <li>Read-only: every endpoint is a GET.</li>
@@ -78,7 +78,7 @@
     Each planet comes with a few highlights; its <code>links.self</code> address has everything.
   </p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0">
   <table class="api-table">
     <thead><tr><th scope="col">Parameter</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead>
     <tbody>
@@ -98,9 +98,9 @@
   <p class="api-note">Filters leave out planets whose value is unknown: a planet with no known distance is not "within 50 light-years".</p>
 
   <h3 class="api-h3">Example: the closest known exoplanet</h3>
-  <pre class="code"><code>curl "{{ base_url }}/api/planets?sort=distance&amp;per_page=1"</code></pre>
+  <pre tabindex="0" class="code"><code>curl "{{ base_url }}/api/planets?sort=distance&amp;per_page=1"</code></pre>
   <p class="api-try"><a href="{{ url_for('api.planets', sort='distance', per_page=1) }}">Try it</a> · <a href="{{ url_for('api.planets', max_distance_ly=50, max_radius_earth=1.5, sort='distance') }}">Small planets within 50 light-years</a></p>
-  {% if examples.list %}<pre class="code code-response"><code>{{ examples.list }}</code></pre>{% endif %}
+  {% if examples.list %}<pre tabindex="0" class="code code-response"><code>{{ examples.list }}</code></pre>{% endif %}
 </section>
 
 {# ---- /api/planets/<slug> ---- #}
@@ -112,9 +112,9 @@
   </p>
   {% if examples.detail %}
   <h3 class="api-h3">Example</h3>
-  <pre class="code"><code>curl {{ base_url }}/api/planets/{{ examples.detail_slug }}</code></pre>
+  <pre tabindex="0" class="code"><code>curl {{ base_url }}/api/planets/{{ examples.detail_slug }}</code></pre>
   <p class="api-try"><a href="{{ url_for('api.planet', slug=examples.detail_slug) }}">Try it</a></p>
-  <pre class="code code-response"><code>{{ examples.detail }}</code></pre>
+  <pre tabindex="0" class="code code-response"><code>{{ examples.detail }}</code></pre>
   <p class="api-note">Shortened to 2 of its {{ examples.fact_count }} facts. Every fact has the same shape.</p>
   {% endif %}
 </section>
@@ -127,14 +127,14 @@
     It answers with the planet directly (not a redirect), so one request is enough, and it is
     never cached, so every call is a fresh draw.
   </p>
-  <pre class="code"><code>curl {{ base_url }}/api/random</code></pre>
+  <pre tabindex="0" class="code"><code>curl {{ base_url }}/api/random</code></pre>
 </section>
 
 {# ---- How to read a value ---- #}
 <section class="fact-section api-section" id="values">
   <h2>Reading a value</h2>
   <p>Every fact in <code>facts</code> has the same fields:</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0">
   <table class="api-table">
     <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
     <tbody>
@@ -156,7 +156,7 @@
   </div>
 
   <h3 class="api-h3">All the facts</h3>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0">
   <table class="api-table api-fields">
     <thead><tr><th scope="col">Field</th><th scope="col">Research term</th><th scope="col">Unit</th></tr></thead>
     <tbody>
@@ -173,7 +173,7 @@
 <section class="fact-section api-section" id="errors">
   <h2>Errors</h2>
   <p>Errors come back as JSON with an HTTP status code that says what went wrong:</p>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0">
   <table class="api-table">
     <thead><tr><th scope="col">Status</th><th scope="col">When</th></tr></thead>
     <tbody>
@@ -182,11 +182,12 @@
       <tr><td><code>400 Bad Request</code></td><td>A parameter is wrong, e.g. <code>per_page=500</code> or <code>sort=size</code>. <code>parameter</code> names it.</td></tr>
       <tr><td><code>404 Not Found</code></td><td>No planet has that slug, the page number is past the end, or the address doesn't exist.</td></tr>
       <tr><td><code>405 Method Not Allowed</code></td><td>Anything but GET. The API is read-only.</td></tr>
+      <tr><td><code>500 Internal Server Error</code></td><td>Something broke on our side. Not your fault: try again later.</td></tr>
       <tr><td><code>503 Service Unavailable</code></td><td>The planet data hasn't been loaded yet.</td></tr>
     </tbody>
   </table>
   </div>
-  <pre class="code code-response"><code>{{ examples.error }}</code></pre>
+  <pre tabindex="0" class="code code-response"><code>{{ examples.error }}</code></pre>
 </section>
 
 {# ---- Caching, CORS, credit ---- #}
