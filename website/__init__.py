@@ -11,9 +11,11 @@ factory") means the tests can build their own copy pointing at a small
 test database.
 """
 
+import os
 from pathlib import Path
 
 from flask import Flask, render_template
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import about, api, db, views
 
@@ -48,8 +50,20 @@ NAV_LINKS = [
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config["DATABASE"] = str(DEFAULT_DATABASE)
+    # On Render, visitors don't talk to our app directly: they talk to
+    # Render's proxy over https, and the proxy passes the request on to us
+    # over plain http. The proxy writes the visitor's real scheme (https)
+    # and host into X-Forwarded-* headers. TRUST_PROXY=1 (set in render.yaml)
+    # tells the app to believe those headers, so links it builds itself
+    # (like the API's example links) start with https://. It's off by
+    # default, because without a proxy in front anyone could fake them.
+    app.config["TRUST_PROXY"] = os.environ.get("TRUST_PROXY") == "1"
     if test_config:
         app.config.update(test_config)
+
+    if app.config["TRUST_PROXY"]:
+        # Trust exactly one proxy (Render's) in front of us.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     # Close the database connection at the end of every request.
     app.teardown_appcontext(db.close_db)
@@ -103,6 +117,18 @@ def create_app(test_config=None):
             return api.error_response(503, "The planet database hasn't been built yet. "
                                            "Run pipeline/update_data.py first.")
         return render_template("no_data.html"), 503
+
+    # The health check: Render calls this address after each deploy and
+    # every few seconds while the site runs. A 200 means "healthy, send
+    # visitors here". It also opens the database, so a deploy whose
+    # database is missing is never put live.
+    @app.get("/healthz")
+    def health():
+        refresh = db.get_refresh()  # raises NoDataError -> 503 if there's no database
+        if refresh is None:
+            return {"status": "no data"}, 503
+        return {"status": "ok", "planets": refresh["planet_count"],
+                "data_downloaded_at": refresh["downloaded_at"]}
 
     seo.init_app(app)
 

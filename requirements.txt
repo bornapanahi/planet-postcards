@@ -1,3 +1,6 @@
 # The data pipeline only uses Python's built-in libraries.
-# Flask is for the website, which comes next.
+# Flask is the website.
 Flask>=3.1
+# gunicorn is the production web server that runs the site on Render
+# (Linux only: on Windows, keep using "flask --app website run").
+gunicorn>=23.0

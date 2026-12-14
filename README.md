@@ -9,8 +9,9 @@ NASA Exoplanet Archive, translated into Earth terms, with every number's source.
 
 ## Status
 
-Work in progress. Done so far: the data pipeline, the planet pages, the postcard-style
-home page, the public JSON API, the Explore page, Record breakers and Weird worlds.
+Version 1: the data pipeline, the planet pages, the postcard-style home page, the
+public JSON API, the Explore page, Record breakers, Weird worlds, the charts and
+the About page. Hosted on Render: https://planet-postcards.onrender.com
 
 ## Project layout
 
@@ -37,11 +38,14 @@ planet-postcards/
 │   ├── test_explore.py      tests for the Explore page (run offline)
 │   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
 │   ├── test_launch_polish.py  tests for link previews, sitemap, caching and error pages
+│   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry
 ├── tools/share-image.html  the design of the link-preview picture (static/img/share-card.jpg)
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── requirements.txt         Python packages the project needs
+├── render.yaml              how Render builds and runs the live site (a "Blueprint")
+├── .python-version          the Python version Render uses (3.14)
 └── README.md
 ```
 
@@ -93,6 +97,47 @@ The site's public address, used in link previews, the sitemap and canonical
 links, is set by the `SITE_URL` environment variable and defaults to
 https://planet-postcards.onrender.com. For a custom domain later, set
 `SITE_URL` on the host (for example `SITE_URL=https://example.com`).
+
+## How the live site is deployed
+
+The live site runs on [Render](https://render.com)'s free plan. Everything Render
+needs is in `render.yaml`, so the setup is written down in the repo instead of
+living only in a dashboard. Every push to `main` deploys again by itself.
+
+A deploy has two steps:
+
+1. **Build** (once per deploy): `pip install -r requirements.txt`, then
+   `python pipeline/update_data.py`, which downloads fresh data from NASA and
+   builds `data/planets.db`. The database isn't in Git, so the server makes its own.
+2. **Start**: `gunicorn "website:create_app()"`. `flask run` is a development
+   server meant for one person; gunicorn is a production server that runs
+   several copies of the app ("workers") and handles many visitors at once.
+
+Some things worth knowing:
+
+- **Fresh data at every deploy.** Render's free servers have no permanent disk:
+  anything written while the site runs is lost on restart. So the database is
+  built during the build step, and each deploy downloads the newest NASA data.
+  (A scheduled refresh is planned for later.)
+- **If NASA is down, the deploy fails on purpose.** The pipeline tries the download
+  3 times. If every try fails, the build stops with an error and Render keeps the
+  previous version of the site live. Nobody ever sees an empty site.
+- **Health check.** Render calls `/healthz` before putting a new version live. It
+  answers 200 with the planet count when the database works, and 503 when it doesn't.
+- **https behind a proxy.** Visitors reach Render's proxy over https, and the proxy
+  passes requests to the app over plain http. `TRUST_PROXY=1` tells the app to
+  believe the proxy's `X-Forwarded-Proto` header, so links the app builds itself
+  (like the API's example links) start with `https://`.
+- **Cold starts.** A free service goes to sleep after 15 minutes without visitors.
+  The next visit wakes it up, which takes about a minute; after that it's fast again.
+
+Settings (environment variables, set in `render.yaml`):
+
+| Name | What it does |
+|---|---|
+| `SITE_URL` | The public address used in link previews, the sitemap and canonical links. |
+| `TRUST_PROXY` | `1` on Render. Leave it unset on your own computer. |
+| `PORT` | Set by Render itself; gunicorn listens on it. |
 
 ## How a planet page labels its numbers
 
