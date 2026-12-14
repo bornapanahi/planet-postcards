@@ -21,6 +21,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -125,7 +126,27 @@ SQL_TYPES = {"text": "TEXT", "int": "INTEGER", "real": "REAL"}
 # Step 1: Download
 # ---------------------------------------------------------------------------
 
-def download(raw_dir=RAW_DIR):
+def download(raw_dir=RAW_DIR, attempts=3, wait_seconds=30):
+    """Download the planet table from NASA, trying again if it fails.
+
+    NASA's server sometimes has a short hiccup. The live site is built
+    from this download (see render.yaml), so one bad moment shouldn't
+    sink a whole deploy: try up to `attempts` times, waiting a little
+    between tries. If every try fails, the last error is raised and the
+    pipeline stops without touching the old database.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            return download_once(raw_dir)
+        except OSError as error:  # network errors, timeouts, HTTP errors
+            if attempt == attempts:
+                raise
+            print(f"  Download failed ({error}). Trying again in {wait_seconds} s "
+                  f"(attempt {attempt + 1} of {attempts})...")
+            time.sleep(wait_seconds)
+
+
+def download_once(raw_dir=RAW_DIR):
     """Download the planet table from NASA as a CSV file and return its path."""
     params = urllib.parse.urlencode({"query": QUERY, "format": "csv"})
     url = f"{TAP_URL}?{params}"

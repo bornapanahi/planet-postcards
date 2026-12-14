@@ -1,0 +1,30 @@
+# Render Blueprint: tells Render how to build and run Planet Postcards.
+# Render reads this file when you create the service with "New > Blueprint",
+# and again on every push to main. Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: planet-postcards          # becomes planet-postcards.onrender.com if the name is free
+    runtime: python                 # the Python version comes from .python-version
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: commit       # every push to main redeploys the site
+
+    # Build: runs once per deploy, on Render's build machine.
+    # 1. install the packages, 2. download fresh NASA data and build data/planets.db.
+    # If the NASA download fails (after 3 tries), the pipeline exits with an error,
+    # the build fails, and Render keeps the previous version of the site live.
+    buildCommand: pip install -r requirements.txt && python pipeline/update_data.py
+
+    # Start: gunicorn serves the Flask app on the port Render gives us ($PORT).
+    # 2 workers = 2 copies of the app, so one slow request doesn't block everyone.
+    startCommand: gunicorn "website:create_app()" --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+
+    # Render checks this address before putting a new deploy live, and while it runs.
+    healthCheckPath: /healthz
+
+    envVars:
+      - key: TRUST_PROXY            # believe Render's proxy about https (see website/__init__.py)
+        value: "1"
+      - key: SITE_URL               # the public address used in link previews and the sitemap
+        value: https://planet-postcards.onrender.com
