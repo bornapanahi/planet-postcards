@@ -842,3 +842,22 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   * { transition: none !important; }
   a.postcard:hover, .button-stamp:hover { transform: none; }
 }
+
+/* ---- Home page: "For developers" strip ---- */
+.dev-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 28px 40px;
+  align-items: start;
+  margin-top: 64px;
+  padding: 28px 0 0;
+  border-top: 1px dashed var(--panel-edge);
+}
+.dev-strip h2 { font-size: 1.5rem; margin: 4px 0 12px; }
+.dev-strip p { max-width: 520px; }
+.dev-strip .code-response { margin-top: 10px; }
+.dev-strip .code { font-size: 0.78rem; }
+.dev-strip .api-note { margin: 8px 0 0; }
+@media (max-width: 760px) {
+  .dev-strip { grid-template-columns: minmax(0, 1fr); }
+}
