@@ -24,10 +24,10 @@ from .weird import (EARTH_ORBITAL_SPEED_KM_S, KM_PER_AU, SECONDS_PER_DAY,
 # words. If it's set to None, the box shows only the credit line, plus a
 # marked placeholder when the site runs locally in debug mode.
 CREATOR_BIO = (
-    "Borna is a student and aspiring developer with a soft spot for game dev and web design, "
-    "and a huge gamer. Astronomy is the love Borna wanted to know better, and building this "
-    "site was a way to do that, one planet at a time. The longer-term plan: visit a few of "
-    "them in person."
+    "Borna is a student and aspiring developer who loves game development and web design. "
+    "Astronomy is the subject Borna most wanted to understand better, and building this site "
+    "was a way to learn it one planet at a time. Someday, with a very long runway, the goal "
+    "is to see a few of these worlds in person."
 )
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"
