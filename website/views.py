@@ -2,7 +2,7 @@
 The pages of the site. Each function below answers one web address.
 
 A Blueprint is a group of pages that create_app() plugs into the app.
-Later pages (Charts, About) get added here too.
+Every page of the site is added here.
 """
 
 import json
@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import api, db, explore as ex, highlights, weird
+from . import about as about_info, api, db, explore as ex, highlights, weird
 from .facts import STATUS_LABELS, build_planet_page
 
 from . import charts as chart_data
@@ -219,3 +219,15 @@ def charts():
     the browser doesn't need a second request to draw them.
     """
     return render_template("charts.html", charts=chart_data.get_charts())
+
+
+@pages.route("/about")
+def about():
+    """About & Sources: what the site is, where the numbers come from, and how
+    every number the site works out itself is calculated (see about.py)."""
+    return render_template(
+        "about.html", info=about_info, formulas=about_info.formulas(),
+        comparisons=about_info.temperature_comparisons(), size_bands=about_info.size_bands(),
+        glossary=about_info.glossary(), methods=about_info.discovery_methods(),
+        status_labels=STATUS_LABELS,
+    )

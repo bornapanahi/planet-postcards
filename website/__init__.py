@@ -15,7 +15,7 @@ from pathlib import Path
 
 from flask import Flask, render_template
 
-from . import api, db, views
+from . import about, api, db, views
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
@@ -74,7 +74,9 @@ def create_app(test_config=None):
     def add_site_info():
         def page_exists(endpoint):
             return endpoint in app.view_functions
-        return {"tagline": TAGLINE, "subtitle": SUBTITLE, "nav_links": NAV_LINKS, "page_exists": page_exists}
+        return {"tagline": TAGLINE, "subtitle": SUBTITLE, "nav_links": NAV_LINKS, "page_exists": page_exists,
+                # The footer and the About page share one copy of these, so they can't disagree.
+                "acknowledgment": about.ACKNOWLEDGMENT, "disclaimer": about.DISCLAIMER}
 
     # Errors: addresses under /api/ get a JSON error (programs read those),
     # everything else gets a friendly page (people read those).

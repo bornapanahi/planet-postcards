@@ -9,9 +9,11 @@ Run from the project folder:
 
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from pipeline import update_data
+import website
 from website import create_app
 from website import facts, highlights
 
@@ -100,9 +102,12 @@ class PageTests(unittest.TestCase):
         self.assertIn("toi-700-d", page)
 
     def test_unbuilt_pages_are_marked_soon_not_linked(self):
-        page = self.client.get("/").get_data(as_text=True)
-        self.assertIn('About<small>soon</small>', page)
-        self.assertNotIn('href="/about"', page)
+        # Every menu page exists now, so add a made-up one to check the rule.
+        menu = website.NAV_LINKS + [("Size line-up", "pages.size_lineup")]
+        with mock.patch.object(website, "NAV_LINKS", menu):
+            page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('Size line-up<small>soon</small>', page)
+        self.assertNotIn('href="/size-lineup"', page)
 
     def test_surprise_me_redirects_to_a_planet(self):
         response = self.client.get("/surprise")

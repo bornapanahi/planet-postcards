@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}About & sources · Planet Postcards{% endblock %}
+{% block description %}What Planet Postcards is, where every number comes from (the NASA Exoplanet Archive's Planetary Systems Composite Parameters table), what Measured, Estimated and Unknown mean, and every formula the site uses.{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
+{% endblock %}
+
+{% block content %}
+<article class="about-page">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">About &amp; sources</p>
+    <h1>The return address</h1>
+    <p class="lead">
+      Every postcard says where it came from. This page does the same for the whole site:
+      where each number comes from, how fresh it is, what its label means, and the exact
+      arithmetic behind anything the site works out for itself.
+    </p>
+  </div>
+</section>
+
+<nav class="about-contents" aria-label="On this page">
+  <a href="#why">Why it exists</a>
+  <a href="#data">The data</a>
+  <a href="#labels">The labels</a>
+  <a href="#arithmetic">The arithmetic</a>
+  <a href="#rankings">Records and rankings</a>
+  <a href="#glossary">Research terms</a>
+  <a href="#credits">Credits</a>
+</nav>
+
+{# ---- Why: a postcard, message on the left, return address on the right ---- #}
+<section class="airmail about-card" id="why" aria-labelledby="why-title">
+  <div class="pc-back paper">
+    <div class="pc-message">
+      <p class="eyebrow">Why it exists</p>
+      <h2 id="why-title">Real planets deserve a better front door</h2>
+      <p class="about-mission">
+        {% if refresh %}{{ "{:,}".format(refresh.planet_count) }}{% else %}Thousands of{% endif %}
+        confirmed worlds orbit other stars, and every one of them has been measured by
+        someone, somewhere. NASA keeps the numbers. Planet Postcards exists to make them
+        worth a visit.
+      </p>
+      <p>
+        The NASA Exoplanet Archive is the reference catalogue: hundreds of properties per
+        planet, each tied to the published paper that reported it. It is built for
+        researchers, and it reads that way: columns named <code>pl_orbsmax</code> and
+        <code>st_teff</code>, a query language, tables you download.
+      </p>
+      <p>
+        This site keeps the real numbers and changes the way in. One page per planet, leading
+        with what people ask first: how big, how hot, how long a year lasts, how far away.
+        Every value sits beside its Earth-terms comparison, its label and its source. Where
+        nobody knows the answer yet, the page says so.
+      </p>
+      <p>
+        No accounts, no lessons, no quizzes. Start with
+        <a href="{{ url_for('pages.surprise') }}">a random planet</a>,
+        <a href="{{ url_for('pages.records') }}">the record breakers</a> or
+        <a href="{{ url_for('pages.explore') }}">the full list</a>.
+      </p>
+    </div>
+    <div class="pc-address">
+      <div class="pc-stamp-corner">
+        {{ pc.stamp("planet-temperate", "{:,}".format(refresh.planet_count) if refresh else "", "planets") }}
+        {{ pc.postmark(refresh, "pm-about") }}
+      </div>
+      <ul class="pc-lines">
+        <li>NASA Exoplanet Archive</li>
+        <li>{{ info.TABLE_NAME }}</li>
+        {% if refresh %}
+        <li>{{ "{:,}".format(refresh.planet_count) }} confirmed planets</li>
+        <li>Refreshed {{ refresh.date_text }}</li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+{# ---- The data ---- #}
+<section class="fact-section about-section" id="data" aria-labelledby="data-title">
+  <h2 id="data-title">Where the numbers come from</h2>
+  <p>
+    Every planet value on this site comes from one table at the
+    <a href="{{ info.ARCHIVE_URL }}">NASA Exoplanet Archive</a>, which is run by Caltech's
+    IPAC for NASA: the <a href="{{ info.TABLE_ABOUT_URL }}">{{ info.TABLE_NAME }}</a> table
+    (<code>pscomppars</code>, <a href="https://doi.org/{{ info.TABLE_DOI }}">doi:{{ info.TABLE_DOI }}</a>).
+  </p>
+  <p>
+    It has exactly one row per confirmed planet. For each planet, the archive starts from the
+    planet's default published solution and fills the gaps from other papers, preferring the
+    most precise value and then the most recent. That makes it the most complete table the
+    archive offers, but the archive itself cautions that the values for one planet can come
+    from different studies and are not guaranteed to agree with each other. That is why every
+    value on a planet page names its own source rather than the planet having one source.
+  </p>
+
+  <div class="about-refresh paper">
+    <p class="eyebrow">The current copy</p>
+    {% if refresh %}
+    <p class="about-refresh-line">
+      Downloaded <strong>{{ refresh.date_text }}</strong>:
+      <strong>{{ "{:,}".format(refresh.planet_count) }}</strong> confirmed planets.
+    </p>
+    {% else %}
+    <p class="about-refresh-line">No data has been downloaded yet.</p>
+    {% endif %}
+    <p>
+      The site's data pipeline downloads the whole table through the archive's
+      <dfn>TAP service</dfn> (Table Access Protocol, a standard way to query astronomy
+      databases), cleans it, and builds a fresh database beside the old one. If the
+      download looks wrong (fewer than {{ "{:,}".format(info.MIN_EXPECTED_PLANETS) }} planets),
+      the old database stays. Only a complete new database replaces the old one, in a single
+      step, so the site never shows half-updated data.
+    </p>
+  </div>
+
+  <h3 class="about-h3">Three things the site never does</h3>
+  <ul class="about-list">
+    <li><strong>Guess.</strong> A value the archive doesn't have is shown as unknown, never filled in, interpolated or borrowed from a similar planet.</li>
+    <li><strong>Hide the exact number.</strong> Every rounded, Earth-terms headline sits next to the value as the archive gives it, with its unit.</li>
+    <li><strong>Write facts that aren't in the data.</strong> Headlines and stories are written by hand, but each one is built from the planet's own values, and dropped if those values are missing.</li>
+  </ul>
+</section>
+
+{# ---- Labels ---- #}
+<section class="fact-section about-section" id="labels" aria-labelledby="labels-title">
+  <h2 id="labels-title">Measured, estimated, unknown</h2>
+  <p>Every value carries one of three labels, so you can tell an observation from a model at a glance.</p>
+
+  <div class="label-grid">
+    <div class="label-card">
+      <p><span class="badge badge-measured">{{ status_labels.measured }}</span></p>
+      <p>
+        Reported by astronomers in a published study, from an observation: how much a star
+        dimmed, how much it wobbled, how far it shifted in the sky. The source link goes to
+        that paper.
+      </p>
+      <p class="api-note">
+        A mass found from a star's wobble is often only a minimum, written
+        <dfn>M sin i</dfn>: the method can't tell how the orbit is tilted from our view.
+        Those masses say &ldquo;At least&rdquo;.
+      </p>
+    </div>
+    <div class="label-card">
+      <p><span class="badge badge-estimated">{{ status_labels.estimated }}</span></p>
+      <p>
+        Worked out from other values rather than observed. Two kinds: values the archive
+        calculated itself because no paper reported them (NASA marks these
+        &ldquo;Calculated Value&rdquo;, for example a radius estimated from a mass), and
+        quantities that are never observed directly: equilibrium temperature, bulk density,
+        insolation flux, semi-major axis, and a star's radius, mass and age.
+      </p>
+    </div>
+    <div class="label-card">
+      <p><span class="badge badge-unknown">{{ status_labels.unknown }}</span></p>
+      <p>
+        The archive has no value. The page says &ldquo;Unknown: scientists are still working
+        on this one&rdquo; instead of a number. Filters and records skip unknown values, and
+        sorting puts them last.
+      </p>
+    </div>
+  </div>
+  <p class="api-note">
+    The drawn planets are illustrations, not photos. Their color follows the estimated
+    temperature, from icy blue to white-hot, and gray means the temperature is unknown.
+  </p>
+</section>
+
+{# ---- The arithmetic ---- #}
+<section class="fact-section about-section" id="arithmetic" aria-labelledby="math-title">
+  <h2 id="math-title">The arithmetic</h2>
+  <p>
+    NASA already gives a planet's radius and mass in Earth units and its insolation flux
+    relative to Earth, so those are shown as they are. Everything else the site works out
+    is listed here, with the constants the code uses.
+  </p>
+
+  {% for group in formulas %}
+  <h3 class="about-h3">{{ group.title }}</h3>
+  <div class="table-wrap">
+  <table class="api-table formula-table">
+    <thead><tr><th scope="col">What</th><th scope="col">How it's worked out</th></tr></thead>
+    <tbody>
+      {% for what, how in group.rows %}
+      <tr><td>{{ what }}</td><td>{{ how }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endfor %}
+
+  <div class="about-two">
+    <div>
+      <h3 class="about-h3">Temperature comparisons</h3>
+      <p>A planet page compares the equilibrium temperature with the highest of these it reaches:</p>
+      <ul class="about-pairs">
+        {% for what, value in comparisons %}<li><span>{{ what }}</span><span>{{ value }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3 class="about-h3">Size classes</h3>
+      <p>
+        Explore and the API sort planets into the size classes NASA's Kepler team used
+        (Borucki et al. 2011), by radius:
+      </p>
+      <ul class="about-pairs">
+        {% for name, text in size_bands %}<li><span>{{ name }}</span><span>{{ text }}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <p class="api-note">
+    Rounding: headlines use 3 significant figures (289.86&nbsp;K becomes &ldquo;290&rdquo;);
+    the exact line shows the archive's value to up to 6 significant figures.
+  </p>
+</section>
+
+{# ---- Rankings ---- #}
+<section class="fact-section about-section" id="rankings" aria-labelledby="rank-title">
+  <h2 id="rank-title">How records and rankings are picked</h2>
+  <ul class="about-list">
+    <li>
+      Each <a href="{{ url_for('pages.records') }}">record</a> is one sorted search over every
+      planet, run again on each visit, so after a data refresh it names the new holder by itself.
+    </li>
+    <li>
+      Planets with no value are skipped, and so are planets NASA flags as <dfn>disputed</dfn>
+      (published studies disagree on whether they exist). A record should never belong to a
+      planet that might not be there.
+    </li>
+    <li>If two planets tie, the one first in alphabetical order wins, so the answer never changes between visits.</li>
+    <li>&ldquo;Newest&rdquo; and &ldquo;first&rdquo; go by the month the discovery paper was published.</li>
+    <li>
+      <a href="{{ url_for('pages.weird_worlds') }}">Weird worlds</a> are ranked the same way,
+      sometimes by one of the formulas above. A card is left out if the data can't back up its headline.
+    </li>
+    <li>
+      <a href="{{ url_for('pages.charts') }}">Charts</a> count every planet by the year it was
+      found. The size chart counts only planets whose radius was measured, not calculated by
+      the archive from a mass.
+    </li>
+  </ul>
+</section>
+
+{# ---- Glossary ---- #}
+<section class="fact-section about-section" id="glossary" aria-labelledby="glossary-title">
+  <h2 id="glossary-title">Research terms</h2>
+  <p>The site uses the terms astronomers use. Each is defined where it appears; here they are in one place.</p>
+  <dl class="glossary">
+    {% for term, meaning in glossary %}
+    <div><dt>{{ term }}</dt><dd>{{ meaning }}</dd></div>
+    {% endfor %}
+  </dl>
+
+  <h3 class="about-h3">How planets are found</h3>
+  <dl class="glossary">
+    {% for name, how in methods %}
+    <div><dt>{{ name }}</dt><dd>{{ how }}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+
+{# ---- API ---- #}
+<section class="fact-section about-section" id="api" aria-labelledby="api-title">
+  <h2 id="api-title">The same data, as JSON</h2>
+  <p>
+    Everything on these pages is also available through a free, read-only
+    <a href="{{ url_for('pages.api_docs') }}">public API</a>: the same values, labels and
+    sources, built by the same code. No key or sign-up.
+  </p>
+</section>
+
+{# ---- Credits, acknowledgment, disclaimer ---- #}
+<section class="fact-section about-section" id="credits" aria-labelledby="credits-title">
+  <h2 id="credits-title">Credits and acknowledgment</h2>
+
+  <div class="about-credit paper">
+    <p class="eyebrow">About the creator</p>
+    <p class="about-byline">Designed and built by <a href="{{ info.AUTHOR_URL }}">Borna Panahi</a></p>
+    {% if info.CREATOR_BIO %}
+    <p>{{ info.CREATOR_BIO }}</p>
+    {% elif config.DEBUG %}
+    {# Only visible when running locally with --debug, never on the live site. #}
+    <p class="about-placeholder">Placeholder (only shown in debug mode): a few lines about Borna go here. Fill in CREATOR_BIO in website/about.py.</p>
+    {% endif %}
+    <p class="about-stack-intro">A full-stack project, built end to end:</p>
+    <dl class="about-stack">
+      {% for layer, what in info.BUILT_WITH %}
+      <div><dt>{{ layer }}</dt><dd>{{ what }}</dd></div>
+      {% endfor %}
+    </dl>
+    <p>
+      The source code is on <a href="{{ info.REPO_URL }}">GitHub</a>. Spotted a wrong number or a
+      broken page? <a href="{{ info.REPO_URL }}/issues">Open an issue</a>.
+    </p>
+  </div>
+
+  <h3 class="about-h3">Acknowledgment</h3>
+  <p>As the NASA Exoplanet Archive <a href="{{ info.ACKNOWLEDGE_URL }}">asks</a> of work that uses its data:</p>
+  <blockquote class="about-quote">{{ acknowledgment }}</blockquote>
+  <p class="api-note">
+    The archive is described in <a href="{{ info.ARCHIVE_PAPER.url }}">{{ info.ARCHIVE_PAPER.name }}</a>,
+    &ldquo;{{ info.ARCHIVE_PAPER.title }}&rdquo;. The values themselves come from the papers
+    linked next to each one.
+  </p>
+
+  <h3 class="about-h3">Unofficial</h3>
+  <p class="about-disclaimer">
+    {{ disclaimer }} It is not connected to Caltech or IPAC either, and it doesn't use NASA's
+    logo. Any mistake in how the data is presented here is this site's own, not the archive's.
+  </p>
+
+</section>
+
+{{ pc.more_ways("pages.about", page_exists) }}
+
+</article>
+{% endblock %}
