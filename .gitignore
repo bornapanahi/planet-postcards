@@ -17,3 +17,7 @@ data/raw/
 .idea/
 .DS_Store
 Thumbs.db
+
+# "Ask about this planet" question counts (counts only, rebuilt automatically)
+data/ask_usage.db
+data/ask_usage.db-journal

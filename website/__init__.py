@@ -11,16 +11,19 @@ factory") means the tests can build their own copy pointing at a small
 test database.
 """
 
+import logging
 import os
 from pathlib import Path
 
 from flask import Flask, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import about, api, db, views
+from . import about, ai, api, ask, ask_limits, db, views
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
+# The "Ask about this planet" question counts (counts only, see ask_limits.py).
+DEFAULT_ASK_USAGE = PROJECT_ROOT / "data" / "ask_usage.db"
 
 # Link previews, robots.txt, sitemap.xml, the favicon, the 500 error page
 # and caching for static files (see seo.py).
@@ -58,8 +61,18 @@ def create_app(test_config=None):
     # (like the API's example links) start with https://. It's off by
     # default, because without a proxy in front anyone could fake them.
     app.config["TRUST_PROXY"] = os.environ.get("TRUST_PROXY") == "1"
+    # "Ask about this planet": which AI providers have keys (see ai.py).
+    # An empty list hides the box everywhere.
+    app.config["AI_PROVIDERS"] = ai.providers_from_env()
+    app.config["ASK_USAGE_DB"] = str(DEFAULT_ASK_USAGE)
     if test_config:
         app.config.update(test_config)
+    app.config["ASK_USAGE"] = ask_limits.UsageCounter(app.config["ASK_USAGE_DB"])
+
+    # Show the site's own log lines (like "ask: answered by cloudflare") in
+    # the terminal and in Render's Logs tab. Tests stay quiet.
+    if not app.config.get("TESTING"):
+        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
     if app.config["TRUST_PROXY"]:
         # Trust exactly one proxy (Render's) in front of us.
@@ -71,6 +84,7 @@ def create_app(test_config=None):
     # The pages themselves live in views.py, the JSON API in api.py.
     app.register_blueprint(views.pages)
     app.register_blueprint(api.api)
+    app.register_blueprint(ask.ask_bp)
 
     # Keep JSON keys in the order the API builds them (instead of A to Z),
     # and write characters like ° and ³ as themselves.
@@ -92,7 +106,7 @@ def create_app(test_config=None):
     def add_site_info():
         def page_exists(endpoint):
             return endpoint in app.view_functions
-        return {"tagline": TAGLINE, "subtitle": SUBTITLE, "nav_links": NAV_LINKS, "page_exists": page_exists,
+        return {"ask_enabled": ask.is_enabled(app), "tagline": TAGLINE, "subtitle": SUBTITLE, "nav_links": NAV_LINKS, "page_exists": page_exists,
                 # The footer and the About page share one copy of these, so they can't disagree.
                 "acknowledgment": about.ACKNOWLEDGMENT, "disclaimer": about.DISCLAIMER}
 
