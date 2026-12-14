@@ -42,6 +42,9 @@ BUILT_WITH = [
     ("Frontend", "Server-rendered Jinja templates, semantic HTML and hand-written CSS with no "
                  "framework; JavaScript and Chart.js for the charts."),
     ("Testing", "Automated tests with Python's unittest, run against a small sample database."),
+    ("Hosting", "Render, with the gunicorn web server. Every push to GitHub redeploys the site, "
+                "each deploy rebuilds the database from fresh NASA data, and a health check "
+                "keeps a broken build from going live."),
 ]
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"
