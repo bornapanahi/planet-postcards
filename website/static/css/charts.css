@@ -1,0 +1,76 @@
+/* The Charts page (/charts). Loaded only on that page, on top of style.css.
+
+   Each chart sits on a cream "postcard back" inside an airmail frame, the
+   same pieces the API page uses, so it reads as part of the same site. */
+
+.chart-card { margin: 8px 0 40px; }
+.chart-paper { padding: 26px 28px 22px; border-radius: 2px; }
+.chart-paper h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0; }
+
+.chart-takeaway {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+  line-height: 1.2;
+  color: var(--ink-red);
+  margin: 14px 0 8px;
+  max-width: 820px;
+}
+.chart-detail { margin: 0; max-width: 820px; line-height: 1.55; }
+.chart-paper dfn { color: var(--ink); font-weight: 600; }
+
+/* The chart itself. Chart.js fills this box, so the box sets the height. */
+.chart-figure { margin: 22px 0 0; }
+.chart-box { position: relative; height: 380px; }
+.chart-noscript { color: var(--ink-muted); padding-top: 40px; text-align: center; }
+.chart-note { color: var(--ink-muted); font-size: 0.85rem; line-height: 1.5; margin: 12px 0 0; max-width: 820px; }
+.key-red { color: #d4472c; font-weight: 700; }
+
+.chart-caveat {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ink-red);
+  background: #1c1b290a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  max-width: 820px;
+}
+
+/* Short definitions, each with its color swatch where it has one. */
+.chart-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px 26px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #1c1b2924;
+}
+.chart-terms dt { font-family: var(--heading-font); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.chart-terms dd { margin: 4px 0 0; color: var(--ink-muted); font-size: 0.86rem; line-height: 1.45; }
+.swatch { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+.swatch-1 { background: #d4472c; }
+.swatch-2 { background: #4566b5; }
+.swatch-3 { background: #24927a; }
+.swatch-4 { background: #b98a1f; }
+.swatch-5 { background: #8a8496; }
+
+/* "See the numbers": the whole chart as a table. */
+.chart-table { margin: 18px 0 0; }
+.chart-table summary { cursor: pointer; color: var(--ink-red); font-weight: 600; width: fit-content; }
+.chart-table .table-wrap { max-height: 420px; overflow: auto; margin: 10px 0 0; }
+.chart-table table { border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+.chart-table th, .chart-table td { padding: 5px 12px; border-bottom: 1px solid #1c1b291f; text-align: right; white-space: nowrap; }
+.chart-table th[scope="row"], .chart-table thead th:first-child { text-align: left; }
+.chart-table thead th {
+  position: sticky; top: 0; background: var(--paper);
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted);
+}
+.chart-table tfoot th, .chart-table tfoot td { font-weight: 700; border-bottom: 0; }
+.chart-table .row-red th { color: var(--ink-red); }
+
+.chart-source { color: var(--ink-muted); font-size: 0.8rem; margin: 18px 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .chart-paper { padding: 20px 16px 18px; }
+  .chart-box { height: 340px; }
+}

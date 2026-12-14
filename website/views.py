@@ -13,6 +13,8 @@ from flask import (Blueprint, abort, make_response, redirect, render_template,
 from . import api, db, explore as ex, highlights, weird
 from .facts import STATUS_LABELS, build_planet_page
 
+from . import charts as chart_data
+
 pages = Blueprint("pages", __name__)
 
 
@@ -207,3 +209,13 @@ def dev_strip_example():
         comma = "," if i < len(keep) - 1 else ""
         lines.append(f'  "{key}": {json.dumps(short, ensure_ascii=False)}{comma}')
     return "{\n" + "\n".join(lines) + "\n}"
+
+
+@pages.route("/charts")
+def charts():
+    """Two charts, each answering one question (numbers from charts.py).
+
+    The chart numbers go into the page itself as JSON (see charts.html), so
+    the browser doesn't need a second request to draw them.
+    """
+    return render_template("charts.html", charts=chart_data.get_charts())

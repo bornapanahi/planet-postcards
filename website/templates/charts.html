@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% set d = charts.discoveries %}
+{% set dt = charts.discovery_takeaway %}
+{% set s = charts.sizes %}
+{% set st = charts.size_takeaway %}
+
+{% block title %}Charts · Planet Postcards{% endblock %}
+{% block description %}Two questions answered with every confirmed exoplanet: how we found them, year by year, and what sizes they come in. Exact counts from the NASA Exoplanet Archive.{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+{% endblock %}
+
+{% block content %}
+<article class="charts-page">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">Charts</p>
+    <h1>Two questions, every planet</h1>
+    <p class="lead">
+      Each chart counts {% if refresh %}all {{ "{:,}".format(refresh.planet_count) }}{% else %}the{% endif %}
+      confirmed exoplanets in NASA's archive. Hover over or tap a bar for its exact number;
+      every number is also in a table under its chart.
+    </p>
+  </div>
+</section>
+
+{# ================= Chart 1: discoveries per year ================= #}
+<section class="airmail chart-card" aria-labelledby="q1">
+  <div class="paper chart-paper">
+    <p class="eyebrow">Question 1</p>
+    <h2 id="q1">How did we find thousands of worlds?</h2>
+
+    {% if dt %}
+    <p class="chart-takeaway">
+      {{ dt.year }} alone added {{ "{:,}".format(dt.count) }} planet{{ "s" if dt.count != 1 }}{% if dt.beaten %}: more than
+      the {{ dt.beaten.span }} years from {{ dt.beaten.first }} to {{ dt.beaten.last }} combined{% else %},
+      the most in any single year{% endif %}.
+    </p>
+    <p class="chart-detail">
+      {% if dt.paper %}{{ "{:,}".format(dt.paper[2]) }} of them were announced in a single paper,
+        {% if dt.paper[1] %}<a href="{{ dt.paper[1] }}">{{ dt.paper[0] }}</a>{% else %}{{ dt.paper[0] }}{% endif %}{% if dt.facility %},
+        and {{ "{:,}".format(dt.facility[1]) }} came from one telescope: {{ dt.facility[0] }}{% endif %}.{% endif %}
+      Across all years, the <dfn>transit</dfn> method found {{ "{:,}".format(dt.transit) }} planets,
+      {{ "{:.0%}".format(dt.transit_share) }} of the total{% if dt.transit_share > 0.5 %}: more than every other method put together{% endif %}.
+    </p>
+
+    <figure class="chart-figure">
+      <div class="chart-box">
+        <canvas id="chart-discoveries" role="img"
+                aria-label="Stacked bar chart of planets discovered each year from {{ d.years[0] }} to {{ d.years[-1] }}, by method. The busiest year was {{ dt.year }}, with {{ '{:,}'.format(dt.count) }} planets. The full numbers are in the table below the chart."></canvas>
+        <noscript><p class="chart-noscript">The chart needs JavaScript. All its numbers are in the table below.</p></noscript>
+      </div>
+      <figcaption class="chart-note">
+        Each bar is one year: the planets first announced that year, colored by how they were found.
+        {{ "{:,}".format(d.total) }} planets in all.
+        {% if refresh and d.years[-1]|string == refresh.postmark_year %}{{ d.years[-1] }} only runs up to the data refresh on {{ refresh.date_text }}.{% endif %}
+      </figcaption>
+    </figure>
+
+    <dl class="chart-terms">
+      {% for m, how in charts.method_help %}
+      <div>
+        <dt><span class="swatch swatch-{{ charts.color_number[m] }}" aria-hidden="true"></span><a href="{{ url_for('pages.explore', discovery_method=m) }}">{{ m }}</a></dt>
+        <dd>{{ (how[0]|upper ~ how[1:] ~ ".") if how else "" }}</dd>
+      </div>
+      {% endfor %}
+      {% if d.other_methods %}
+      <div>
+        <dt><span class="swatch swatch-5" aria-hidden="true"></span>Other methods</dt>
+        <dd>{{ d.other_methods|length }} rarer method{{ "s" if d.other_methods|length > 1 }} added together:
+          {{ d.other_methods|join(", ") }}. <a href="{{ url_for('pages.explore') }}#methods">Each one explained</a>.</dd>
+      </div>
+      {% endif %}
+    </dl>
+
+    <details class="chart-table">
+      <summary>See the numbers: planets found each year</summary>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Planets discovered each year, by discovery method</caption>
+          <thead>
+            <tr><th scope="col">Year</th>{% for series in d.series %}<th scope="col">{{ series.label }}</th>{% endfor %}<th scope="col">Total</th></tr>
+          </thead>
+          <tbody>
+            {% for year in d.years %}{% set i = loop.index0 %}
+            <tr><th scope="row">{{ year }}</th>{% for series in d.series %}<td>{{ "{:,}".format(series.counts[i]) }}</td>{% endfor %}<td>{{ "{:,}".format(d.totals[i]) }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">All years</th>{% for label, total in d.by_method %}<td>{{ "{:,}".format(total) }}</td>{% endfor %}<td>{{ "{:,}".format(d.total) }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </details>
+    {% else %}
+    <p class="chart-detail">No discovery years in the data yet.</p>
+    {% endif %}
+
+    <p class="chart-source">
+      Source: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>,
+      Planetary Systems Composite Parameters table (discovery year, method, facility and paper){% if refresh %},
+      refreshed {{ refresh.date_text }}{% endif %}.
+    </p>
+  </div>
+</section>
+
+{# ================= Chart 2: planet sizes ================= #}
+<section class="airmail chart-card" aria-labelledby="q2">
+  <div class="paper chart-paper">
+    <p class="eyebrow">Question 2</p>
+    <h2 id="q2">What sizes of planets are out there?</h2>
+
+    {% if st %}
+    <p class="chart-takeaway">
+      {{ "{:.0%}".format(st.share) }} of planets with a measured size are bigger than Earth and
+      smaller than Neptune. Our solar system has no planet in that range.
+    </p>
+    <p class="chart-detail">
+      That's {{ "{:,}".format(st.between) }} of {{ "{:,}".format(st.total) }}.
+      {% if charts.size_peak %}The most common size is {{ charts.size_peak.label }} times Earth's
+      <dfn>radius</dfn> ({{ "{:,}".format(charts.size_peak.count) }} planets).{% endif %}
+      {{ "{:,}".format(st.smaller_than_earth) }} are smaller than Earth; the smallest measured is
+      {{ "%.3g"|format(st.smallest) }} and the largest {{ "%.3g"|format(st.largest) }} Earth radii.
+    </p>
+
+    <figure class="chart-figure">
+      <div class="chart-box">
+        <canvas id="chart-sizes" role="img"
+                aria-label="Bar chart of how many planets have each size, from under a third of Earth's radius to over 25 times. {{ '{:.0%}'.format(st.share) }} are between Earth's and Neptune's size. The full numbers are in the table below the chart."></canvas>
+        <noscript><p class="chart-noscript">The chart needs JavaScript. All its numbers are in the table below.</p></noscript>
+      </div>
+      <figcaption class="chart-note">
+        Each bar is a size range, in Earth radii; <span class="key-red">red bars</span> start between
+        Earth's size and Neptune's. Each range is 1.26 times wider than the one before (three per
+        doubling in size), so small rocky planets and giants both fit on one chart.
+        Dashed lines mark Earth ({{ "%g"|format(charts.sizes.markers[0].size) }}), Neptune
+        ({{ "%g"|format(charts.sizes.markers[1].size) }}) and Jupiter ({{ "%g"|format(charts.sizes.markers[2].size) }}).
+      </figcaption>
+    </figure>
+
+    <p class="chart-caveat">
+      <strong>Read this with care.</strong> This chart shows the planets we can find, not all the
+      planets that exist. The transit method spots big planets on short orbits most easily, so
+      small planets and planets far from their stars are under-counted. Astronomers call this
+      <dfn>detection bias</dfn>.{% if charts.size_peak and charts.size_peak.between %} Even so, planets
+      between Earth and Neptune are the most common kind found, a size our own solar system gave no hint of.{% endif %}
+    </p>
+
+    <dl class="chart-terms">
+      <div>
+        <dt>Radius, in Earth radii</dt>
+        <dd>A planet's size, from its center to its surface, compared with Earth's.
+          At their equators, Neptune is 3.88 Earth radii and Jupiter 11.21.</dd>
+      </div>
+      <div>
+        <dt>Super-Earth and sub-Neptune</dt>
+        <dd>Names for planets between Earth and Neptune in size: roughly, super-Earths are the
+          smaller, rockier ones and sub-Neptunes the bigger ones wrapped in thick gas.</dd>
+      </div>
+      <div>
+        <dt>Measured radius</dt>
+        <dd>Only planets whose size was measured are counted here ({{ "{:,}".format(s.total) }}).
+          For {{ "{:,}".format(s.calculated) }} more, NASA's table gives a size calculated from the
+          planet's mass, an estimate, so they're left out. {{ "{:,}".format(s.missing) }} have no size at all.</dd>
+      </div>
+    </dl>
+
+    <details class="chart-table">
+      <summary>See the numbers: planets in each size range</summary>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Planets in each size range, in Earth radii</caption>
+          <thead>
+            <tr><th scope="col">Size (Earth radii)</th><th scope="col">Planets</th><th scope="col">Share</th></tr>
+          </thead>
+          <tbody>
+            {% for b in s.bins %}
+            <tr{% if b.between %} class="row-red"{% endif %}><th scope="row">{{ b.label }}</th><td>{{ "{:,}".format(b.count) }}</td><td>{{ "{:.1%}".format(b.share) }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">All measured</th><td>{{ "{:,}".format(s.total) }}</td><td>100%</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="chart-note">Each range includes its lower number and stops just below its upper one.</p>
+    </details>
+    {% else %}
+    <p class="chart-detail">No measured planet sizes in the data yet.</p>
+    {% endif %}
+
+    <p class="chart-source">
+      Source: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>,
+      Planetary Systems Composite Parameters table (planet radius){% if refresh %},
+      refreshed {{ refresh.date_text }}{% endif %}. Earth, Neptune and Jupiter sizes: NASA planetary fact sheets.
+    </p>
+  </div>
+</section>
+
+<p class="refresh-line">
+  Want the raw numbers? Every planet is in the <a href="{{ url_for('pages.api_docs') }}">public API</a>
+  and on the <a href="{{ url_for('pages.explore') }}">Explore</a> page.
+</p>
+
+</article>
+{% endblock %}
+
+{% block scripts %}
+{# The chart numbers, as JSON. The browser reads this, so it doesn't have to
+   ask the server again. tojson makes the text safe to put inside a page. #}
+<script type="application/json" id="chart-data">{{ {"discoveries": d, "sizes": s}|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}
