@@ -159,12 +159,13 @@ GitHub turns off scheduled workflows in a public repo after 60 days without any
 commits; it emails a warning first, and the **Enable workflow** button on the
 Actions tab turns it back on.
 
-Settings (environment variables, set in `render.yaml`):
+Settings (environment variables, listed in `render.yaml`):
 
 | Name | What it does |
 |---|---|
 | `SITE_URL` | The public address used in link previews, the sitemap and canonical links. |
 | `TRUST_PROXY` | `1` on Render. Leave it unset on your own computer. |
+| `GOOGLE_SITE_VERIFICATION` | The code from Google Search Console's "HTML tag" check (only the `content` value). Adds the `google-site-verification` meta tag to every page; no tag when unset. Set it on Render under **Environment**. |
 | `PORT` | Set by Render itself; gunicorn listens on it. |
 
 ## Ask about this planet

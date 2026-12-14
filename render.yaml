@@ -28,6 +28,10 @@ services:
         value: "1"
       - key: SITE_URL               # the public address used in link previews and the sitemap
         value: https://planet-postcards.onrender.com
+      # Google Search Console's ownership code (the content="..." part of its
+      # HTML tag). Without it, the pages carry no verification tag.
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
       # "Ask about this planet" (see website/ai.py). The keys are secrets:
       # sync: false means Render asks for the value in its dashboard and it
       # never appears in this file. Without them, the box stays hidden.

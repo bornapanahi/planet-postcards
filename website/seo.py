@@ -12,6 +12,7 @@ page, plus two plain files at the root of the site:
 
 This file holds:
 - site_url() and canonical_url(): the site's one official address.
+- the Google Search Console ownership tag (GOOGLE_SITE_VERIFICATION).
 - planet_share_text(): the sentence a planet's link preview shows.
 - the `seo` Blueprint with /robots.txt, /sitemap.xml and /favicon.ico.
 - init_app(): plugs all of that, plus the error pages and static file
@@ -140,12 +141,18 @@ def favicon():
 
 def init_app(app):
     app.config.setdefault("SITE_URL", os.environ.get("SITE_URL", DEFAULT_SITE_URL))
+    # Google Search Console proves we own the site by asking for one <meta>
+    # tag with a code it makes up. The code is set on Render, not in the repo,
+    # as GOOGLE_SITE_VERIFICATION; when it's empty, no tag is added at all.
+    app.config.setdefault("GOOGLE_SITE_VERIFICATION",
+                          os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip())
     app.register_blueprint(seo)
 
     # Every template can use these: base.html builds the preview tags with them.
     @app.context_processor
     def add_share_info():
         return {"site_url": site_url, "canonical_url": canonical_url,
+                "google_site_verification": current_app.config["GOOGLE_SITE_VERIFICATION"],
                 "share_image_url": site_url() + url_for("static", filename="img/share-card.jpg")}
 
     # Version numbers on static files: url_for("static", filename="css/style.css")
