@@ -1,0 +1,168 @@
+"""
+The About & Sources page: what the site is, where every number comes from,
+and the arithmetic behind every number the site works out itself.
+
+The point of this file: the About page must never drift away from what the
+code really does. So instead of typing the formulas and definitions into
+the template by hand, it builds them from the same constants and the same
+fact functions the rest of the site uses. Change a constant in facts.py or
+weird.py and the About page changes with it.
+
+Plain functions and lists, no Flask, so they're easy to test.
+"""
+
+from pipeline.update_data import MIN_EXPECTED_PLANETS
+
+from . import api
+from .facts import (DISCOVERY_METHODS, EARTH_DENSITY, JUPITER_MASS_IN_EARTHS,
+                    JUPITER_RADIUS_IN_EARTHS, LIGHT_YEARS_PER_PARSEC,
+                    SUN_TEMPERATURE_K, build_planet_page)
+from .weird import (EARTH_ORBITAL_SPEED_KM_S, KM_PER_AU, SECONDS_PER_DAY,
+                    SUN_RADIUS_IN_EARTHS, WIEN_CONSTANT_UM_K)
+
+# A few lines about Borna for the "About the creator" box, in Borna's own
+# words. While it's None the box shows only the credit line, plus a marked
+# placeholder when the site runs locally in debug mode.
+CREATOR_BIO = None
+
+REPO_URL = "https://github.com/bornapanahi/planet-postcards"
+AUTHOR_URL = "https://github.com/bornapanahi"
+
+# Where the data comes from. The DOI is the archive's permanent ID for the
+# exact table the pipeline downloads (pipeline/update_data.py, SOURCE_TABLE).
+ARCHIVE_URL = "https://exoplanetarchive.ipac.caltech.edu"
+TABLE_NAME = "Planetary Systems Composite Parameters"
+TABLE_DOI = "10.26133/NEA13"
+TABLE_ABOUT_URL = ARCHIVE_URL + "/docs/pscp_about.html"
+ACKNOWLEDGE_URL = ARCHIVE_URL + "/docs/acknowledge.html"
+
+# The archive's standard acknowledgment, word for word, from its
+# acknowledgment page (checked 14 December 2026). The site footer shows
+# the same text, from this same constant.
+ACKNOWLEDGMENT = (
+    "This research has made use of the NASA Exoplanet Archive, which is operated by the "
+    "California Institute of Technology, under contract with the National Aeronautics and "
+    "Space Administration under the Exoplanet Exploration Program."
+)
+
+# The paper the archive asks people to cite (it replaced Akeson et al. 2013).
+ARCHIVE_PAPER = {
+    "name": "Christiansen et al. 2025",
+    "title": "The NASA Exoplanet Archive and Exoplanet Follow-up Observing Program: "
+             "Data, Tools, and Usage",
+    "url": "https://arxiv.org/abs/2506.03299",
+}
+
+# MIN_EXPECTED_PLANETS (imported above) is the pipeline's safety check: a
+# download with fewer planets than this is treated as broken and thrown away.
+
+DISCLAIMER = "Planet Postcards is an unofficial project. It is not run or endorsed by NASA."
+
+
+def fmt(x):
+    """A constant as it appears in a formula: 149597870.7 -> '149,597,870.7'."""
+    return f"{x:,}"
+
+
+def formulas():
+    """Every number the site works out itself, grouped by where it appears.
+
+    Each row: (what it is, how it's worked out). The constants are pulled
+    from facts.py and weird.py, so this list is always what the code does.
+    """
+    return [
+        {
+            "title": "Units and Earth terms (planet pages, records, Explore)",
+            "rows": [
+                ("Light-years", f"distance in parsecs × {LIGHT_YEARS_PER_PARSEC}"),
+                ("Degrees Celsius", "equilibrium temperature in kelvin − 273.15"),
+                ("Degrees Fahrenheit", "°C × 9 ÷ 5 + 32"),
+                ("Size next to Jupiter (shown from 6 Earth radii up)",
+                 f"radius in Earth radii ÷ {JUPITER_RADIUS_IN_EARTHS}"),
+                ("Mass next to Jupiter (shown from 50 Earth masses up)",
+                 f"mass in Earth masses ÷ {JUPITER_MASS_IN_EARTHS}"),
+                ("Density next to Earth", f"bulk density in g/cm³ ÷ {EARTH_DENSITY}"),
+                ("Star's surface next to the Sun's",
+                 f"effective temperature in kelvin ÷ {fmt(SUN_TEMPERATURE_K)}"),
+                ("Length of a year",
+                 "orbital period in days; under 1 day it's shown × 24 as hours, "
+                 "and from 730 days up ÷ 365.25 as Earth years"),
+                ("“About the same as Earth”",
+                 "used only when the value is within 5% of Earth's (0.95 to 1.05)"),
+            ],
+        },
+        {
+            "title": "Worked out on the Weird worlds page",
+            "rows": [
+                ("Average orbital speed",
+                 f"2π × semi-major axis × {fmt(KM_PER_AU)} km ÷ "
+                 f"(orbital period × {fmt(SECONDS_PER_DAY)} s), compared with "
+                 f"Earth's {EARTH_ORBITAL_SPEED_KM_S} km/s"),
+                ("Farthest ÷ closest distance from its star",
+                 "(1 + eccentricity) ÷ (1 − eccentricity)"),
+                ("Planet width ÷ star width",
+                 f"planet radius ÷ (star radius × {SUN_RADIUS_IN_EARTHS} Earth radii per Sun radius)"),
+                ("Brightest wavelength of a star (Wien's law)",
+                 f"{fmt(WIEN_CONSTANT_UM_K)} ÷ surface temperature in kelvin, in micrometres"),
+            ],
+        },
+    ]
+
+
+def temperature_comparisons():
+    """The real-world temperatures planet pages compare against (facts.temperature_phrase)."""
+    return [
+        ("Gold melts", "1,064 °C"),
+        ("Lead melts", "327 °C"),
+        ("Water boils", "100 °C"),
+        ("Water freezes", "0 °C"),
+        ("Coldest ever recorded on Earth", "−89 °C"),
+    ]
+
+
+def size_bands():
+    """The size classes Explore and the API filter by (api.SIZES), as readable ranges."""
+    bands = []
+    for name, low, high in api.SIZES.values():
+        if low is None:
+            text = f"under {high} Earth radii"
+        elif high is None:
+            text = f"{low} Earth radii or more"
+        else:
+            text = f"{low} to under {high} Earth radii"
+        bands.append((name, text))
+    return bands
+
+
+# Terms used around the site that aren't the label of a planet fact.
+EXTRA_TERMS = {
+    "Exoplanet": "A planet that orbits a star other than the Sun.",
+    "Confirmed planet": ("A planet the NASA Exoplanet Archive lists as confirmed: reported in a "
+                         "peer-reviewed paper, with enough evidence to rule out other explanations."),
+    "Transit": ("When a planet passes between its star and us, blocking a tiny fraction of the "
+                "star's light. How much light it blocks gives the planet's size compared with its star."),
+    "Disputed": ("NASA flags a planet as disputed (controversial) when published studies disagree "
+                 "on whether it exists. Disputed planets never hold a record on this site."),
+    "Kelvin (K)": "The temperature scale that starts at absolute zero. 0 °C is 273.15 K.",
+}
+
+
+def glossary():
+    """Every research term the site defines, A to Z.
+
+    The definitions come straight from the planet facts (facts.py), the
+    same text shown under "What is this?" on a planet page, plus the few
+    extra terms above. A planet with no values still produces every fact
+    (each one "unknown"), so an empty planet is enough to collect them all.
+    """
+    terms = dict(EXTRA_TERMS)
+    for section in build_planet_page({"name": "Example"})["sections"]:
+        for fact in section["facts"]:
+            if fact["define"]:
+                terms[fact["label"]] = fact["define"]
+    return sorted(terms.items(), key=lambda item: item[0].lower())
+
+
+def discovery_methods():
+    """How each discovery method works, as (method, sentence)."""
+    return [(name, how[0].upper() + how[1:] + ".") for name, how in DISCOVERY_METHODS.items()]

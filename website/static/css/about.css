@@ -1,0 +1,127 @@
+/* About & sources page.
+
+   Mostly reading, so the text column stays narrow (about 760px) for easy
+   line lengths. The postcard pieces from style.css do the decorating: the
+   "why" section is a postcard back, the refresh box and credit are cream
+   paper, and the labels are the same rubber-stamp badges as everywhere else.
+*/
+
+.about-page { padding-bottom: 24px; }
+
+/* Jump links under the title, styled like small luggage tags. */
+.about-contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 28px;
+}
+.about-contents a {
+  border: 1px solid var(--panel-edge);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.about-contents a:hover, .about-contents a:focus-visible { border-color: var(--accent); color: var(--text); }
+
+.about-card { margin-bottom: 8px; }
+.about-card .pc-back { border-radius: 2px; }
+.about-card .pc-message p { line-height: 1.6; }
+/* Code on cream paper: a faint ink tint instead of the dark panel. */
+.paper dfn { color: var(--ink); font-weight: 600; }
+.paper code { background: #1c1b2912; border-color: #1c1b2933; color: var(--ink); font-size: 0.88em; }
+
+/* Section headings jump-linked from the top get a little room above them. */
+.about-section { scroll-margin-top: 16px; }
+.about-section > p, .about-list, .about-section > .api-note { max-width: 760px; line-height: 1.6; }
+.about-h3 { font-size: 1.1rem; margin: 30px 0 10px; }
+
+.about-list { padding-left: 20px; }
+.about-list li { margin: 10px 0; }
+
+.about-refresh, .about-credit {
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin: 22px 0 8px;
+  max-width: 760px;
+  line-height: 1.55;
+}
+.about-refresh p, .about-credit p { margin: 0 0 8px; }
+.about-refresh p:last-child, .about-credit p:last-child { margin-bottom: 0; }
+.about-refresh-line { font-family: var(--heading-font); font-size: 1.2rem; }
+
+/* The three labels side by side (stacked on phones). */
+.label-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.label-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  line-height: 1.55;
+}
+.label-card p { margin: 0 0 10px; }
+.label-card p:last-child { margin-bottom: 0; }
+
+.formula-table td:first-child { white-space: normal; width: 38%; font-weight: 500; }
+
+.about-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px 32px;
+}
+.about-two p { color: var(--muted); font-size: 0.92rem; margin: 0 0 8px; }
+
+/* Name on the left, value on the right, a dotted leader line between. */
+.about-pairs { list-style: none; margin: 0; padding: 0; }
+.about-pairs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--panel-edge);
+  font-size: 0.95rem;
+}
+.about-pairs li span:last-child { color: var(--muted); text-align: right; }
+
+/* Glossary: two columns of term + definition on wide screens. */
+.glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 4px 32px;
+  margin: 16px 0 0;
+}
+.glossary div { padding: 10px 0; border-bottom: 1px solid var(--panel-edge); }
+.glossary dt { font-family: var(--heading-font); font-weight: 600; }
+.glossary dd { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+.about-byline { font-family: var(--heading-font); font-weight: 700; font-size: 1.25rem; }
+
+.about-quote {
+  margin: 12px 0;
+  max-width: 760px;
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--accent);
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.about-disclaimer { font-weight: 500; }
+
+.about-mission { font-family: var(--heading-font); font-size: 1.2rem; font-weight: 600; line-height: 1.45 !important; }
+.about-placeholder {
+  border: 1.5px dashed var(--ink-red);
+  color: var(--ink-red);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+/* On phones, postcards normally put the address (stamp, postmark) first.
+   Here the message is the point, so it stays on top. */
+@media (max-width: 640px) {
+  .about-card .pc-address { order: 1; border-top: 1px solid #1c1b2933; padding-top: 18px; }
+}
