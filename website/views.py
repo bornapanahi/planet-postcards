@@ -13,6 +13,8 @@ from flask import (Blueprint, abort, make_response, redirect, render_template,
 from . import api, db, explore as ex, highlights
 from .facts import STATUS_LABELS, build_planet_page
 
+from . import charts as chart_data
+
 pages = Blueprint("pages", __name__)
 
 
@@ -163,3 +165,13 @@ def api_docs():
         default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
         methods=db.get_discovery_methods(),
     )
+
+
+@pages.route("/charts")
+def charts():
+    """Two charts, each answering one question (numbers from charts.py).
+
+    The chart numbers go into the page itself as JSON (see charts.html), so
+    the browser doesn't need a second request to draw them.
+    """
+    return render_template("charts.html", charts=chart_data.get_charts())
