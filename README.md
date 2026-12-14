@@ -20,7 +20,8 @@ the About page. Live on Render since 14 December 2026.
 ```
 planet-postcards/
 ├── pipeline/
-│   └── update_data.py       downloads NASA's data, cleans it, loads it into SQLite
+│   ├── update_data.py       downloads NASA's data, cleans it, loads it into SQLite
+│   └── refresh_live_site.py the daily refresh: redeploys on Render, checks the new data is live
 ├── website/                 the Flask website
 │   ├── __init__.py          create_app(): builds the app
 │   ├── db.py                reads planets from data/planets.db
@@ -41,11 +42,13 @@ planet-postcards/
 │   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
 │   ├── test_launch_polish.py  tests for link previews, sitemap, caching and error pages
 │   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
+│   ├── test_daily_refresh.py  tests for the daily refresh script, its workflow, and the refresh date on every page
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry
 ├── tools/share-image.html  the design of the link-preview picture (static/img/share-card.jpg)
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── requirements.txt         Python packages the project needs
+├── .github/workflows/daily-refresh.yml  the daily data refresh (GitHub Actions)
 ├── render.yaml              how Render builds and runs the live site (a "Blueprint")
 ├── .python-version          the Python version Render uses (3.14)
 └── README.md
@@ -122,7 +125,7 @@ Some things worth knowing:
 - **Fresh data at every deploy.** Render's free servers have no permanent disk:
   anything written while the site runs is lost on restart. So the database is
   built during the build step, and each deploy downloads the newest NASA data.
-  (A scheduled refresh is planned for later.)
+  A daily GitHub Actions workflow redeploys the site to keep it fresh (see below).
 - **If NASA is down, the deploy fails on purpose.** The pipeline tries the download
   3 times. If every try fails, the build stops with an error and Render keeps the
   previous version of the site live. Nobody ever sees an empty site.
@@ -134,6 +137,31 @@ Some things worth knowing:
   (like the API's example links) start with `https://`.
 - **Cold starts.** A free service goes to sleep after 15 minutes without visitors.
   The next visit wakes it up, which takes about a minute; after that it's fast again.
+
+## Daily data refresh
+
+Once a day at **09:17 UTC** (1:17 AM Pacific, 4:17 AM Eastern), a GitHub Actions
+workflow, `.github/workflows/daily-refresh.yml`, refreshes the live site's data:
+
+1. It reads `/healthz` on the live site to see when its data was downloaded.
+2. It calls Render's **deploy hook**, a secret address that starts a new deploy.
+   The build step downloads fresh NASA data, as on any deploy.
+3. It checks `/healthz` every 30 seconds until the download time changes, for
+   up to 25 minutes.
+
+The script is `pipeline/refresh_live_site.py`. The hook address is a GitHub
+repository secret named `RENDER_DEPLOY_HOOK_URL` (Settings → Secrets and
+variables → Actions); it is never stored in the repo.
+
+If the secret is missing, Render refuses the hook, or the new date never shows up
+(usually because NASA's archive was down and the build failed), the run fails and
+GitHub emails the repo owner. The previous version of the site stays live meanwhile.
+To refresh right away, open the **Actions** tab, pick **Daily NASA data refresh**
+and click **Run workflow**.
+
+GitHub turns off scheduled workflows in a public repo after 60 days without any
+commits; it emails a warning first, and the **Enable workflow** button on the
+Actions tab turns it back on.
 
 Settings (environment variables, set in `render.yaml`):
 

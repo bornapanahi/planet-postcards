@@ -126,6 +126,8 @@ class AboutPageTests(unittest.TestCase):
             self.assertIn(f"<dt>{layer}</dt>", html)
         self.assertIn("<dt>Hosting</dt>", html)
         self.assertIn("Render", html)
+        self.assertIn("<dt>Daily data refresh</dt>", html)
+        self.assertIn("GitHub Actions", html)
         # Only what the site really uses.
         self.assertNotIn("Three.js", html)
 
