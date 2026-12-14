@@ -183,3 +183,27 @@ def api_docs():
         default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
         methods=db.get_discovery_methods(),
     )
+
+
+@pages.app_template_global()
+def dev_strip_example():
+    """The tiny live example in the home page's "For developers" strip.
+
+    It runs the same call the strip shows (the closest planet, one result)
+    and trims the answer to a few fields so it stays small. Returns None if
+    there is no data, and the strip then simply leaves the example out.
+    """
+    found = api.list_planets({"sort": "distance", "per_page": "1"})["planets"]
+    if not found:
+        return None
+    planet = found[0]
+    keep = ("radius_earth", "temperature_k", "distance_pc")
+    # One line per fact keeps the example short: name, slug, then three facts.
+    lines = [f'  "name": {json.dumps(planet["name"])},',
+             f'  "slug": {json.dumps(planet["slug"])},']
+    for i, key in enumerate(keep):
+        fact = planet["highlights"][key]
+        short = {k: fact[k] for k in ("value", "unit", "status")}
+        comma = "," if i < len(keep) - 1 else ""
+        lines.append(f'  "{key}": {json.dumps(short, ensure_ascii=False)}{comma}')
+    return "{\n" + "\n".join(lines) + "\n}"

@@ -91,6 +91,14 @@ class PageTests(unittest.TestCase):
         self.assertIn("13 December 2026", page)
         self.assertIn("Designed and built by", page)
 
+    def test_home_page_has_a_for_developers_strip_with_live_example(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn("For developers", page)
+        self.assertIn('href="/api"', page)
+        self.assertIn("api/planets?sort=distance", page)
+        # The example is built from the sample data: the closest planet.
+        self.assertIn("toi-700-d", page)
+
     def test_unbuilt_pages_are_marked_soon_not_linked(self):
         page = self.client.get("/").get_data(as_text=True)
         self.assertIn('Charts<small>soon</small>', page)
