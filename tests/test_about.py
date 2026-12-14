@@ -113,13 +113,17 @@ class AboutPageTests(unittest.TestCase):
         self.assertNotIn("What's coming", html)
         self.assertNotIn("Placeholder", html)
 
-    def test_placeholder_shows_in_debug_mode_until_bio_is_written(self):
-        self.app.config["DEBUG"] = True
-        self.assertIn("Fill in CREATOR_BIO", self.page())
-        with mock.patch.object(about, "CREATOR_BIO", "Borna likes telescopes."):
-            html = self.page()
-        self.assertIn("Borna likes telescopes.", html)
-        self.assertNotIn("Fill in CREATOR_BIO", html)
+    def test_creator_bio_is_shown(self):
+        html = self.page()
+        self.assertIn("About the creator", html)
+        self.assertIn(about.CREATOR_BIO, html)
+
+    def test_placeholder_only_in_debug_mode_and_only_without_a_bio(self):
+        with mock.patch.object(about, "CREATOR_BIO", None):
+            self.assertNotIn("Fill in CREATOR_BIO", self.page())
+            self.app.config["DEBUG"] = True
+            self.assertIn("Fill in CREATOR_BIO", self.page())
+        self.assertNotIn("Fill in CREATOR_BIO", self.page())
 
     def test_menu_and_footer_link_to_about(self):
         home = self.page("/")

@@ -21,9 +21,14 @@ from .weird import (EARTH_ORBITAL_SPEED_KM_S, KM_PER_AU, SECONDS_PER_DAY,
                     SUN_RADIUS_IN_EARTHS, WIEN_CONSTANT_UM_K)
 
 # A few lines about Borna for the "About the creator" box, in Borna's own
-# words. While it's None the box shows only the credit line, plus a marked
-# placeholder when the site runs locally in debug mode.
-CREATOR_BIO = None
+# words. If it's set to None, the box shows only the credit line, plus a
+# marked placeholder when the site runs locally in debug mode.
+CREATOR_BIO = (
+    "Borna is a student and aspiring developer with a soft spot for game dev and web design, "
+    "and a huge gamer. Astronomy is the love Borna wanted to know better, and building this "
+    "site was a way to do that, one planet at a time. The longer-term plan: visit a few of "
+    "them in person."
+)
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"
 AUTHOR_URL = "https://github.com/bornapanahi"
