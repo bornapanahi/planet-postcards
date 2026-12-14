@@ -27,6 +27,7 @@ planet-postcards/
 │   ├── explore.py           the Explore page's helpers (/explore: filters, search, sort, pages)
 │   ├── highlights.py        the records (biggest, hottest...) for /records and today's postcard
 │   ├── weird.py             the Weird worlds entries (/weird): headlines filled from real numbers
+│   ├── seo.py               link previews, /robots.txt, /sitemap.xml, /favicon.ico, the 500 page, static caching
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   └── static/css/style.css the look of the site
 ├── tests/
@@ -35,8 +36,10 @@ planet-postcards/
 │   ├── test_api.py          tests for the JSON API (run offline)
 │   ├── test_explore.py      tests for the Explore page (run offline)
 │   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
+│   ├── test_launch_polish.py  tests for link previews, sitemap, caching and error pages
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry
+├── tools/share-image.html  the design of the link-preview picture (static/img/share-card.jpg)
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── requirements.txt         Python packages the project needs
 └── README.md
@@ -85,6 +88,11 @@ The Explore page, with every planet in a filterable list, is at
 http://127.0.0.1:5000/explore. Record breakers is at
 http://127.0.0.1:5000/records and Weird worlds at http://127.0.0.1:5000/weird.
 `--debug` reloads the site whenever you save a file. Press Ctrl+C to stop it.
+
+The site's public address, used in link previews, the sitemap and canonical
+links, is set by the `SITE_URL` environment variable and defaults to
+https://planet-postcards.onrender.com. For a custom domain later, set
+`SITE_URL` on the host (for example `SITE_URL=https://example.com`).
 
 ## How a planet page labels its numbers
 

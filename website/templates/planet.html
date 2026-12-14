@@ -2,7 +2,9 @@
 {% import "_postcard.html" as pc %}
 
 {% block title %}{{ planet.name }} · Planet Postcards{% endblock %}
-{% block description %}{{ planet.name }}, an exoplanet orbiting {{ planet.host_star or "an unnamed star" }}: every NASA Exoplanet Archive value, in Earth terms, with sources.{% endblock %}
+{% block description %}{% if share_text %}{{ planet.name }}: {{ share_text }} {% else %}{{ planet.name }}, an exoplanet orbiting {{ planet.host_star or "an unnamed star" }}. {% endif %}Every NASA Exoplanet Archive value, in Earth terms, with sources.{% endblock %}
+{# The link preview's title reads like the front of the postcard. #}
+{% block share_title %}Greetings from {{ planet.name }} · Planet Postcards{% endblock %}
 
 {% block content %}
 <article class="planet">

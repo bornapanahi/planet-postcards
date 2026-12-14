@@ -13,9 +13,9 @@
     <a class="turn-over" href="{{ url_for('pages.api_docs') }}">Read the API docs &rarr;</a>
   </div>
   <div class="dev-code">
-    <pre class="code"><code>curl {{ request.host_url }}api/planets?sort=distance&amp;per_page=1</code></pre>
+    <pre tabindex="0" class="code"><code>curl {{ request.host_url }}api/planets?sort=distance&amp;per_page=1</code></pre>
     {% if example %}
-    <pre class="code code-response"><code>{{ example }}</code></pre>
+    <pre tabindex="0" class="code code-response"><code>{{ example }}</code></pre>
     <p class="api-note">Trimmed example, rendered live from the current data.</p>
     {% endif %}
   </div>

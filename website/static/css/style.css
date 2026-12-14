@@ -1032,3 +1032,72 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 @media (max-width: 760px) {
   .dev-strip { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- Launch polish: keyboard focus, tap targets, empty states ---- */
+
+/* "Skip to content": hidden above the page until a keyboard user presses
+   Tab, then it slides into view at the top left. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }   /* the skip link's target, not something to click */
+
+/* The focus ring is stamp red, which is too faint on cream paper (under the
+   3:1 contrast needed for outlines), so on paper it uses the darker ink red. */
+.paper :focus-visible, .skip-link:focus-visible { outline-color: var(--ink-red); }
+
+/* Stamps with perforated edges are cut out with a CSS mask, and the mask
+   cuts off a normal outline too. So their focus ring is drawn inside the
+   stamp instead, as a dashed line in dark ink. */
+.button-stamp:focus-visible {
+  outline: 2px dashed var(--bg);
+  outline-offset: -10px;
+}
+
+/* Small links people tap on phones get a little invisible padding, so
+   each one is at least 24px tall (the WCAG 2.2 minimum) without changing
+   how the text looks. */
+.fact-define summary,
+.quick-trips a,
+.json-link,
+.more-ways a,
+.turn-over {
+  display: inline-block;
+  padding-block: 4px;
+}
+@media (pointer: coarse) {
+  /* On touch screens, a little more room: closer to a fingertip. */
+  .fact-define summary, .quick-trips a, .json-link, .more-ways a, .turn-over { padding-block: 8px; }
+}
+
+/* Explore: what shows when no planet matches the filters. */
+.empty-state { position: relative; padding: 24px 24px 22px; }
+.empty-state .dead-letter {
+  /* a rubber stamp, as on mail that couldn't be delivered */
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 3px 10px;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+.empty-lead { font-size: 1.1rem; color: var(--text); margin: 0 !important; }
+.empty-tips { color: var(--muted); margin: 10px 0 0; padding-left: 20px; }
+.empty-tips li { margin-top: 4px; }
+.empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 18px !important; }

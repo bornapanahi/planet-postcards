@@ -176,8 +176,19 @@
     {% endif %}
 
     {% else %}
-    <div class="notice-panel">
-      <p>No confirmed planet matches all of these at once. Try removing a filter above.</p>
+    {# Nothing matched: say so kindly, and give a way out. #}
+    <div class="notice-panel empty-state">
+      <p class="dead-letter" aria-hidden="true">Undeliverable</p>
+      <p class="empty-lead">None of the {% if refresh %}{{ "{:,}".format(refresh.planet_count) }} {% endif %}confirmed planets fits {{ "all of these filters at once" if chips|length > 1 else "this filter" }}.</p>
+      <ul class="empty-tips">
+        {% if chips|length > 1 %}<li>Remove one filter at a time with the &times; on its tag above.</li>{% endif %}
+        {% if args.search %}<li>Names match letter for letter, so check the spelling and the dash, for example <a href="{{ url_for('pages.explore', search='Kepler-22') }}">Kepler-22</a> or <a href="{{ url_for('pages.explore', search='TRAPPIST-1') }}">TRAPPIST-1</a>.</li>{% endif %}
+        <li>Filters skip planets whose value is unknown, so a narrow filter can rule out more than you'd expect.</li>
+      </ul>
+      <p class="empty-actions">
+        <a class="button-stamp perf" href="{{ url_for('pages.explore') }}"><span>Show every planet</span></a>
+        <a href="{{ url_for('pages.surprise') }}">Or pick one at random</a>
+      </p>
     </div>
     {% endif %}
 

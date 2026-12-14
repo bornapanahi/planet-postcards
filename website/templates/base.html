@@ -5,6 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Planet Postcards{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ tagline }} {{ subtitle }}, with exact NASA Exoplanet Archive values in Earth terms.{% endblock %}">
+
+  {# The page's one official address, so search engines don't count
+     ?sort=... or http/https copies as separate pages (see seo.py). #}
+  <link rel="canonical" href="{{ canonical_url() }}">
+
+  {# Link previews: what chat apps and social sites show when this page's
+     link is pasted. They reuse the title and description above; a page
+     can give its preview a different title with the share_title block. #}
+  <meta property="og:site_name" content="Planet Postcards">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block share_title %}{{ self.title() }}{% endblock %}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:url" content="{{ canonical_url() }}">
+  <meta property="og:image" content="{{ share_image_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Planet Postcards: Real planets. Real data. Wish you were there.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  {# The icon in the browser tab, on phone home screens, and the color of
+     the browser's bar on phones. #}
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('seo.favicon') }}" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+  <meta name="theme-color" content="#0a0c13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -13,6 +40,9 @@
   {% block head %}{% endblock %}
 </head>
 <body>
+  {# For keyboard and screen reader users: the first Tab press offers a jump
+     straight past the menu. It stays hidden until it gets focus. #}
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="logo" href="{{ url_for('pages.home') }}"><span class="logo-stamp perf" aria-hidden="true"><span></span></span>Planet Postcards</a>
     <nav class="site-nav" aria-label="Main">
@@ -39,7 +69,7 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 

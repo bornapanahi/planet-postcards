@@ -111,7 +111,7 @@ class ApiError(Exception):
 
 
 TITLES = {400: "Bad request", 404: "Not found", 405: "Method not allowed",
-          503: "Data not loaded"}
+          500: "Server error", 503: "Data not loaded"}
 
 
 def error_response(status, message, parameter=None):
