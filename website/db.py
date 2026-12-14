@@ -44,31 +44,77 @@ def get_planet(slug):
     return dict(row) if row else None
 
 
-# Columns that get_record() may sort by. The column name goes straight into
-# the SQL text (SQLite can't use a ? placeholder for a column name), so only
-# names from this fixed list are allowed. That rules out SQL injection.
-RECORD_COLUMNS = {"distance_pc", "temperature_k", "orbital_period_days",
-                  "radius_earth", "density_g_cm3", "discovery_pubdate"}
+# What get_record() may rank planets by. The SQL text goes straight into the
+# query (SQLite can't use a ? placeholder for a column name or a formula), so
+# only the fixed entries below are allowed. That rules out SQL injection.
+#
+# Most are plain columns. A few are small formulas for the Weird worlds page:
+#   orbital_speed   semi-major axis / orbital period: bigger means faster
+#                   (the 2 pi and the unit conversions are the same for every
+#                   planet, so they don't change the order; weird.py adds them)
+#   size_vs_star    planet radius / star radius (different units, but the
+#                   conversion factor is the same for every planet)
+RECORD_COLUMNS = {
+    "distance_pc": "distance_pc",
+    "temperature_k": "temperature_k",
+    "orbital_period_days": "orbital_period_days",
+    "radius_earth": "radius_earth",
+    "mass_earth": "mass_earth",
+    "density_g_cm3": "density_g_cm3",
+    "discovery_pubdate": "discovery_pubdate",
+    "eccentricity": "eccentricity",
+    "sunlight_vs_earth": "sunlight_vs_earth",
+    "star_temperature_k": "star_temperature_k",
+    "stars_in_system": "stars_in_system",
+    "planets_in_system": "planets_in_system",
+    "orbital_speed": "orbit_size_au / orbital_period_days",
+    "size_vs_star": "radius_earth / star_radius_sun",
+}
+
+# Optional extra conditions, also from a fixed list for the same reason.
+RECORD_FILTERS = {
+    None: "1 = 1",
+    # Planets found by timing a pulsar's radio pulses orbit a pulsar.
+    "pulsar": "discovery_method = 'Pulsar Timing'",
+}
 
 
-def get_record(column, highest):
-    """The planet with the highest (or lowest) value in a column.
+def get_record(column, highest, only=None):
+    """The planet with the highest (or lowest) value in a column or formula.
 
     Planets with no value are skipped, and so are planets that some
     scientists doubt exist (is_disputed = 1), so a record is never held by
-    a planet that might not be real.
+    a planet that might not be real. A formula with a zero in it (dividing
+    by zero) gives no value in SQLite, so those planets are skipped too.
     """
     if column not in RECORD_COLUMNS:
         raise ValueError(f"Not a record column: {column}")
+    if only not in RECORD_FILTERS:
+        raise ValueError(f"Not a record filter: {only}")
+    expression = RECORD_COLUMNS[column]
     direction = "DESC" if highest else "ASC"
     row = get_db().execute(
-        f"SELECT * FROM planets WHERE {column} IS NOT NULL "
-        f"AND COALESCE(is_disputed, 0) = 0 "
+        f"SELECT * FROM planets WHERE ({expression}) IS NOT NULL "
+        f"AND COALESCE(is_disputed, 0) = 0 AND {RECORD_FILTERS[only]} "
         # If two planets tie, the name decides, so the pick never changes
         # from one page load to the next.
-        f"ORDER BY {column} {direction}, name ASC LIMIT 1"
+        f"ORDER BY {expression} {direction}, name ASC LIMIT 1"
     ).fetchone()
     return dict(row) if row else None
+
+
+def count_planets(column, value, systems=False):
+    """How many (undisputed) planets share one value in a column, e.g. how
+    many live in systems with 4 stars. With systems=True, count star systems
+    (different host stars) instead of planets. Same fixed list of columns
+    as get_record()."""
+    if column not in RECORD_COLUMNS:
+        raise ValueError(f"Not a record column: {column}")
+    what = "COUNT(DISTINCT host_star)" if systems else "COUNT(*)"
+    return get_db().execute(
+        f"SELECT {what} FROM planets WHERE {RECORD_COLUMNS[column]} = ? "
+        f"AND COALESCE(is_disputed, 0) = 0", (value,)
+    ).fetchone()[0]
 
 
 def get_random_slug():

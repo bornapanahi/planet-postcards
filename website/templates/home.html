@@ -97,7 +97,10 @@
   </ul>
 </section>
 
-{# ---- 4. Where the data comes from ---- #}
+{# ---- 4. For developers ---- #}
+{% include "_developers.html" %}
+
+{# ---- 5. Where the data comes from ---- #}
 {% if refresh %}
 <p class="refresh-line">
   Data last refreshed from NASA: <strong>{{ refresh.date_text }}</strong>

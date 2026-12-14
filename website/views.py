@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import api, db, explore as ex, highlights
+from . import api, db, explore as ex, highlights, weird
 from .facts import STATUS_LABELS, build_planet_page
 
 from . import charts as chart_data
@@ -37,15 +37,17 @@ def home():
     # The postcards under the hero. Each one says where it links to:
     # `endpoint` is the page for that category. If that page hasn't been
     # built yet, the card links to its example planet instead (or, for
-    # Explore, shows "Coming soon"). `name`, `blurb` and `action` are only
-    # used by cards without an example planet.
+    # Explore, shows "Coming soon"). `action` is the link text once the page
+    # exists; `name` and `blurb` are only used by cards without an example planet.
     postcards = [
         {"title": "Surprise me", "endpoint": "pages.surprise", "example": None,
          "name": "Anywhere", "action": "Draw a planet",
          "blurb": f"A random draw from all {count} confirmed worlds. "
                   "Hot giants, frozen rocks and everything in between."},
-        {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird},
-        {"title": "Record breakers", "endpoint": "pages.records", "example": record},
+        {"title": "Weird worlds", "endpoint": "pages.weird_worlds", "example": weird,
+         "action": "Meet the oddballs"},
+        {"title": "Record breakers", "endpoint": "pages.records", "example": record,
+         "action": "See every record"},
         {"title": "Explore all", "endpoint": "pages.explore", "example": None,
          "name": f"All {count}", "action": "Browse",
          "blurb": "Every confirmed exoplanet in one list, sorted by size, "
@@ -113,6 +115,24 @@ def explore():
     ), status
 
 
+@pages.route("/records")
+def records():
+    """Record breakers: every record from highlights.py, grouped.
+
+    These are the same records (same planets, same wording) that take turns
+    as "Today's postcard" on the home page, so the card that's on the home
+    page today is marked.
+    """
+    return render_template("records.html", groups=highlights.get_record_groups(),
+                           featured_key=highlights.featured_key(), status_labels=STATUS_LABELS)
+
+
+@pages.route("/weird")
+def weird_worlds():
+    """Weird worlds: the strangest planets, with headlines backed by numbers (see weird.py)."""
+    return render_template("weird.html", entries=weird.get_weird_worlds(), status_labels=STATUS_LABELS)
+
+
 # The planet used in the API docs' examples, if the data has it.
 DOCS_EXAMPLE_SLUG = "kepler-22-b"
 
@@ -165,6 +185,30 @@ def api_docs():
         default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
         methods=db.get_discovery_methods(),
     )
+
+
+@pages.app_template_global()
+def dev_strip_example():
+    """The tiny live example in the home page's "For developers" strip.
+
+    It runs the same call the strip shows (the closest planet, one result)
+    and trims the answer to a few fields so it stays small. Returns None if
+    there is no data, and the strip then simply leaves the example out.
+    """
+    found = api.list_planets({"sort": "distance", "per_page": "1"})["planets"]
+    if not found:
+        return None
+    planet = found[0]
+    keep = ("radius_earth", "temperature_k", "distance_pc")
+    # One line per fact keeps the example short: name, slug, then three facts.
+    lines = [f'  "name": {json.dumps(planet["name"])},',
+             f'  "slug": {json.dumps(planet["slug"])},']
+    for i, key in enumerate(keep):
+        fact = planet["highlights"][key]
+        short = {k: fact[k] for k in ("value", "unit", "status")}
+        comma = "," if i < len(keep) - 1 else ""
+        lines.append(f'  "{key}": {json.dumps(short, ensure_ascii=False)}{comma}')
+    return "{\n" + "\n".join(lines) + "\n}"
 
 
 @pages.route("/charts")

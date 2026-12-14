@@ -1,0 +1,22 @@
+{# "For developers" strip on the home page. Kept in its own file so it can
+   be included with one line and doesn't tangle with the rest of home.html. #}
+{% set example = dev_strip_example() %}
+<section class="dev-strip" aria-labelledby="dev-title">
+  <div class="dev-text">
+    <p class="eyebrow">For developers</p>
+    <h2 id="dev-title">The whole archive, free as JSON.</h2>
+    <p>
+      Every number on this site comes from a public API you can call without a key or
+      an account. Filter by size, distance or discovery method, and every value comes
+      back with its unit, a measured, estimated or unknown label, and its NASA source.
+    </p>
+    <a class="turn-over" href="{{ url_for('pages.api_docs') }}">Read the API docs &rarr;</a>
+  </div>
+  <div class="dev-code">
+    <pre class="code"><code>curl {{ request.host_url }}api/planets?sort=distance&amp;per_page=1</code></pre>
+    {% if example %}
+    <pre class="code code-response"><code>{{ example }}</code></pre>
+    <p class="api-note">Trimmed example, rendered live from the current data.</p>
+    {% endif %}
+  </div>
+</section>

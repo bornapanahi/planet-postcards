@@ -74,16 +74,52 @@ RECORDS = {
         "facts": discovery_facts, "label": "Discovery year",
         "title": "Among the newest confirmed exoplanets",
     },
+    # The same idea the other way round: the earliest publication month.
+    "first": {
+        "column": "discovery_pubdate", "highest": False,
+        "facts": discovery_facts, "label": "Discovery year",
+        "title": "Among the first exoplanets ever confirmed",
+    },
+    # Mass can be a minimum (M sin i). The fact then says "At least", which
+    # still holds up as a record: the true mass can only be higher.
+    "heaviest": {
+        "column": "mass_earth", "highest": True,
+        "facts": planet_facts, "label": "Mass",
+        "title": "The most massive known exoplanet",
+    },
 }
 
-# The home page's featured planet changes once a day, cycling through these
-# (9 days before it repeats). Opposites are spread apart so two days in a row
-# feel different. "least_dense" is left out because it always has its own
-# Weird worlds postcard further down the page.
-FEATURED_ROTATION = ["closest", "hottest", "smallest", "longest_year", "newest",
-                     "farthest", "coldest", "biggest", "shortest_year"]
+# How the Record breakers page groups the records, in order. "least_dense"
+# isn't here: it lives on the Weird worlds page.
+RECORD_GROUPS = [
+    ("Size and mass", ["biggest", "smallest", "heaviest"]),
+    ("Heat", ["hottest", "coldest"]),
+    ("Distance from Earth", ["closest", "farthest"]),
+    ("Length of a year", ["shortest_year", "longest_year"]),
+    ("Discovery", ["newest", "first"]),
+]
+
+# The home page's featured planet changes once a day, cycling through every
+# record on the Record breakers page (11 days before it repeats). Opposites
+# are spread apart so two days in a row feel different. "least_dense" is
+# left out because it always has its own Weird worlds postcard further down
+# the home page.
+FEATURED_ROTATION = ["closest", "hottest", "smallest", "longest_year", "newest", "heaviest",
+                     "farthest", "coldest", "biggest", "shortest_year", "first"]
 
 WATER_DENSITY = 1.0  # g/cm^3
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+
+
+def month_text(pubdate):
+    """'2024-03' -> 'March 2024'. None if the date isn't in that shape."""
+    try:
+        year, month = pubdate.split("-")[:2]
+        return f"{MONTHS[int(month) - 1]} {int(year)}"
+    except (AttributeError, ValueError, IndexError):
+        return None
 
 
 def get_record(key):
@@ -99,8 +135,27 @@ def get_record(key):
     if key == "least_dense" and density is not None and density < WATER_DENSITY:
         fact = dict(fact, explain="Less dense than water (1 g/cm³).")
 
+    # The discovery records are ranked by publication month, so say it.
+    month = month_text(planet.get("discovery_pubdate"))
+    if key in ("newest", "first") and month:
+        fact = dict(fact, explain=f"Its discovery paper was published in {month}.")
+
     return {"key": key, "title": record["title"], "planet": planet, "fact": fact,
             "color": planet_color(planet.get("temperature_k"))}
+
+
+def get_record_groups():
+    """Every record for the Record breakers page, grouped and in order.
+
+    Records with no planet (no data at all for that column) are left out,
+    and so is a group that ends up empty.
+    """
+    groups = []
+    for title, keys in RECORD_GROUPS:
+        records = [r for r in (get_record(key) for key in keys) if r is not None]
+        if records:
+            groups.append({"title": title, "records": records})
+    return groups
 
 
 def today_utc():
