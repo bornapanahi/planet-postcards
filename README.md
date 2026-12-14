@@ -10,7 +10,7 @@ NASA Exoplanet Archive, translated into Earth terms, with every number's source.
 ## Status
 
 Work in progress. Done so far: the data pipeline, the planet pages, the postcard-style
-home page, the public JSON API and the Explore page.
+home page, the public JSON API, the Explore page, Record breakers and Weird worlds.
 
 ## Project layout
 
@@ -22,9 +22,11 @@ planet-postcards/
 │   ├── __init__.py          create_app(): builds the app
 │   ├── db.py                reads planets from data/planets.db
 │   ├── facts.py             turns raw numbers into facts in Earth terms
-│   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore and the /api docs
+│   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore, /records, /weird and the /api docs
 │   ├── api.py               the JSON API: /api/planets, /api/planets/<slug>, /api/random
 │   ├── explore.py           the Explore page's helpers (/explore: filters, search, sort, pages)
+│   ├── highlights.py        the records (biggest, hottest...) for /records and today's postcard
+│   ├── weird.py             the Weird worlds entries (/weird): headlines filled from real numbers
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   └── static/css/style.css the look of the site
 ├── tests/
@@ -32,7 +34,9 @@ planet-postcards/
 │   ├── test_website.py      tests for the website (run offline)
 │   ├── test_api.py          tests for the JSON API (run offline)
 │   ├── test_explore.py      tests for the Explore page (run offline)
-│   └── sample_pscomppars.csv  a tiny made-up sample file used by the tests
+│   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
+│   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
+│   └── sample_weird.csv     made-up planets that each win one record or weird entry
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── requirements.txt         Python packages the project needs
 └── README.md
@@ -78,7 +82,8 @@ flask --app website run --debug
 Then open http://127.0.0.1:5000 in your browser. A planet page lives at
 `/planet/<slug>`, for example http://127.0.0.1:5000/planet/kepler-22-b.
 The Explore page, with every planet in a filterable list, is at
-http://127.0.0.1:5000/explore.
+http://127.0.0.1:5000/explore. Record breakers is at
+http://127.0.0.1:5000/records and Weird worlds at http://127.0.0.1:5000/weird.
 `--debug` reloads the site whenever you save a file. Press Ctrl+C to stop it.
 
 ## How a planet page labels its numbers

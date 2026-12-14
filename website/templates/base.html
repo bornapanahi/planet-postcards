@@ -14,11 +14,24 @@
   <header class="site-header">
     <a class="logo" href="{{ url_for('pages.home') }}"><span class="logo-stamp perf" aria-hidden="true"><span></span></span>Planet Postcards</a>
     <nav class="site-nav" aria-label="Main">
-      {% for text, endpoint in nav_links %}
-        {% if page_exists(endpoint) %}
-          <a href="{{ url_for(endpoint) }}">{{ text }}</a>
+      {% for text, target in nav_links %}
+        {% if target is string %}
+          {% if page_exists(target) %}
+            <a href="{{ url_for(target) }}">{{ text }}</a>
+          {% else %}
+            <span class="nav-soon" title="Coming soon">{{ text }}<small>soon</small></span>
+          {% endif %}
         {% else %}
-          <span class="nav-soon" title="Coming soon">{{ text }}<small>soon</small></span>
+          {# A drop-down built on <details>: the browser opens and closes it on
+             click, tap, Enter or Space, so it needs no JavaScript. #}
+          <details class="nav-menu">
+            <summary>{{ text }}</summary>
+            <ul>
+              {% for sub_text, sub_endpoint in target %}
+              <li>{% if page_exists(sub_endpoint) %}<a href="{{ url_for(sub_endpoint) }}">{{ sub_text }}</a>{% else %}<span class="nav-soon">{{ sub_text }}<small>soon</small></span>{% endif %}</li>
+              {% endfor %}
+            </ul>
+          </details>
         {% endif %}
       {% endfor %}
     </nav>
@@ -30,6 +43,9 @@
 
   <footer class="site-footer">
     <p class="credit">Designed and built by <a href="https://github.com/bornapanahi">Borna Panahi</a></p>
+    {% if page_exists("pages.api_docs") %}
+    <p class="footer-links"><a href="{{ url_for('pages.api_docs') }}">Public API</a>: every planet as JSON, free to use</p>
+    {% endif %}
     <p>
       Data from the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>{% if refresh %},
       last refreshed {{ refresh.date_text }} ({{ "{:,}".format(refresh.planet_count) }} planets){% endif %}.

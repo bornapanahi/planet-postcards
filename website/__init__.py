@@ -29,12 +29,15 @@ SUBTITLE = "Every confirmed world beyond our sun"
 # name Flask gives a page function, "blueprint.function". Pages that don't
 # exist yet show as "soon" instead of a broken link, and turn into real
 # links by themselves once their page function is added.
+#
+# An item whose second part is a list instead of an endpoint is a small
+# drop-down menu ("Discover") holding those links.
 NAV_LINKS = [
     ("Surprise me", "pages.surprise"),
     ("Explore", "pages.explore"),
+    ("Discover", [("Record breakers", "pages.records"), ("Weird worlds", "pages.weird_worlds")]),
     ("Charts", "pages.charts"),
     ("About", "pages.about"),
-    ("API", "pages.api_docs"),
 ]
 
 

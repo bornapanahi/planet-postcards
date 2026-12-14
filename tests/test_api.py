@@ -207,9 +207,10 @@ class ApiTests(unittest.TestCase):
         self.assertIn("&#34;radius_earth&#34;", page)       # a live example response
         self.assertIn("Kunimoto &amp; Matthews 2020", page)  # with its real source
 
-    def test_nav_links_to_the_docs_now(self):
+    def test_footer_links_to_the_docs(self):
         page = self.client.get("/").get_data(as_text=True)
-        self.assertIn('href="/api"', page)
+        footer = page[page.index('<footer class="site-footer">'):]
+        self.assertIn('href="/api"', footer)
 
 
 class ApiNoDatabaseTests(unittest.TestCase):

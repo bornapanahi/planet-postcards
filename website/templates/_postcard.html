@@ -55,3 +55,56 @@
 </svg>
 {% endif %}
 {% endmacro %}
+
+
+{# One fact with its research term, Earth-terms headline, exact value,
+   Measured/Estimated/Unknown label and source. Used on planet pages and
+   Record breakers, so a number reads the same everywhere. #}
+{% macro fact_box(fact, status_labels, kicker=None) %}
+<div class="fact fact-{{ fact.status }}">
+  <div class="fact-top">
+    <h3>{{ kicker or fact.label }}</h3>
+    <span class="badge badge-{{ fact.status }}" title="{{ fact.status_note }}">{{ status_labels[fact.status] }}</span>
+  </div>
+  {% if fact.define %}
+  <details class="fact-define">
+    <summary>What is this?</summary>
+    <p>{{ fact.define }}</p>
+  </details>
+  {% endif %}
+  <p class="fact-headline">{{ fact.headline }}</p>
+  {% if fact.detail %}<p class="fact-detail">{{ fact.detail }}</p>{% endif %}
+  {% if fact.explain %}<p class="fact-explain">{{ fact.explain }}</p>{% endif %}
+  {% if fact.status != "unknown" %}
+  <p class="fact-note">{{ fact.status_note }}</p>
+  <p class="fact-source">
+    Source:
+    {% if fact.source_url %}<a href="{{ fact.source_url }}" rel="noopener">{{ fact.source_name }}</a>{% else %}{{ fact.source_name }}{% endif %}
+  </p>
+  {% endif %}
+</div>
+{% endmacro %}
+
+
+{# The three labels, explained once near the top of a page. #}
+{% macro legend() %}
+<aside class="legend" aria-label="What the labels mean">
+  <p><span class="badge badge-measured">Measured</span> observed by astronomers</p>
+  <p><span class="badge badge-estimated">Estimated</span> worked out from other values</p>
+  <p><span class="badge badge-unknown">Unknown</span> not known yet, so we don't guess</p>
+</aside>
+{% endmacro %}
+
+
+{# Links to the other ways into the site, at the bottom of a page. Pages
+   that don't exist yet are left out. `here` is this page's endpoint. #}
+{% macro more_ways(here, page_exists) %}
+{% set ways = [("Record breakers", "pages.records"), ("Weird worlds", "pages.weird_worlds"),
+               ("Explore all", "pages.explore"), ("Surprise me", "pages.surprise")] %}
+<nav class="more-ways" aria-label="More ways in">
+  <span>More ways in:</span>
+  {% for text, endpoint in ways if endpoint != here and page_exists(endpoint) %}
+  <a href="{{ url_for(endpoint) }}">{{ text }} &rarr;</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
