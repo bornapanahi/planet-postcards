@@ -104,6 +104,19 @@ class LaunchPolishTests(unittest.TestCase):
 
     # ---- robots.txt and sitemap.xml ----
 
+    def test_no_google_verification_tag_unless_a_code_is_set(self):
+        tags = self.head("/")
+        self.assertNotIn("google-site-verification", tags.meta)
+
+    def test_google_verification_tag_shows_the_code_when_set(self):
+        app = create_app({"TESTING": True, "DATABASE": self.app.config["DATABASE"],
+                          "GOOGLE_SITE_VERIFICATION": "abc123-XYZ_test"})
+        for path in ["/", "/explore", "/planet/kepler-22-b"]:
+            with self.subTest(path=path):
+                tags = HeadTags()
+                tags.feed(app.test_client().get(path).get_data(as_text=True))
+                self.assertEqual(tags.meta["google-site-verification"], "abc123-XYZ_test")
+
     def test_robots_points_to_the_sitemap(self):
         text = self.client.get("/robots.txt").get_data(as_text=True)
         self.assertIn("User-agent: *", text)

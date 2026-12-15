@@ -9,6 +9,10 @@
   {# The page's one official address, so search engines don't count
      ?sort=... or http/https copies as separate pages (see seo.py). #}
   <link rel="canonical" href="{{ canonical_url() }}">
+  {% if google_site_verification %}
+  {# Proves to Google Search Console that this site is ours (see seo.py). #}
+  <meta name="google-site-verification" content="{{ google_site_verification }}">
+  {% endif %}
 
   {# Link previews: what chat apps and social sites show when this page's
      link is pasted. They reuse the title and description above; a page
