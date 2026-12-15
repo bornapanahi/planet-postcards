@@ -597,7 +597,18 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .fact-define p { margin: 4px 0 0 !important; line-height: 1.45; }
 .fact-detail { color: var(--text); opacity: 0.88; font-size: 0.92rem; }
 .fact-explain { color: var(--muted); font-size: 0.88rem; margin-top: 6px !important; }
-.fact-note { color: var(--muted); font-size: 0.8rem; margin-top: 12px !important; }
+/* "How do we know this?": the evidence behind the number, set off by a
+   thin stamp-red rule so it reads as a margin note on the postcard. */
+.fact-how { margin: 12px 0 4px; font-size: 0.82rem; color: var(--muted); }
+.fact-how summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.fact-how p {
+  margin: 6px 0 0 !important;
+  padding-left: 10px;
+  border-left: 2px solid var(--accent);
+  line-height: 1.5;
+  color: var(--text);
+  opacity: 0.85;
+}
 .fact-source { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
 
 /* Measured / Estimated / Unknown look like small rubber-stamped labels. */
@@ -1138,6 +1149,7 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
    each one is at least 24px tall (the WCAG 2.2 minimum) without changing
    how the text looks. */
 .fact-define summary,
+.fact-how summary,
 .quick-trips a,
 .json-link,
 .more-ways a,
@@ -1147,7 +1159,7 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 }
 @media (pointer: coarse) {
   /* On touch screens, a little more room: closer to a fingertip. */
-  .fact-define summary, .quick-trips a, .json-link, .more-ways a, .turn-over { padding-block: 8px; }
+  .fact-define summary, .fact-how summary, .quick-trips a, .json-link, .more-ways a, .turn-over { padding-block: 8px; }
 }
 
 /* Explore: what shows when no planet matches the filters. */

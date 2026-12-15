@@ -84,6 +84,8 @@ def fact_sheet(planet):
                 parts.append(fact["explain"])
             source = f"; source: {fact['source_name']}" if fact.get("source_name") else ""
             lines.append(f"- {fact['label']}: {'. '.join(parts)} [{fact['status']}{source}]")
+            if fact.get("how"):
+                lines.append(f"  How we know: {fact['how']}")
     return "\n".join(lines)
 
 

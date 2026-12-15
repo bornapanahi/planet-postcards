@@ -85,6 +85,19 @@ COLUMNS = [
     ("sy_pnum", "planets_in_system", "int"),
     ("ra", "ra_deg", "real"),                       # position in the sky
     ("dec", "dec_deg", "real"),
+    # Which techniques have detected the planet (1 = yes, 0 = no). The site
+    # uses these for its "How do we know this?" notes (website/how.py).
+    ("tran_flag", "seen_by_transit", "int"),        # it passes in front of its star
+    ("rv_flag", "seen_by_rv", "int"),               # it makes its star wobble
+    ("ima_flag", "seen_by_imaging", "int"),         # it has been photographed
+    ("micro_flag", "seen_by_microlensing", "int"),
+    ("ttv_flag", "seen_by_ttv", "int"),             # transit timing variations
+    ("ast_flag", "seen_by_astrometry", "int"),
+    ("etv_flag", "seen_by_etv", "int"),             # eclipse timing variations
+    ("pul_flag", "seen_by_pulsar", "int"),          # pulsar timing
+    ("ptv_flag", "seen_by_ptv", "int"),             # pulsation timing variations
+    ("obm_flag", "seen_by_brightness", "int"),      # orbital brightness modulation
+    ("dkin_flag", "seen_by_disk", "int"),           # disk kinematics
 ]
 
 # NASA's "reference" columns say which scientific paper each value came

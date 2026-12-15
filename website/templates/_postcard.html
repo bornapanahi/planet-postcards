@@ -58,7 +58,7 @@
 
 
 {# One fact with its research term, Earth-terms headline, exact value,
-   Measured/Estimated/Unknown label and source. Used on planet pages and
+   Measured/Estimated/Unknown label, "How do we know this?" note and source. Used on planet pages and
    Record breakers, so a number reads the same everywhere. #}
 {% macro fact_box(fact, status_labels, kicker=None) %}
 <div class="fact fact-{{ fact.status }}">
@@ -76,7 +76,12 @@
   {% if fact.detail %}<p class="fact-detail">{{ fact.detail }}</p>{% endif %}
   {% if fact.explain %}<p class="fact-explain">{{ fact.explain }}</p>{% endif %}
   {% if fact.status != "unknown" %}
-  <p class="fact-note">{{ fact.status_note }}</p>
+  {% if fact.how %}
+  <details class="fact-how">
+    <summary>How do we know this?</summary>
+    <p>{{ fact.how }}</p>
+  </details>
+  {% endif %}
   <p class="fact-source">
     Source:
     {% if fact.source_url %}<a href="{{ fact.source_url }}" rel="noopener">{{ fact.source_name }}</a>{% else %}{{ fact.source_name }}{% endif %}

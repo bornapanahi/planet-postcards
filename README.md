@@ -16,6 +16,10 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 ![A planet page for TRAPPIST-1 e, with Measured, Estimated and Unknown labels on its facts](screenshots/planet-page.png)
 
+**See how we know.** Every number has a "How do we know this?" note that names the technique behind it. A transit measured the radius. The star's wobble gave a minimum mass. Transit timing weighed it. The notes are written by hand and picked from NASA's records of which techniques have detected each planet. When those records can't say which technique produced a value, the note says so and points to the source study instead of guessing.
+
+![TRAPPIST-1 e's radius, mass, density and temperature, each with its "How do we know this?" note open](screenshots/how-we-know.png)
+
 **Surprise me.** One click, one random world out of all 6,477.
 
 **Explore.** Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.
@@ -50,7 +54,7 @@ Python, Flask, SQLite, Jinja, hand-written HTML and CSS, JavaScript, Chart.js, u
 ## How it works
 
 1. **Data pipeline.** A Python script asks NASA's Exoplanet Archive for every confirmed planet through its TAP service, cleans each row, and rebuilds a SQLite database in one atomic swap. If a download looks wrong, the old data stays.
-2. **Website and API.** One Flask app turns the raw numbers into pages and JSON. A single set of fact functions decides every label, unit and Earth-terms translation, so the pages and the API can never disagree.
+2. **Website and API.** One Flask app turns the raw numbers into pages and JSON. A single set of fact functions decides every label, unit, Earth-terms translation and "How do we know this?" note, so the pages and the API can never disagree.
 3. **Hosting.** Render rebuilds the database from fresh NASA data on every deploy, and a health check keeps a broken build from going live.
 4. **Daily refresh.** A scheduled GitHub Actions workflow redeploys the site every day, then watches it until the new download date shows up. If it doesn't, the old version stays live and an alert email goes out.
 
