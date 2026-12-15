@@ -2,11 +2,11 @@
 #
 # Render's free plan puts the site to sleep after about 15 minutes with no
 # visitors. The next visitor then waits close to a minute while it wakes up.
-# This workflow visits /healthz every 10 minutes so the site never dozes off.
+# This workflow visits /healthz every 5 minutes so the site never dozes off.
 #
 # It fails quietly on purpose: if a ping can't get through, the run shows a
 # yellow warning on the Actions tab but still counts as a success, so GitHub
-# doesn't send an email every 10 minutes. Real problems are still caught by
+# doesn't send an email for every missed ping. Real problems are still caught by
 # the daily data refresh, which does email on failure.
 #
 # Free plan math: one service awake all month is about 744 hours, inside
@@ -16,10 +16,12 @@ name: Keep site awake
 
 on:
   schedule:
-    # Every 10 minutes (cron is always UTC). GitHub's scheduler can run late
-    # by a few minutes, or skip a run when it's busy, so 10 minutes leaves
-    # room before Render's 15-minute sleep timer.
-    - cron: "*/10 * * * *"
+    # Every 5 minutes (cron is always UTC), at minutes 2, 7, 12 and so on.
+    # GitHub's scheduler often runs late or skips runs when it's busy,
+    # especially at the top of the hour, so asking often and off the round
+    # minutes gives more pings a chance to land inside Render's 15-minute
+    # sleep timer. A free UptimeRobot monitor is the reliable backup.
+    - cron: "2-59/5 * * * *"
   # Adds a "Run workflow" button on the Actions tab, to test it by hand.
   workflow_dispatch:
 
@@ -49,5 +51,5 @@ jobs:
                   "$SITE_URL/healthz"; then
             echo "Site is awake."
           else
-            echo "::warning::Could not reach $SITE_URL/healthz. Will try again in 10 minutes."
+            echo "::warning::Could not reach $SITE_URL/healthz. Will try again in 5 minutes."
           fi

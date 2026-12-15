@@ -11,8 +11,8 @@ class KeepAwakeWorkflowTests(unittest.TestCase):
     def setUp(self):
         self.text = WORKFLOW.read_text(encoding="utf-8")
 
-    def test_runs_every_ten_minutes_and_on_demand(self):
-        self.assertIn('cron: "*/10 * * * *"', self.text)
+    def test_runs_every_five_minutes_and_on_demand(self):
+        self.assertIn('cron: "2-59/5 * * * *"', self.text)
         self.assertIn("workflow_dispatch:", self.text)
 
     def test_pings_the_health_check(self):
