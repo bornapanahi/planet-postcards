@@ -13,7 +13,10 @@ page, plus two plain files at the root of the site:
 This file holds:
 - site_url() and canonical_url(): the site's one official address.
 - the Google Search Console ownership tag (GOOGLE_SITE_VERIFICATION).
-- planet_share_text(): the sentence a planet's link preview shows.
+- planet_title(), planet_summary() and planet_share_text(): how a planet
+  page names and describes itself in search results and link previews.
+- site_schema(), page_schema() and planet_schema(): "structured data", the
+  same facts written in a format search engines read without guessing.
 - the `seo` Blueprint with /robots.txt, /sitemap.xml and /favicon.ico.
 - init_app(): plugs all of that, plus the error pages and static file
   caching, into the app.
@@ -25,7 +28,7 @@ from xml.sax.saxutils import escape
 from flask import (Blueprint, Response, current_app, render_template, request,
                    send_from_directory, url_for)
 
-from . import api, db
+from . import api, db, directory
 
 # Where the site lives once it's online. A different address (for example a
 # custom domain later) can be set without touching the code, through an
@@ -40,8 +43,14 @@ SHORT_CACHE = "public, max-age=86400"
 
 # The pages listed in the sitemap besides the planets. Pages that don't exist
 # yet (for example About before it's merged) are skipped automatically.
-MAIN_PAGES = ["pages.home", "pages.explore", "pages.records", "pages.weird_worlds",
-              "pages.charts", "pages.about", "pages.api_docs"]
+MAIN_PAGES = ["pages.home", "pages.explore", "pages.all_planets", "pages.records",
+              "pages.weird_worlds", "pages.charts", "pages.about", "pages.api_docs"]
+
+# The home page's description: the gray lines under its title in search
+# results. {count} is filled with the current number of planets.
+HOME_DESCRIPTION = ("All {count} confirmed exoplanets from the NASA Exoplanet Archive, one "
+                    "page each: size, temperature, orbit, star and distance, in exact values "
+                    "and in Earth terms, with a source for every number.")
 
 seo = Blueprint("seo", __name__)
 
@@ -56,10 +65,91 @@ def canonical_url():
 
     It's built from SITE_URL rather than from the address the visitor typed,
     so search engines count www/non-www, http/https and the Render address
-    as one page. Query strings (?sort=..., ?page=2) are left out: they are
-    views of the same page, not separate pages.
+    as one page. Query strings (?sort=..., ?size=earth) are left out: they
+    are views of the same page, not separate pages.
+
+    One exception: the pages of the plain Explore list (/explore?page=2,
+    ?page=3...). Each one holds different planets, so each is its own page.
+    Pointing them all at page 1 would tell search engines to ignore the
+    links on the other 269.
     """
-    return site_url() + request.path
+    address = site_url() + request.path
+    if request.endpoint == "pages.explore" and set(request.args) == {"page"}:
+        page = request.args["page"]
+        if page.isdigit() and int(page) > 1:
+            address += f"?page={int(page)}"
+    return address
+
+
+# ---------------------------------------------------------------------------
+# How a planet page introduces itself
+# ---------------------------------------------------------------------------
+
+# The words for each size band (the bands themselves are in api.SIZES, the
+# same ones Explore filters by).
+SIZE_WORDS = {
+    "earth": "an Earth-size",
+    "super-earth": "a super-Earth-size",
+    "neptune": "a Neptune-size",
+    "giant": "a giant",
+}
+
+
+def size_word(planet):
+    """'a Neptune-size', 'a giant'... from the planet's measured radius.
+
+    None if NASA has no radius for it, or only one it calculated from the
+    planet's mass: the summary states the size as plain fact, so it only
+    does that for a size somebody measured.
+    """
+    radius = planet.get("radius_earth")
+    if radius is None or planet.get("radius_is_calculated"):
+        return None
+    for key, (_, low, high) in api.SIZES.items():
+        if (low is None or radius >= low) and (high is None or radius < high):
+            return SIZE_WORDS[key]
+    return None
+
+
+def planet_title(planet):
+    """The planet page's title: the line search results show in blue.
+
+    It leads with the planet's name (what people type) and then says what
+    the page holds, in the words people search with.
+    """
+    return f"{planet['name']}: exoplanet size, temperature, orbit and distance"
+
+
+def planet_summary(planet, page):
+    """The planet in two sentences, e.g.
+
+    "Kepler-22 b is a Neptune-size exoplanet orbiting the star Kepler-22,
+    about 635 light-years from Earth. It was discovered in 2011 using the
+    transit method."
+
+    Shown under the postcard and given to search engines as the page's
+    summary. Every part comes from the planet's NASA values, and a part
+    whose value is unknown (or, for the size, only estimated) is simply
+    left out, never guessed.
+    """
+    kind = size_word(planet) or "an"
+    if planet.get("is_disputed"):
+        kind = "a disputed"
+    first = f"{planet['name']} is {kind} exoplanet"
+    if planet.get("host_star"):
+        first += f" orbiting the star {planet['host_star']}"
+    if page["light_years"]:
+        first += f", about {page['light_years']} from Earth"
+    sentences = [first + "."]
+
+    year, method = planet.get("discovery_year"), planet.get("discovery_method")
+    if year and method:
+        sentences.append(f"It was discovered in {year} using the {method.lower()} method.")
+    elif year:
+        sentences.append(f"It was discovered in {year}.")
+    elif method:
+        sentences.append(f"It was discovered using the {method.lower()} method.")
+    return " ".join(sentences)
 
 
 def planet_share_text(planet, page):
@@ -77,6 +167,108 @@ def planet_share_text(planet, page):
     if not parts:
         return None
     return ". ".join(parts) + "."
+
+
+# ---------------------------------------------------------------------------
+# Structured data (JSON-LD)
+#
+# A page's text is written for people. Structured data says the same things
+# in a fixed vocabulary (schema.org) that search engines read directly:
+# "this is a website called...", "this page sits under Home > All planets",
+# "this page is about a thing named Kepler-22 b with a radius of 2.1 Earth
+# radii". base.html prints it in a <script type="application/ld+json"> tag,
+# which browsers ignore and crawlers read. Nothing here is shown or invented:
+# it repeats values already on the page.
+# ---------------------------------------------------------------------------
+
+CREATOR = {"@type": "Person", "name": "Borna Panahi", "url": "https://github.com/bornapanahi"}
+
+
+def breadcrumbs(trail):
+    """A breadcrumb trail: where this page sits in the site. `trail` is a
+    list of (name, path) pairs from the home page down to this page. Search
+    results can show it in place of the bare address."""
+    return {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": number, "name": name, "item": site_url() + path}
+            for number, (name, path) in enumerate(trail, start=1)
+        ],
+    }
+
+
+def site_schema(description):
+    """For the home page: what the site is and who made it."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": site_url() + "/#website",
+        "url": site_url() + "/",
+        "name": "Planet Postcards",
+        "description": description,
+        "inLanguage": "en",
+        "creator": CREATOR,
+        "isBasedOn": {"@type": "Dataset", "name": "NASA Exoplanet Archive",
+                      "url": "https://exoplanetarchive.ipac.caltech.edu/"},
+    }
+
+
+def page_schema(name, endpoint=None):
+    """For an ordinary page: its breadcrumb trail, Home > this page."""
+    path = url_for(endpoint) if endpoint else request.path
+    return {"@context": "https://schema.org",
+            **breadcrumbs([("Home", url_for("pages.home")), (name, path)])}
+
+
+# The planet values repeated in its structured data:
+# (database column, name, unit). Unknown values are left out.
+PLANET_PROPERTIES = [
+    ("radius_earth", "Radius", "Earth radii"),
+    ("mass_earth", "Mass", "Earth masses"),
+    ("density_g_cm3", "Bulk density", "g/cm³"),
+    ("temperature_k", "Equilibrium temperature", "K"),
+    ("orbital_period_days", "Orbital period", "days"),
+    ("orbit_size_au", "Semi-major axis", "au"),
+    ("distance_pc", "Distance from Earth", "parsecs"),
+    ("discovery_year", "Discovery year", None),
+    ("discovery_method", "Discovery method", None),
+    ("host_star", "Host star", None),
+]
+
+
+def planet_schema(planet, page, summary):
+    """For a planet page: the page, its breadcrumb trail, and the planet
+    itself with its known values and a link to its NASA entry."""
+    path = url_for("pages.planet", slug=planet["slug"])
+    address = site_url() + path
+
+    properties = []
+    for column, name, unit in PLANET_PROPERTIES:
+        value = planet.get(column)
+        if value is None:
+            continue
+        entry = {"@type": "PropertyValue", "name": name, "value": value}
+        if unit:
+            entry["unitText"] = unit
+        properties.append(entry)
+
+    trail = [("Home", url_for("pages.home")),
+             ("All planets", url_for("pages.all_planets")),
+             (planet["name"], path)]
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebPage", "@id": address, "url": address,
+             "name": planet_title(planet), "description": summary, "inLanguage": "en",
+             "isPartOf": {"@id": site_url() + "/#website"},
+             "about": {"@id": address + "#planet"},
+             "breadcrumb": {"@id": address + "#breadcrumb"}},
+            {"@id": address + "#breadcrumb", **breadcrumbs(trail)},
+            {"@type": "Thing", "@id": address + "#planet",
+             "name": planet["name"], "description": summary,
+             "sameAs": page["nasa_url"], "additionalProperty": properties},
+        ],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -103,22 +295,31 @@ def robots():
 
 @seo.route("/sitemap.xml")
 def sitemap():
-    """Every main page and every planet page, in the sitemap format search
-    engines read (sitemaps.org). <lastmod> is the date of the last data
-    refresh, the last time any planet's numbers could have changed."""
+    """Every main page, every page of the A to Z list and every planet
+    page, in the sitemap format search engines read (sitemaps.org).
+
+    <lastmod> ("last modified") is only given for the main pages, whose
+    counts, records and lists change with each data refresh. NASA's table
+    doesn't say when each planet's values last changed, and stamping all
+    6,000+ planet pages with today's date every day would be untrue;
+    search engines stop trusting a sitemap that does that.
+    """
     refresh = db.get_refresh()
     lastmod = refresh["downloaded_at"][:10] if refresh else None
 
-    urls = [url_for(endpoint) for endpoint in MAIN_PAGES if endpoint in current_app.view_functions]
+    main = [url_for(endpoint) for endpoint in MAIN_PAGES if endpoint in current_app.view_functions]
     slugs = db.get_db().execute("SELECT slug FROM planets ORDER BY slug").fetchall()
-    urls += [url_for("pages.planet", slug=row["slug"]) for row in slugs]
+    others = [url_for("pages.all_planets", number=number)
+              for number in range(2, directory.page_count(len(slugs)) + 1)]
+    others += [url_for("pages.planet", slug=row["slug"]) for row in slugs]
 
     entries = []
-    for path in urls:
+    for path in main:
         entry = f"<url><loc>{escape(site_url() + path)}</loc>"
         if lastmod:
             entry += f"<lastmod>{lastmod}</lastmod>"
         entries.append(entry + "</url>")
+    entries += [f"<url><loc>{escape(site_url() + path)}</loc></url>" for path in others]
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "\n".join(entries) + "\n</urlset>\n")

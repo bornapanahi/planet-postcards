@@ -24,6 +24,8 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Explore.** Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.
 
+**Look one up.** Every planet is also on one plain A to Z list, and each planet's page links to the other planets around its star.
+
 **Record breakers.** The closest and the most distant, the hottest and the coldest, the biggest, the smallest and the heaviest, the shortest and the longest years, plus the first planets ever confirmed and the newest.
 
 **Weird worlds.** A planet wider than the star it orbits. One that circles a dead star. One lighter than water. The headlines are written by hand, the numbers under them are NASA's, and anything worked out from them shows its formula.

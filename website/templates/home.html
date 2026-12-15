@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 {% import "_postcard.html" as pc %}
 
-{# The tab title on the home page carries the tagline, for search results. #}
-{% block title %}Planet Postcards · {{ tagline }}{% endblock %}
+{# The title and description are what search results show, so they say what
+   the site holds. Link previews keep the tagline (share_title). #}
+{% block title %}Planet Postcards · Every confirmed exoplanet, with real NASA data{% endblock %}
+{% block description %}{{ description }}{% endblock %}
+{% block share_title %}Planet Postcards · {{ tagline }}{% endblock %}
 
 {% block content %}
 

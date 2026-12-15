@@ -1047,6 +1047,77 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .more-ways { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-weight: 600; }
 .more-ways span { color: var(--muted); font-weight: 500; }
 
+/* ---- Planet page: breadcrumb trail, two-sentence summary, the star's other planets ---- */
+
+.crumbs { margin: 20px 0 -14px; color: var(--muted); font-size: 0.85rem; }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+.crumbs span[aria-hidden] { margin: 0 4px; opacity: 0.6; }
+
+.planet-summary { max-width: 46rem; margin: 0 0 18px; font-size: 1.05rem; line-height: 1.6; }
+
+.system-note { color: var(--muted); margin: 0 0 14px; }
+.system-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+.system-list a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  height: 100%;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+.system-list a:hover { border-color: var(--accent); }
+.system-list .planet-dot { grid-row: span 2; width: 30px; height: 30px; }
+.system-name { font-family: var(--heading-font); font-weight: 600; }
+.system-facts { color: var(--muted); font-size: 0.88rem; }
+.planet-more { margin-top: 40px; }
+
+/* ---- All planets, A to Z ---- */
+
+.directory-pages ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.directory-pages a,
+.directory-pages span {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.directory-pages span { background: var(--panel); color: var(--text); font-weight: 600; border-color: var(--accent); }
+.directory h2 { margin-top: 40px; }
+.directory-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  columns: 5 170px;
+  column-gap: 24px;
+  font-size: 0.95rem;
+}
+.directory-list li { break-inside: avoid; }
+.directory-list a { display: inline-block; padding-block: 3px; text-decoration: none; }
+.directory-list a:hover { text-decoration: underline; }
+@media (pointer: coarse) { .directory-list a { padding-block: 9px; } }
+
 /* ---- Phones and small screens ---- */
 
 @media (max-width: 860px) {

@@ -16,7 +16,7 @@ planet-postcards/
 │   ├── db.py                reads planets from data/planets.db
 │   ├── facts.py             turns raw numbers into facts in Earth terms
 │   ├── how.py               the "How do we know this?" note for each number, picked from NASA's seen-by flags
-│   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore, /records, /weird and the /api docs
+│   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore, /planets, /records, /weird and the /api docs
 │   ├── api.py               the JSON API: /api/planets, /api/planets/<slug>, /api/random
 │   ├── explore.py           the Explore page's helpers (/explore: filters, search, sort, pages)
 │   ├── highlights.py        the records (biggest, hottest...) for /records and today's postcard
@@ -24,9 +24,11 @@ planet-postcards/
 │   ├── ask.py               "Ask about this planet": the question route and the planet's fact sheet for the AI
 │   ├── ai.py                the AI providers (Cloudflare, Groq, a fake one for tests) behind one ask()
 │   ├── ask_limits.py        fair-use limits: 400 a day site-wide, 10 a day and 3 a minute per visitor
-│   ├── seo.py               link previews, /robots.txt, /sitemap.xml, /favicon.ico, the 500 page, static caching
+│   ├── seo.py               page titles and summaries, structured data, link previews, /robots.txt, /sitemap.xml, /favicon.ico, the 500 page, static caching
+│   ├── directory.py         the A to Z list of every planet (/planets): natural sorting, cut into pages
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   ├── static/js/ask.js     sends a question from the box and shows the answer
+│   ├── static/fonts/        Inter and Space Grotesk, served from the site itself (with their licenses)
 │   └── static/css/style.css the look of the site
 ├── tests/
 │   ├── test_pipeline.py     tests for the pipeline (run offline)
@@ -35,6 +37,7 @@ planet-postcards/
 │   ├── test_explore.py      tests for the Explore page (run offline)
 │   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
 │   ├── test_launch_polish.py  tests for link previews, sitemap, caching and error pages
+│   ├── test_seo.py          tests for titles, summaries, structured data, the A to Z list, system links and fonts
 │   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
 │   ├── test_ask.py          tests for the AI box: providers, fallback, limits, privacy (no real AI calls)
 │   ├── test_daily_refresh.py  tests for the daily refresh script, its workflow, and the refresh date on every page
@@ -169,6 +172,38 @@ Settings (environment variables, listed in `render.yaml`):
 | `TRUST_PROXY` | `1` on Render. Leave it unset on your own computer. |
 | `GOOGLE_SITE_VERIFICATION` | The code from Google Search Console's "HTML tag" check (only the `content` value). Adds the `google-site-verification` meta tag to every page; no tag when unset. Set it on Render under **Environment**. |
 | `PORT` | Set by Render itself; gunicorn listens on it. |
+
+## How search engines find and read the site
+
+Everything here lives in `website/seo.py` unless noted.
+
+- **One address per page.** Every page names its official address in a
+  `<link rel="canonical">` tag built from `SITE_URL`. Filtered and sorted
+  Explore views (`?sort=...`, `?size=...`) point at `/explore`, because they are
+  views of one list. The pages of the plain list (`/explore?page=2`...) each point
+  at themselves, because each holds different planets.
+- **Titles and summaries.** `planet_title()` leads with the planet's name and
+  says what the page holds. `planet_summary()` writes the planet in two
+  sentences from its NASA values (size band only when the radius was measured,
+  star, distance, discovery year and method) and leaves out whatever is unknown.
+  The summary is shown under the postcard.
+- **Structured data.** Each page carries a small JSON-LD block (schema.org):
+  the home page describes the site, every other page gives its breadcrumb
+  trail, and a planet page also lists the planet's known values and links to
+  its NASA entry. It repeats what the page already shows; nothing is added.
+  Check a page with Google's Rich Results Test.
+- **Every planet within three clicks.** `/planets` (`directory.py`,
+  `templates/planets.html`) lists every planet by name, 500 to a page, sorted
+  so that Kepler-9 b comes before Kepler-10 b. It is linked from the footer of
+  every page. Each planet page also links to the other planets of its star
+  (`db.get_system()`).
+- **The sitemap.** `/sitemap.xml` lists the main pages, the pages of the A to Z
+  list and every planet. Only the main pages carry `<lastmod>`: NASA's table
+  doesn't say when a single planet's values last changed, so the planet pages
+  don't claim a date.
+- **Fonts.** Inter and Space Grotesk are served from `static/fonts/` instead of
+  Google Fonts, so a page needs no connection to another server before it can
+  draw its text. `base.html` preloads the two files nearly every page uses.
 
 ## Ask about this planet
 

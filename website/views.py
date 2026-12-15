@@ -10,8 +10,8 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, db, explore as ex, highlights, weird
-from .facts import STATUS_LABELS, build_planet_page
+from . import about as about_info, api, db, directory, explore as ex, highlights, weird
+from .facts import STATUS_LABELS, build_planet_page, quick_facts
 
 from . import charts as chart_data
 from . import seo
@@ -54,7 +54,10 @@ def home():
          "blurb": "Every confirmed exoplanet in one list, sorted by size, "
                   "distance or the year it was found."},
     ]
-    response = make_response(render_template("home.html", featured=featured, postcards=postcards))
+    description = seo.HOME_DESCRIPTION.format(count=count)
+    response = make_response(render_template(
+        "home.html", featured=featured, postcards=postcards,
+        description=description, schema=seo.site_schema(description)))
     # Today's postcard changes at midnight UTC, so browsers and any cache in
     # between must check for a fresh copy instead of reusing yesterday's page.
     response.headers["Cache-Control"] = "no-cache"
@@ -77,9 +80,36 @@ def planet(slug):
         abort(404)  # shows our friendly 404 page
     page = build_planet_page(planet)
     color = highlights.planet_color(planet.get("temperature_k"))
+    summary = seo.planet_summary(planet, page)
+
+    # The other planets NASA lists around the same star, closest orbit
+    # first, each with the short facts from the front of its own postcard.
+    siblings = [
+        {"planet": other, "color": highlights.planet_color(other.get("temperature_k")),
+         "facts": quick_facts(other)}
+        for other in db.get_system(planet.get("host_star")) if other["slug"] != planet["slug"]
+    ]
     return render_template("planet.html", planet=planet, page=page, color=color,
-                           status_labels=STATUS_LABELS,
-                           share_text=seo.planet_share_text(planet, page))
+                           status_labels=STATUS_LABELS, siblings=siblings,
+                           title=seo.planet_title(planet), summary=summary,
+                           share_text=seo.planet_share_text(planet, page),
+                           schema=seo.planet_schema(planet, page, summary))
+
+
+@pages.route("/planets")
+@pages.route("/planets/<int:number>")
+def all_planets(number=1):
+    """Every planet by name, A to Z, a few hundred to a page (see directory.py)."""
+    if number == 1 and request.path != url_for("pages.all_planets"):
+        # /planets/1 is the same page as /planets: send it to the one address.
+        return redirect(url_for("pages.all_planets"), code=301)
+    list_pages = directory.split_pages(db.get_all_names())
+    if number < 1 or number > max(len(list_pages), 1):
+        abort(404)
+    current = list_pages[number - 1] if list_pages else None
+    return render_template("planets.html", list_pages=list_pages, current=current,
+                           total=sum(len(p["planets"]) for p in list_pages),
+                           schema=seo.page_schema("All planets", "pages.all_planets"))
 
 
 @pages.route("/explore")
@@ -113,7 +143,7 @@ def explore():
         distances=ex.DISTANCES, sort_choices=ex.SORT_CHOICES,
         methods=methods, method_help=ex.method_help(methods),
         years=ex.since_years(int(refresh["postmark_year"]) if refresh else None),
-        json_url=json_url,
+        json_url=json_url, schema=seo.page_schema("Explore", "pages.explore"),
     ), status
 
 
@@ -126,13 +156,15 @@ def records():
     page today is marked.
     """
     return render_template("records.html", groups=highlights.get_record_groups(),
-                           featured_key=highlights.featured_key(), status_labels=STATUS_LABELS)
+                           featured_key=highlights.featured_key(), status_labels=STATUS_LABELS,
+                           schema=seo.page_schema("Record breakers"))
 
 
 @pages.route("/weird")
 def weird_worlds():
     """Weird worlds: the strangest planets, with headlines backed by numbers (see weird.py)."""
-    return render_template("weird.html", entries=weird.get_weird_worlds(), status_labels=STATUS_LABELS)
+    return render_template("weird.html", entries=weird.get_weird_worlds(), status_labels=STATUS_LABELS,
+                           schema=seo.page_schema("Weird worlds"))
 
 
 # The planet used in the API docs' examples, if the data has it.
@@ -185,7 +217,7 @@ def api_docs():
         base_url=url_for("pages.home", _external=True).rstrip("/"),
         fields=api.FIELDS, sorts=api.SORTS, sizes=api.SIZES,
         default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
-        methods=db.get_discovery_methods(),
+        methods=db.get_discovery_methods(), schema=seo.page_schema("Public API"),
     )
 
 
@@ -220,7 +252,8 @@ def charts():
     The chart numbers go into the page itself as JSON (see charts.html), so
     the browser doesn't need a second request to draw them.
     """
-    return render_template("charts.html", charts=chart_data.get_charts())
+    return render_template("charts.html", charts=chart_data.get_charts(),
+                           schema=seo.page_schema("Charts"))
 
 
 @pages.route("/about")
@@ -231,5 +264,5 @@ def about():
         "about.html", info=about_info, formulas=about_info.formulas(),
         comparisons=about_info.temperature_comparisons(), size_bands=about_info.size_bands(),
         glossary=about_info.glossary(), methods=about_info.discovery_methods(),
-        status_labels=STATUS_LABELS,
+        status_labels=STATUS_LABELS, schema=seo.page_schema("About & sources"),
     )

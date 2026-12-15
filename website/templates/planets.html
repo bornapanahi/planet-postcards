@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% set many = list_pages|length > 1 %}
+{% block title %}All exoplanets, A to Z{% if current and many %}: {{ current.first }} to {{ current.last }}{% endif %} · Planet Postcards{% endblock %}
+{% block description %}{% if current %}The name of every confirmed exoplanet in the NASA Exoplanet Archive, in alphabetical order{% if many %}. This page: {{ current.first }} to {{ current.last }}{% endif %}. Each name opens that planet's page of exact values and sources.{% else %}Every confirmed exoplanet by name.{% endif %}{% endblock %}
+
+{% block content %}
+<article class="directory">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">All planets</p>
+    <h1>The address book</h1>
+    <p class="lead">
+      {% if total %}All {{ "{:,}".format(total) }} confirmed exoplanets by name, A to Z.{% else %}No planets yet.{% endif %}
+      Know the name you're after? It's here. Would rather filter by size, distance or
+      discovery method? <a href="{{ url_for('pages.explore') }}">Explore</a> does that.
+    </p>
+  </div>
+</section>
+
+{# ---- The pages of the list, each named by the first and last planet on it ---- #}
+{% if many %}
+<nav class="directory-pages" aria-label="Pages of the list">
+  <ol>
+    {% for p in list_pages %}
+    <li>
+      {% if p.number == current.number %}<span aria-current="page">{{ p.first }} to {{ p.last }}</span>
+      {% else %}<a href="{{ url_for('pages.all_planets', number=p.number if p.number > 1 else None) }}">{{ p.first }} to {{ p.last }}</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+
+{% if current %}
+<section aria-labelledby="names-title">
+  <h2 id="names-title">{{ current.first }} to {{ current.last }}</h2>
+  <p class="api-note">
+    Most planets are named after their star plus a letter: the first planet found around a star is
+    <strong>b</strong>, the next <strong>c</strong>, and so on. Numbers are sorted as numbers,
+    so Kepler-9 b comes before Kepler-10 b.
+  </p>
+  <ul class="directory-list">
+    {% for planet in current.planets %}
+    <li><a href="{{ url_for('pages.planet', slug=planet.slug) }}">{{ planet.name }}</a></li>
+    {% endfor %}
+  </ul>
+
+  {% if many %}
+  <nav class="pager" aria-label="Previous and next page">
+    {% if current.number > 1 %}<a href="{{ url_for('pages.all_planets', number=current.number - 1 if current.number > 2 else None) }}" rel="prev">&lsaquo; Previous</a>{% endif %}
+    <span>Page {{ current.number }} of {{ list_pages|length }}</span>
+    {% if current.number < list_pages|length %}<a href="{{ url_for('pages.all_planets', number=current.number + 1) }}" rel="next">Next &rsaquo;</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endif %}
+
+</article>
+{% endblock %}

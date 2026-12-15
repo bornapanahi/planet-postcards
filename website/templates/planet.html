@@ -1,13 +1,20 @@
 {% extends "base.html" %}
 {% import "_postcard.html" as pc %}
 
-{% block title %}{{ planet.name }} · Planet Postcards{% endblock %}
+{% block title %}{{ title }} · Planet Postcards{% endblock %}
 {% block description %}{% if share_text %}{{ planet.name }}: {{ share_text }} {% else %}{{ planet.name }}, an exoplanet orbiting {{ planet.host_star or "an unnamed star" }}. {% endif %}Every NASA Exoplanet Archive value, in Earth terms, with sources.{% endblock %}
 {# The link preview's title reads like the front of the postcard. #}
 {% block share_title %}Greetings from {{ planet.name }} · Planet Postcards{% endblock %}
 
 {% block content %}
 <article class="planet">
+
+  {# Where this page sits in the site (the same trail is in the structured data). #}
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('pages.home') }}">Home</a> <span aria-hidden="true">/</span>
+    <a href="{{ url_for('pages.all_planets') }}">All planets</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ planet.name }}</span>
+  </nav>
 
   {# ---- The postcard: a picture on the front, a short message on the back ---- #}
   <header class="airmail planet-card">
@@ -46,6 +53,9 @@
       </div>
     </div>
   </header>
+
+  {# The planet in two sentences, built from its NASA values (seo.planet_summary). #}
+  <p class="planet-summary">{{ summary }}</p>
 
   {{ pc.legend() }}
 
@@ -95,6 +105,34 @@
     </div>
   </section>
   {% endif %}
+
+  {# ---- The rest of its star system: links to the other planets NASA
+       lists around the same star. ---- #}
+  {% if siblings %}
+  <section class="fact-section" aria-labelledby="system-title">
+    <h2 id="system-title">Also orbiting {{ planet.host_star }}</h2>
+    <p class="system-note">NASA lists {{ siblings|length + 1 }} confirmed planets around this star. The other{{ "s, closest orbit first" if siblings|length > 1 }}:</p>
+    <ul class="system-list">
+      {% for other in siblings %}
+      <li>
+        <a href="{{ url_for('pages.planet', slug=other.planet.slug) }}">
+          {{ pc.planet_dot(other.color) }}
+          <span class="system-name">{{ other.planet.name }}</span>
+          <span class="system-facts">{% if other.facts %}{{ other.facts|join(". ") }}.{% else %}Size and year unknown.{% endif %}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <nav class="more-ways planet-more" aria-label="Keep exploring">
+    <span>Keep exploring:</span>
+    {% if planet.discovery_method %}<a href="{{ url_for('pages.explore', discovery_method=planet.discovery_method) }}">More planets found by {{ planet.discovery_method|lower }} &rarr;</a>{% endif %}
+    <a href="{{ url_for('pages.records') }}">Record breakers &rarr;</a>
+    <a href="{{ url_for('pages.weird_worlds') }}">Weird worlds &rarr;</a>
+    <a href="{{ url_for('pages.all_planets') }}">All planets, A to Z &rarr;</a>
+  </nav>
 
   <footer class="planet-sources">
     <p>

@@ -140,6 +140,25 @@ def find_planets(where, params, order_by, limit, offset):
     return total, [dict(row) for row in rows]
 
 
+def get_system(host_star):
+    """Every planet NASA lists around one star, closest orbit first (planets
+    with no known orbit come last, by name). Used for the links between the
+    planets of one system."""
+    if not host_star:
+        return []
+    rows = get_db().execute(
+        "SELECT * FROM planets WHERE host_star = ? "
+        "ORDER BY orbital_period_days IS NULL, orbital_period_days, name", (host_star,)
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_all_names():
+    """Every planet's name, slug and star, for the A to Z list."""
+    rows = get_db().execute("SELECT name, slug, host_star FROM planets").fetchall()
+    return [dict(row) for row in rows]
+
+
 def get_discovery_methods():
     """Every discovery method in the data, e.g. ["Imaging", "Transit", ...]."""
     rows = get_db().execute(
