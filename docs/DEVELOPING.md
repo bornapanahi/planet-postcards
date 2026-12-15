@@ -15,6 +15,7 @@ planet-postcards/
 │   ├── __init__.py          create_app(): builds the app
 │   ├── db.py                reads planets from data/planets.db
 │   ├── facts.py             turns raw numbers into facts in Earth terms
+│   ├── how.py               the "How do we know this?" note for each number, picked from NASA's seen-by flags
 │   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore, /records, /weird and the /api docs
 │   ├── api.py               the JSON API: /api/planets, /api/planets/<slug>, /api/random
 │   ├── explore.py           the Explore page's helpers (/explore: filters, search, sort, pages)
@@ -37,6 +38,7 @@ planet-postcards/
 │   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
 │   ├── test_ask.py          tests for the AI box: providers, fallback, limits, privacy (no real AI calls)
 │   ├── test_daily_refresh.py  tests for the daily refresh script, its workflow, and the refresh date on every page
+│   ├── test_how.py          tests for the "How do we know this?" notes, on the page, in the API and for the AI
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry
 ├── tools/share-image.html  the design of the link-preview picture (static/img/share-card.jpg)

@@ -11,6 +11,7 @@ Every fact on a planet page is a dictionary like this:
         "explain":  None,                        # a plain-words note, if needed
         "status":   "measured",                  # measured / estimated / unknown
         "status_note": "...",                    # why it has that label
+        "how":      "From transits. ...",        # "How do we know this?" (how.py)
         "source_name": "Kunimoto & Matthews 2020",
         "source_url":  "https://...",
     }
@@ -24,6 +25,8 @@ These are plain functions with no Flask in them, so they're easy to test.
 """
 
 from urllib.parse import quote
+
+from . import how
 
 NASA_ARCHIVE = "https://exoplanetarchive.ipac.caltech.edu"
 
@@ -119,7 +122,7 @@ def make_fact(planet, label, value, headline, detail, ref_prefix=None,
             "label": label, "define": define,
             "headline": UNKNOWN_TEXT, "detail": None, "explain": None,
             "status": "unknown", "status_note": "NASA's archive has no value for this yet.",
-            "source_name": None, "source_url": None,
+            "how": None, "source_name": None, "source_url": None,
         }
 
     if is_calculated(ref):
@@ -140,12 +143,14 @@ def make_fact(planet, label, value, headline, detail, ref_prefix=None,
         source_name = "NASA Exoplanet Archive"
         ref_url = nasa_page_url(planet["name"])
 
-    return {
+    fact = {
         "label": label, "define": define,
         "headline": headline, "detail": detail, "explain": explain,
         "status": status, "status_note": status_note,
         "source_name": source_name, "source_url": ref_url,
     }
+    fact["how"] = how.explain(planet, fact)
+    return fact
 
 
 # ---------------------------------------------------------------------------
@@ -218,6 +223,7 @@ def planet_facts(p):
     if fact["status"] == "estimated":
         fact["status_note"] = ("Not measured directly. NASA worked it out from the planet's "
                                "mass, using how size and mass usually go together.")
+        fact["how"] = how.explain(p, fact)
     facts.append(fact)
 
     # Mass
@@ -241,6 +247,7 @@ def planet_facts(p):
     elif fact["status"] == "measured" and minimum:
         fact["status_note"] = ("Measured as a minimum mass (M sin i): the method used can't see "
                                "how the orbit is tilted from our view, so the true mass could be higher.")
+    fact["how"] = how.explain(p, fact)
     facts.append(fact)
 
     # Density
@@ -395,6 +402,10 @@ def location_facts(p):
     facts.append(make_fact(
         p, "Distance from Earth", pc, headline, detail, "distance", explain=explain,
         measured_note="Measured by parallax: the star's tiny shift in the sky as Earth orbits the Sun.",
+        # Stars found by microlensing are usually too faint and far for
+        # parallax: their distances come from modeling the lensing event.
+        always_estimated=(how.is_microlensing_host(p) and
+                          "Worked out by modeling the microlensing event, not by parallax."),
         define=("Astronomers measure star distances in parsecs. 1 parsec is about "
                 "3.26 light-years, or 31 trillion km."),
     ))
@@ -433,13 +444,13 @@ def discovery_facts(p):
     ))
 
     method = p.get("discovery_method")
-    how = DISCOVERY_METHODS.get(method)
+    how_found = DISCOVERY_METHODS.get(method)
     facts.append(make_fact(
         p, "Discovery method", method,
         method and f"{method} method",
         None,
         "discovery",
-        explain=how and how[0].upper() + how[1:] + ".",
+        explain=how_found and how_found[0].upper() + how_found[1:] + ".",
         measured_note="From the study that announced the discovery.",
     ))
     return facts

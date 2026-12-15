@@ -181,6 +181,7 @@ def value_json(fact, value, unit):
         "unit": unit,
         "status": fact["status"],           # measured / estimated / unknown
         "status_note": fact["status_note"],
+        "how_we_know": fact["how"],          # which technique produced it (how.py)
         "earth_terms": fact["headline"] if known else None,
         "detail": fact["detail"],
         "note": fact["explain"],
