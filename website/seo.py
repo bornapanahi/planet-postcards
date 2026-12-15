@@ -29,6 +29,7 @@ from flask import (Blueprint, Response, current_app, render_template, request,
                    send_from_directory, url_for)
 
 from . import api, db, directory
+from .systems import MIN_PLANETS, system_slug, title as system_title
 
 # Where the site lives once it's online. A different address (for example a
 # custom domain later) can be set without touching the code, through an
@@ -43,7 +44,7 @@ SHORT_CACHE = "public, max-age=86400"
 
 # The pages listed in the sitemap besides the planets. Pages that don't exist
 # yet (for example About before it's merged) are skipped automatically.
-MAIN_PAGES = ["pages.home", "pages.explore", "pages.all_planets", "pages.records",
+MAIN_PAGES = ["pages.home", "pages.explore", "pages.all_planets", "pages.all_systems", "pages.records",
               "pages.weird_worlds", "pages.charts", "pages.about", "pages.api_docs"]
 
 # The home page's description: the gray lines under its title in search
@@ -236,9 +237,12 @@ PLANET_PROPERTIES = [
 ]
 
 
-def planet_schema(planet, page, summary):
+def planet_schema(planet, page, summary, trail=None):
     """For a planet page: the page, its breadcrumb trail, and the planet
-    itself with its known values and a link to its NASA entry."""
+    itself with its known values and a link to its NASA entry.
+
+    `trail` is the part of the breadcrumb between Home and the planet
+    (views.planet picks it): its star system, or the A to Z list."""
     path = url_for("pages.planet", slug=planet["slug"])
     address = site_url() + path
 
@@ -252,9 +256,9 @@ def planet_schema(planet, page, summary):
             entry["unitText"] = unit
         properties.append(entry)
 
-    trail = [("Home", url_for("pages.home")),
-             ("All planets", url_for("pages.all_planets")),
-             (planet["name"], path)]
+    trail = ([("Home", url_for("pages.home"))]
+             + (trail or [("All planets", url_for("pages.all_planets"))])
+             + [(planet["name"], path)])
     return {
         "@context": "https://schema.org",
         "@graph": [
@@ -267,6 +271,53 @@ def planet_schema(planet, page, summary):
             {"@type": "Thing", "@id": address + "#planet",
              "name": planet["name"], "description": summary,
              "sameAs": page["nasa_url"], "additionalProperty": properties},
+        ],
+    }
+
+
+# The star values repeated in a system page's structured data.
+STAR_PROPERTIES = [
+    ("star_type", "Spectral type", None),
+    ("star_temperature_k", "Effective temperature", "K"),
+    ("star_radius_sun", "Stellar radius", "Sun radii"),
+    ("star_mass_sun", "Stellar mass", "Sun masses"),
+    ("star_age_gyr", "Stellar age", "billion years"),
+    ("distance_pc", "Distance from Earth", "parsecs"),
+    ("stars_in_system", "Stars in its system", None),
+]
+
+
+def system_schema(star, record, planets, summary):
+    """For a star system page: the page, its breadcrumb trail, the star with
+    its known values, and the list of its planets (in the page's order)."""
+    path = url_for("pages.system", slug=system_slug(star))
+    address = site_url() + path
+    properties = [
+        {"@type": "PropertyValue", "name": name, "value": record[column],
+         **({"unitText": unit} if unit else {})}
+        for column, name, unit in STAR_PROPERTIES if record.get(column) is not None
+    ]
+    trail = [("Home", url_for("pages.home")), ("Star systems", url_for("pages.all_systems")),
+             (star, path)]
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": address, "url": address,
+             "name": system_title(star, len(planets)), "description": summary, "inLanguage": "en",
+             "isPartOf": {"@id": site_url() + "/#website"},
+             "about": {"@id": address + "#star"},
+             "mainEntity": {"@id": address + "#planets"},
+             "breadcrumb": {"@id": address + "#breadcrumb"}},
+            {"@id": address + "#breadcrumb", **breadcrumbs(trail)},
+            {"@type": "Thing", "@id": address + "#star", "name": star,
+             "additionalProperty": properties},
+            {"@type": "ItemList", "@id": address + "#planets",
+             "name": f"Planets orbiting {star}", "numberOfItems": len(planets),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": number, "name": planet["name"],
+                  "url": site_url() + url_for("pages.planet", slug=planet["slug"])}
+                 for number, planet in enumerate(planets, start=1)
+             ]},
         ],
     }
 
@@ -295,8 +346,9 @@ def robots():
 
 @seo.route("/sitemap.xml")
 def sitemap():
-    """Every main page, every page of the A to Z list and every planet
-    page, in the sitemap format search engines read (sitemaps.org).
+    """Every main page, every page of the A to Z list, every star system
+    page and every planet page, in the sitemap format search engines read
+    (sitemaps.org).
 
     <lastmod> ("last modified") is only given for the main pages, whose
     counts, records and lists change with each data refresh. NASA's table
@@ -311,6 +363,8 @@ def sitemap():
     slugs = db.get_db().execute("SELECT slug FROM planets ORDER BY slug").fetchall()
     others = [url_for("pages.all_planets", number=number)
               for number in range(2, directory.page_count(len(slugs)) + 1)]
+    others += sorted(url_for("pages.system", slug=system_slug(system["host_star"]))
+                     for system in db.get_systems(MIN_PLANETS))
     others += [url_for("pages.planet", slug=row["slug"]) for row in slugs]
 
     entries = []

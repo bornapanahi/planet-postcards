@@ -12,7 +12,9 @@
   {# Where this page sits in the site (the same trail is in the structured data). #}
   <nav class="crumbs" aria-label="Breadcrumb">
     <a href="{{ url_for('pages.home') }}">Home</a> <span aria-hidden="true">/</span>
-    <a href="{{ url_for('pages.all_planets') }}">All planets</a> <span aria-hidden="true">/</span>
+    {% for name, path in trail %}
+    <a href="{{ path }}">{{ name }}</a> <span aria-hidden="true">/</span>
+    {% endfor %}
     <span aria-current="page">{{ planet.name }}</span>
   </nav>
 
@@ -123,6 +125,7 @@
       </li>
       {% endfor %}
     </ul>
+    <p class="system-more"><a href="{{ system_url }}">The whole {{ planet.host_star }} system side by side, with its star &rarr;</a></p>
   </section>
   {% endif %}
 

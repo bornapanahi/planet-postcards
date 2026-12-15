@@ -15,6 +15,8 @@
       {% if total %}All {{ "{:,}".format(total) }} confirmed exoplanets by name, A to Z.{% else %}No planets yet.{% endif %}
       Know the name you're after? It's here. Would rather filter by size, distance or
       discovery method? <a href="{{ url_for('pages.explore') }}">Explore</a> does that.
+      Looking for a star with several planets, like TRAPPIST-1? See
+      <a href="{{ url_for('pages.all_systems') }}">Star systems</a>.
     </p>
   </div>
 </section>

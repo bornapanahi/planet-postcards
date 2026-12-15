@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}{{ title }} · Planet Postcards{% endblock %}
+{% block description %}{{ summary }} Sizes, years, orbits and temperatures from the NASA Exoplanet Archive, with sources.{% endblock %}
+{% block share_title %}The {{ star }} system · Planet Postcards{% endblock %}
+
+{% block content %}
+<article class="system">
+
+  {# Where this page sits in the site (the same trail is in the structured data). #}
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('pages.home') }}">Home</a> <span aria-hidden="true">/</span>
+    <a href="{{ url_for('pages.all_systems') }}">Star systems</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ star }}</span>
+  </nav>
+
+  <section class="hero hero-small">
+    <div class="hero-text">
+      <p class="eyebrow">Star system</p>
+      <h1>The planets of {{ star }}</h1>
+      {# Written from the system's NASA values (systems.summary). #}
+      <p class="lead system-lead">{{ summary }}</p>
+      {% if disputed %}
+      <p class="notice">{{ disputed }} of these planet{{ "s are" if disputed > 1 else " is" }} disputed: some published studies question whether {{ "they exist" if disputed > 1 else "it exists" }}.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---- Every planet side by side, closest orbit first ---- #}
+  <section class="fact-section" aria-labelledby="planets-title">
+    <h2 id="planets-title">{{ rows|length }} planets, closest orbit first</h2>
+    <p class="system-note">
+      Exact values as NASA gives them, with what they mean in Earth terms underneath.
+      The <strong>semi-major axis</strong> is a planet's average distance from its star
+      (1 au is the Earth-Sun distance). The <strong>equilibrium temperature</strong> is how warm
+      the planet would be from its star's light alone, with no atmosphere trapping heat.
+      Both are always worked out from other values, so both columns are estimated.
+    </p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="planets-title">
+    <table class="api-table system-table">
+      <thead>
+        <tr>
+          <th scope="col">Planet</th>
+          <th scope="col">Radius</th>
+          <th scope="col">Mass</th>
+          <th scope="col">Orbital period</th>
+          <th scope="col">Semi-major axis <span class="badge badge-estimated">Estimated</span></th>
+          <th scope="col">Equilibrium temperature <span class="badge badge-estimated">Estimated</span></th>
+          <th scope="col">Found</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        {% set p = row.planet %}
+        <tr>
+          <th scope="row">
+            <a class="system-planet" href="{{ url_for('pages.planet', slug=p.slug) }}">{{ pc.planet_dot(row.color) }}<span>{{ p.name }}</span></a>
+            {% if p.is_disputed %}<span class="badge badge-disputed">Disputed</span>{% endif %}
+          </th>
+          {% for key in ["radius", "mass", "year", "orbit", "temperature"] %}
+          {% set c = row[key] %}
+          <td>
+            {% if c.status == "unknown" %}
+            <span class="badge badge-unknown">Unknown</span>
+            {% else %}
+            <span class="cell-value">{{ c.value }}</span>
+            {% if c.note %}<span class="cell-note">{{ c.note }}</span>{% endif %}
+            {# The last two columns are always estimated, so their label is in the heading. #}
+            {% if c.status == "estimated" and key not in ["orbit", "temperature"] %}<span class="badge badge-estimated">Estimated</span>{% endif %}
+            {% endif %}
+          </td>
+          {% endfor %}
+          <td>
+            {% if p.discovery_year or p.discovery_method %}
+            <span class="cell-value">{{ p.discovery_year or "Year unknown" }}</span>
+            {% if p.discovery_method %}<span class="cell-note">{{ p.discovery_method }}</span>{% endif %}
+            {% else %}<span class="badge badge-unknown">Unknown</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="system-note">Values without a label were measured. Each planet's own page has every value with its source and how it was measured.</p>
+  </section>
+
+  {{ pc.legend() }}
+
+  {# ---- The star itself, in the same boxes as a planet page ---- #}
+  <section class="fact-section" aria-labelledby="star-title">
+    <h2 id="star-title">The star, {{ star }}</h2>
+    <div class="fact-grid">
+      {% for fact in facts %}
+      {{ pc.fact_box(fact, status_labels) }}
+      {% endfor %}
+    </div>
+  </section>
+
+  <nav class="more-ways planet-more" aria-label="Keep exploring">
+    <span>Keep exploring:</span>
+    <a href="{{ url_for('pages.all_systems') }}">Every star with more than one planet &rarr;</a>
+    <a href="{{ url_for('pages.records') }}">Record breakers &rarr;</a>
+    <a href="{{ url_for('pages.all_planets') }}">All planets, A to Z &rarr;</a>
+  </nav>
+
+  <footer class="planet-sources">
+    <p>
+      Every number on this page comes from the NASA Exoplanet Archive{% if refresh %}, last refreshed
+      {{ refresh.date_text }}{% endif %}.
+      <a href="{{ nasa_url }}" rel="noopener">Read the {{ star }} system's full entry on the archive</a>.
+    </p>
+    <p><a class="button-stamp perf" href="{{ url_for('pages.surprise') }}"><span>Send me somewhere else</span></a></p>
+  </footer>
+</article>
+{% endblock %}

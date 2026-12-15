@@ -10,8 +10,8 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, db, directory, explore as ex, highlights, weird
-from .facts import STATUS_LABELS, build_planet_page, quick_facts
+from . import about as about_info, api, db, directory, explore as ex, highlights, systems, weird
+from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
 from . import seo
@@ -89,11 +89,54 @@ def planet(slug):
          "facts": quick_facts(other)}
         for other in db.get_system(planet.get("host_star")) if other["slug"] != planet["slug"]
     ]
+    # A planet that shares its star sits under that star's system page in
+    # the breadcrumb trail; a planet alone around its star sits under the
+    # A to Z list.
+    if siblings:
+        parent = (planet["host_star"], url_for("pages.system", slug=systems.system_slug(planet["host_star"])))
+        trail = [("Star systems", url_for("pages.all_systems")), parent]
+    else:
+        trail = [("All planets", url_for("pages.all_planets"))]
     return render_template("planet.html", planet=planet, page=page, color=color,
-                           status_labels=STATUS_LABELS, siblings=siblings,
+                           status_labels=STATUS_LABELS, siblings=siblings, trail=trail,
+                           system_url=siblings and trail[-1][1],
                            title=seo.planet_title(planet), summary=summary,
                            share_text=seo.planet_share_text(planet, page),
-                           schema=seo.planet_schema(planet, page, summary))
+                           schema=seo.planet_schema(planet, page, summary, trail))
+
+
+@pages.route("/system/<slug>")
+def system(slug):
+    """One star and every planet NASA lists around it (see systems.py)."""
+    star = db.find_host_star(slug, systems.system_slug)
+    if star is None:
+        abort(404)
+    planets = db.get_system(star)
+    if len(planets) < systems.MIN_PLANETS:
+        # A star with one planet: that planet's page already says it all.
+        return redirect(url_for("pages.planet", slug=planets[0]["slug"]), code=301)
+    record, disagreements = systems.star_record(planets)
+    summary = systems.summary(star, record, planets)
+    rows = systems.planet_row
+    return render_template(
+        "system.html", star=star, record=record, summary=summary,
+        facts=systems.star_page_facts(record, disagreements),
+        rows=[{**rows(p), "color": highlights.planet_color(p.get("temperature_k"))} for p in planets],
+        disputed=sum(1 for p in planets if p.get("is_disputed")),
+        light_years=systems.light_years(record.get("distance_pc")),
+        title=systems.title(star, len(planets)), status_labels=STATUS_LABELS,
+        nasa_url=nasa_page_url(star),
+        schema=seo.system_schema(star, record, planets, summary),
+    )
+
+
+@pages.route("/systems")
+def all_systems():
+    """Every star with two or more known planets, most planets first."""
+    groups = systems.index_groups(db.get_systems(systems.MIN_PLANETS))
+    return render_template("systems.html", groups=groups,
+                           total=sum(len(group) for _, group in groups),
+                           schema=seo.page_schema("Star systems", "pages.all_systems"))
 
 
 @pages.route("/planets")

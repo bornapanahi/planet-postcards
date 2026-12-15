@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Star systems with more than one known planet · Planet Postcards{% endblock %}
+{% block description %}All {{ "{:,}".format(total) }} stars with two or more confirmed exoplanets in the NASA Exoplanet Archive, from the most crowded systems down. Each one opens a page with every planet side by side.{% endblock %}
+
+{% block content %}
+<article class="directory">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">Star systems</p>
+    <h1>Stars with company</h1>
+    <p class="lead">
+      {% if total %}{{ "{:,}".format(total) }} {{ "star is" if total == 1 else "stars are" }} known to have two or more planets.{% else %}No star systems yet.{% endif %}
+      Each one has a page with all of its planets side by side and the star's own facts.
+      The most crowded come first. A star with a single known planet is on that planet's page;
+      <a href="{{ url_for('pages.all_planets') }}">All planets, A to Z</a> lists them all.
+    </p>
+  </div>
+</section>
+
+{% if groups|length > 1 %}
+<nav class="directory-pages" aria-label="Jump to">
+  <ol>
+    {% for count, group in groups %}
+    <li><a href="#planets-{{ count }}">{{ count }} planets ({{ group|length }})</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+
+{% for count, group in groups %}
+<section aria-labelledby="planets-{{ count }}">
+  <h2 id="planets-{{ count }}">{{ count }} planets</h2>
+  <ul class="directory-list{% if group|length < 6 %} directory-wide{% endif %}">
+    {% for s in group %}
+    <li><a href="{{ url_for('pages.system', slug=s.slug) }}">{{ s.host_star }}</a>{% if s.light_years %} <span class="directory-extra">{{ s.light_years }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+</article>
+{% endblock %}

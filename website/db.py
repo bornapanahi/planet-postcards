@@ -153,6 +153,29 @@ def get_system(host_star):
     return [dict(row) for row in rows]
 
 
+def get_systems(min_planets=2):
+    """Every star with at least `min_planets` planets in the data: its name,
+    how many planets, and its distance (for the list of star systems)."""
+    rows = get_db().execute(
+        "SELECT host_star, COUNT(*) AS planets, MAX(distance_pc) AS distance_pc "
+        "FROM planets WHERE host_star IS NOT NULL "
+        "GROUP BY host_star HAVING COUNT(*) >= ?", (min_planets,)
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def find_host_star(slug, make_slug):
+    """The star whose name turns into `slug` (e.g. "trappist-1" ->
+    "TRAPPIST-1"), or None. `make_slug` is the rule that turns a name into
+    an address (systems.system_slug). A few thousand names, so checking
+    them all takes about a millisecond."""
+    rows = get_db().execute("SELECT DISTINCT host_star FROM planets WHERE host_star IS NOT NULL")
+    for row in rows:
+        if make_slug(row["host_star"]) == slug:
+            return row["host_star"]
+    return None
+
+
 def get_all_names():
     """Every planet's name, slug and star, for the A to Z list."""
     rows = get_db().execute("SELECT name, slug, host_star FROM planets").fetchall()

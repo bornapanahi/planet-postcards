@@ -102,7 +102,8 @@
     {% if page_exists("pages.api_docs") %}
     <p class="footer-links"><a href="{{ url_for('pages.api_docs') }}">Public API</a>: every planet as JSON, free to use</p>
     {% endif %}
-    <p class="footer-links"><a href="{{ url_for('pages.all_planets') }}">All planets, A to Z</a>: every name on one list</p>
+    <p class="footer-links"><a href="{{ url_for('pages.all_planets') }}">All planets, A to Z</a>: every name on one list.
+      <a href="{{ url_for('pages.all_systems') }}">Star systems</a>: every star with more than one planet</p>
     <p>
       Data from the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>{% if refresh %},
       last refreshed {{ refresh.date_text }} ({{ "{:,}".format(refresh.planet_count) }} planets){% endif %}.

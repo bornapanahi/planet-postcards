@@ -107,7 +107,9 @@ class SeoTests(unittest.TestCase):
         by_type = {item["@type"]: item for item in graph}
         self.assertEqual(by_type["WebPage"]["url"], SITE + "/planet/kepler-22-b")
         crumbs = [(c["name"], c["item"]) for c in by_type["BreadcrumbList"]["itemListElement"]]
-        self.assertEqual(crumbs, [("Home", SITE + "/"), ("All planets", SITE + "/planets"),
+        # Kepler-22 has two planets here, so the trail goes through its system.
+        self.assertEqual(crumbs, [("Home", SITE + "/"), ("Star systems", SITE + "/systems"),
+                                  ("Kepler-22", SITE + "/system/kepler-22"),
                                   ("Kepler-22 b", SITE + "/planet/kepler-22-b")])
         values = {p["name"]: p["value"] for p in by_type["Thing"]["additionalProperty"]}
         self.assertEqual(values["Radius"], 2.1)

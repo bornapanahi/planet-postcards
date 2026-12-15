@@ -26,6 +26,7 @@ planet-postcards/
 │   ├── ask_limits.py        fair-use limits: 400 a day site-wide, 10 a day and 3 a minute per visitor
 │   ├── seo.py               page titles and summaries, structured data, link previews, /robots.txt, /sitemap.xml, /favicon.ico, the 500 page, static caching
 │   ├── directory.py         the A to Z list of every planet (/planets): natural sorting, cut into pages
+│   ├── systems.py           star system pages (/system/<star>, /systems): one star's planets side by side
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   ├── static/js/ask.js     sends a question from the box and shows the answer
 │   ├── static/fonts/        Inter and Space Grotesk, served from the site itself (with their licenses)
@@ -38,6 +39,7 @@ planet-postcards/
 │   ├── test_records_weird.py  tests for Record breakers and Weird worlds (run offline)
 │   ├── test_launch_polish.py  tests for link previews, sitemap, caching and error pages
 │   ├── test_seo.py          tests for titles, summaries, structured data, the A to Z list, system links and fonts
+│   ├── test_systems.py      tests for the star system pages and their list
 │   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
 │   ├── test_ask.py          tests for the AI box: providers, fallback, limits, privacy (no real AI calls)
 │   ├── test_daily_refresh.py  tests for the daily refresh script, its workflow, and the refresh date on every page
@@ -197,8 +199,19 @@ Everything here lives in `website/seo.py` unless noted.
   so that Kepler-9 b comes before Kepler-10 b. It is linked from the footer of
   every page. Each planet page also links to the other planets of its star
   (`db.get_system()`).
+- **Star systems.** Every star with two or more planets has a page,
+  `/system/<star>` (e.g. `/system/trappist-1`, the address people land on from
+  searches like "TRAPPIST-1 planets"), built by `systems.py` and
+  `templates/system.html`: a summary written from the data, every planet side
+  by side in a table, and the star's facts in the same boxes as a planet page.
+  NASA's table repeats the star's values in each planet's row, and different
+  studies sometimes disagree; the page shows the value most rows give (on a
+  tie, the closest planet's), keeps that row's source, and says what the
+  range is. `/systems` lists them all, most planets first. A star with one
+  planet redirects to that planet. A planet that shares its star has the
+  system in its breadcrumb trail (Home / Star systems / star / planet).
 - **The sitemap.** `/sitemap.xml` lists the main pages, the pages of the A to Z
-  list and every planet. Only the main pages carry `<lastmod>`: NASA's table
+  list, every star system and every planet. Only the main pages carry `<lastmod>`: NASA's table
   doesn't say when a single planet's values last changed, so the planet pages
   don't claim a date.
 - **Fonts.** Inter and Space Grotesk are served from `static/fonts/` instead of

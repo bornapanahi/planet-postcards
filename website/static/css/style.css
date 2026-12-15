@@ -1083,6 +1083,28 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .system-name { font-family: var(--heading-font); font-weight: 600; }
 .system-facts { color: var(--muted); font-size: 0.88rem; }
 .planet-more { margin-top: 40px; }
+.system-more { margin: 14px 0 0; font-weight: 600; }
+
+/* ---- Star system pages ---- */
+
+.system-lead { max-width: 46rem; }
+.system-table th[scope="row"] { white-space: nowrap; }
+.system-table td { min-width: 9.5rem; }
+.system-table tbody th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--text); }
+.system-planet { display: inline-flex; align-items: center; gap: 10px; font-family: var(--heading-font); font-weight: 600; }
+.system-planet .planet-dot { width: 22px; height: 22px; flex: none; }
+.system-table .badge { margin-top: 4px; }
+.system-table thead .badge { display: table; letter-spacing: 0.1em; }
+/* On a phone the table scrolls sideways; the planet names stay in view. */
+.system-table tbody th, .system-table thead th:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+@media (max-width: 640px) {
+  .system-table td { min-width: 8rem; }
+  .system-planet .planet-dot { display: none; }
+}
+.cell-value { display: block; font-variant-numeric: tabular-nums; }
+.cell-note { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.directory-extra { color: var(--muted); font-size: 0.82rem; }
+.directory-wide { columns: 3 240px; }
 
 /* ---- All planets, A to Z ---- */
 
