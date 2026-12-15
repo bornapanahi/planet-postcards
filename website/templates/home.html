@@ -67,6 +67,28 @@
 </section>
 {% endif %}
 
+{# ---- 2b. A sheet of stamps: more record holders, each drawn from its data ---- #}
+{% if stamps %}
+<section class="stamp-sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <h2 id="sheet-title">Still in the mailbag</h2>
+    <p>More record holders, each stamp drawn from the planet's own NASA numbers.</p>
+  </div>
+  <ul class="sheet-grid">
+    {% for r in stamps %}
+    <li>
+      <a class="sheet-stamp" href="{{ url_for('pages.planet', slug=r.planet.slug) }}">
+        {{ planet_stamp(r.planet) }}
+        <span class="sheet-title">{{ r.title }}</span>
+        <span class="sheet-fact">{{ r.fact.headline }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="sheet-more"><a href="{{ url_for('pages.records') }}">Every record &rarr;</a></p>
+</section>
+{% endif %}
+
 {# ---- 3. Four ways in: mini postcards ---- #}
 <section class="postcards" aria-labelledby="postcards-title">
   <h2 id="postcards-title">Four ways in</h2>
@@ -82,7 +104,7 @@
       {% endif %}
     <li>
       {% if link %}<a class="postcard" href="{{ link }}">{% else %}<div class="postcard postcard-soon">{% endif %}
-        {{ pc.stamp(ex.color if ex else "planet-mystery", ex.planet.discovery_year if ex else "?", "", "stamp-small") }}
+        {{ pc.stamp(ex.color if ex else "planet-mystery", ex.planet.discovery_year if ex else "?", "", "stamp-small", planet=ex.planet if ex else None) }}
         <h3>{{ card.title }}</h3>
         {% if ex %}
           <p class="postcard-name">{{ ex.planet.name }}</p>

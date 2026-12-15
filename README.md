@@ -6,15 +6,15 @@ Every confirmed planet beyond our sun, each one sent to you as a postcard, built
 
 Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archive every day. Nothing to install and no sign-up. It runs on a free server, so the first visit after a quiet spell can take about a minute to wake up.
 
-![The Planet Postcards home page: "Real planets. Real data. Wish you were there.", a Surprise me stamp and today's postcard](screenshots/home.png)
+![The Planet Postcards home page: "Real planets. Real data. Wish you were there.", a Surprise me stamp and today's postcard with its planet drawn as a stamp](screenshots/home.png)
 
 ## What you can do
 
-**Open a planet's postcard.** Every planet has its own page: how big it is, how heavy, how long its year lasts, how hot it gets, what its star is like, how far away it is and how it was found. Every number is NASA's exact value with its unit, next to what it means in Earth terms. Research terms like *semi-major axis* or *M sin i* are kept and explained right where they appear.
+**Open a planet's postcard.** Every planet has its own page, fronted by a postage stamp drawn from its data: colored by its temperature, sized by its radius, gray with a "?" where NASA has no value. Inside: how big it is, how heavy, how long its year lasts, how hot it gets, what its star is like, how far away it is and how it was found. Every number is NASA's exact value with its unit, next to what it means in Earth terms. Research terms like *semi-major axis* or *M sin i* are kept and explained right where they appear.
 
 **Know what's solid and what isn't.** Each number carries a label. **Measured** means astronomers observed it. **Estimated** means it was worked out from other values. **Unknown** means nobody knows yet, and the site says so instead of guessing. Every value links to the paper it came from.
 
-![A planet page for TRAPPIST-1 e, with Measured, Estimated and Unknown labels on its facts](screenshots/planet-page.png)
+![A planet page for TRAPPIST-1 e: its stamp, its quick facts and a two-sentence summary on the back of the postcard](screenshots/planet-page.png)
 
 **See how we know.** Every number has a "How do we know this?" note that names the technique behind it. A transit measured the radius. The star's wobble gave a minimum mass. Transit timing weighed it. The notes are written by hand and picked from NASA's records of which techniques have detected each planet. When those records can't say which technique produced a value, the note says so and points to the source study instead of guessing.
 
@@ -22,15 +22,17 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Surprise me.** One click, one random world out of all 6,477.
 
-**Explore.** Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.
+**Explore.** Opens on the nearest planets first. Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.
 
-**Look one up.** Every planet is also on one plain A to Z list, and each planet's page links to the other planets around its star.
+**Look one up.** Every planet is also on one plain A to Z list, grouped by catalog (Kepler, TOI, HD...) so it's quick to scan, and each planet's page links to the other planets around its star.
 
 **Star systems.** Every star with more than one known planet has its own page, like [TRAPPIST-1](https://planet-postcards.onrender.com/system/trappist-1): all its planets side by side in one table, closest orbit first, with the star's own facts below. Each one is illustrated from the data: a stamp of the star colored by its temperature, the orbits drawn to scale from above, and the planets side by side at true size next to Earth. When NASA's entries for different planets give the star different values from different studies, the page says so and shows the range.
 
 ![The TRAPPIST-1 system page: a stamp of the red dwarf star and the seven orbits drawn to scale](screenshots/star-system.png)
 
-**Record breakers.** The closest and the most distant, the hottest and the coldest, the biggest, the smallest and the heaviest, the shortest and the longest years, plus the first planets ever confirmed and the newest.
+**Record breakers.** The closest and the most distant, the hottest and the coldest, the biggest, the smallest and the heaviest, the shortest and the longest years, plus the first planets ever confirmed and the newest. Each record is a small postcard with the holder's stamp.
+
+![Record breakers: the largest, smallest and most massive known exoplanets, each with its stamp](screenshots/records.png)
 
 **Weird worlds.** A planet wider than the star it orbits. One that circles a dead star. One lighter than water. The headlines are written by hand, the numbers under them are NASA's, and anything worked out from them shows its formula.
 

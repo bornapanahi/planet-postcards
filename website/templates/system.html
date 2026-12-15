@@ -63,14 +63,11 @@
 
   {# ---- Every planet side by side, closest orbit first ---- #}
   <section class="fact-section" aria-labelledby="planets-title">
-    <h2 id="planets-title">{{ rows|length }} planets, closest orbit first</h2>
-    <p class="system-note">
-      Exact values as NASA gives them, with what they mean in Earth terms underneath.
-      The <strong>semi-major axis</strong> is a planet's average distance from its star
-      (1 au is the Earth-Sun distance). The <strong>equilibrium temperature</strong> is how warm
-      the planet would be from its star's light alone, with no atmosphere trapping heat.
-      Both are always worked out from other values, so both columns are estimated.
-    </p>
+    <h2 id="planets-title">The numbers behind the drawings</h2>
+    <p class="system-note">{{ rows|length }} planets, closest orbit first: exact values as NASA gives them, Earth terms underneath.</p>
+    {# The table is a ledger on the same cream paper as the stamps, each
+       planet marked with the same drawing as in the pictures above. #}
+    <div class="ledger paper">
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="planets-title">
     <table class="api-table system-table">
       <thead>
@@ -89,7 +86,7 @@
         {% set p = row.planet %}
         <tr>
           <th scope="row">
-            <a class="system-planet" href="{{ url_for('pages.planet', slug=p.slug) }}">{{ pc.planet_dot(row.color) }}<span>{{ p.name }}</span></a>
+            <a class="system-planet" href="{{ url_for('pages.planet', slug=p.slug) }}">{{ planet_icon(p, 30, "ledger-" ~ p.slug) }}<span>{{ p.name }}</span></a>
             {% if p.is_disputed %}<span class="badge badge-disputed">Disputed</span>{% endif %}
           </th>
           {% for key in ["radius", "mass", "year", "orbit", "temperature"] %}
@@ -116,10 +113,15 @@
       </tbody>
     </table>
     </div>
-    <p class="system-note">Values without a label were measured. Each planet's own page has every value with its source and how it was measured.</p>
+    <p class="ledger-note">
+      Values without a label were measured; <span class="badge badge-estimated">Estimated</span> ones were worked out
+      from other values; <span class="badge badge-unknown">Unknown</span> means NASA has no value yet, so we don't guess.
+      The <strong>semi-major axis</strong> is a planet's average distance from its star (1 au is the Earth-Sun distance).
+      The <strong>equilibrium temperature</strong> is how warm it would be from its star's light alone, with no
+      atmosphere trapping heat. Each planet's own page has every value with its source and how it was measured.
+    </p>
+    </div>
   </section>
-
-  {{ pc.legend() }}
 
   {# ---- The star itself, in the same boxes as a planet page ---- #}
   <section class="fact-section" aria-labelledby="star-title">

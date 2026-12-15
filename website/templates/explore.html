@@ -146,7 +146,7 @@
       {% set f = card.fact %}
       <li>
         <a class="postcard planet-row" href="{{ url_for('pages.planet', slug=p.slug) }}">
-          {{ pc.stamp(card.color, p.discovery_year or "?", "", "stamp-small") }}
+          {{ pc.stamp(card.color, p.discovery_year or "?", "", "stamp-small", planet=p) }}
           <h3 class="postcard-name">{{ p.name }}</h3>
           <p class="row-label">{{ f.label }}</p>
           <p class="row-headline{% if f.status == 'unknown' %} row-unknown{% endif %}">{{ f.headline }}</p>

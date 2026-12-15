@@ -46,16 +46,11 @@
         worth a visit.
       </p>
       <p>
-        The NASA Exoplanet Archive is the reference catalogue: hundreds of properties per
-        planet, each tied to the published paper that reported it. It is built for
-        researchers, and it reads that way: columns named <code>pl_orbsmax</code> and
-        <code>st_teff</code>, a query language, tables you download.
-      </p>
-      <p>
-        This site keeps the real numbers and changes the way in. One page per planet, leading
-        with what people ask first: how big, how hot, how long a year lasts, how far away.
-        Every value sits beside its Earth-terms comparison, its label and its source. Where
-        nobody knows the answer yet, the page says so.
+        The NASA Exoplanet Archive is the reference catalogue, built for researchers: columns
+        named <code>pl_orbsmax</code> and <code>st_teff</code>, a query language, tables you
+        download. This site keeps the real numbers and changes the way in: one page per planet,
+        leading with how big, how hot, how long a year lasts and how far away, each value beside
+        its Earth-terms comparison, its label and its source.
       </p>
       <p>
         No accounts, no lessons, no quizzes. Start with
@@ -91,12 +86,10 @@
     (<code>pscomppars</code>, <a href="https://doi.org/{{ info.TABLE_DOI }}">doi:{{ info.TABLE_DOI }}</a>).
   </p>
   <p>
-    It has exactly one row per confirmed planet. For each planet, the archive starts from the
-    planet's default published solution and fills the gaps from other papers, preferring the
-    most precise value and then the most recent. That makes it the most complete table the
-    archive offers, but the archive itself cautions that the values for one planet can come
-    from different studies and are not guaranteed to agree with each other. That is why every
-    value on a planet page names its own source rather than the planet having one source.
+    It has one row per confirmed planet: the planet's default published solution, with gaps
+    filled from other papers (most precise first, then most recent). It is the most complete
+    table the archive offers, but one planet's values can come from different studies, which is
+    why every value on a planet page names its own source.
   </p>
 
   <div class="about-refresh paper">
@@ -166,8 +159,10 @@
     </div>
   </div>
   <p class="api-note">
-    The drawn planets are illustrations, not photos. Their color follows the estimated
-    temperature, from icy blue to white-hot, and gray means the temperature is unknown.
+    The drawn planets are illustrations generated from the data, not photos. A planet's color
+    follows its equilibrium temperature, from icy blue to scorching pink, and its drawn size
+    follows its radius; gray means the temperature is unknown, and a dashed ring with a
+    &ldquo;?&rdquo; means the size is. The bands and patches are decoration: nobody has seen these surfaces.
   </p>
 </section>
 
@@ -180,8 +175,12 @@
     is listed here, with the constants the code uses.
   </p>
 
+  {# Each group of formulas folds away, so the page reads as headings
+     first; the tables stay in the HTML for anyone (or any search engine)
+     that wants them. #}
   {% for group in formulas %}
-  <h3 class="about-h3">{{ group.title }}</h3>
+  <details class="about-fold">
+  <summary><h3 class="about-h3">{{ group.title }}</h3> <span>{{ group.rows|length }} formula{{ "s" if group.rows|length != 1 }}</span></summary>
   <div class="table-wrap">
   <table class="api-table formula-table">
     <thead><tr><th scope="col">What</th><th scope="col">How it's worked out</th></tr></thead>
@@ -192,6 +191,7 @@
     </tbody>
   </table>
   </div>
+  </details>
   {% endfor %}
 
   <div class="about-two">
@@ -251,18 +251,23 @@
 <section class="fact-section about-section" id="glossary" aria-labelledby="glossary-title">
   <h2 id="glossary-title">Research terms</h2>
   <p>The site uses the terms astronomers use. Each is defined where it appears; here they are in one place.</p>
+  <details class="about-fold">
+  <summary><h3 class="about-h3">The terms</h3> <span>{{ glossary|length }} terms</span></summary>
   <dl class="glossary">
     {% for term, meaning in glossary %}
     <div><dt>{{ term }}</dt><dd>{{ meaning }}</dd></div>
     {% endfor %}
   </dl>
+  </details>
 
-  <h3 class="about-h3">How planets are found</h3>
+  <details class="about-fold">
+  <summary><h3 class="about-h3">How planets are found</h3> <span>{{ methods|length }} methods</span></summary>
   <dl class="glossary">
     {% for name, how in methods %}
     <div><dt>{{ name }}</dt><dd>{{ how }}</dd></div>
     {% endfor %}
   </dl>
+  </details>
 </section>
 
 {# ---- API ---- #}

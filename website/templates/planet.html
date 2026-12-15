@@ -122,7 +122,7 @@
       {% for other in siblings %}
       <li>
         <a href="{{ url_for('pages.planet', slug=other.planet.slug) }}">
-          {{ pc.planet_dot(other.color) }}
+          {{ planet_icon(other.planet, 40, "sibling-" ~ other.planet.slug) }}
           <span class="system-name">{{ other.planet.name }}</span>
           <span class="system-facts">{% if other.facts %}{{ other.facts|join(". ") }}.{% else %}Size and year unknown.{% endif %}</span>
         </a>

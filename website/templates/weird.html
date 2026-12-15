@@ -27,7 +27,7 @@
     <div class="weird-front">
       <p class="weird-number">No. {{ "%02d"|format(loop.index) }}</p>
       <p class="weird-kicker">{{ w.kicker }}</p>
-      {{ pc.planet_dot(w.color, "planet-dot-mid") }}
+      {{ planet_icon(p, 110, "weird-" ~ p.slug) }}
       <p class="weird-name"><a href="{{ url_for('pages.planet', slug=p.slug) }}">{{ p.name }}</a></p>
       <p class="weird-host">c/o {{ p.host_star or "an unnamed star" }}</p>
     </div>

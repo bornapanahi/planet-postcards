@@ -46,6 +46,22 @@
   </div>
 </section>
 
+{# ---- Docs layout: a table of contents beside the sections (it sits on
+     top on phones). Plain links to the section ids, no JavaScript. ---- #}
+<div class="doc-layout">
+<nav class="doc-toc" aria-labelledby="toc-title">
+  <p class="eyebrow" id="toc-title">On this page</p>
+  <ol>
+    <li><a href="#endpoints">Endpoints</a></li>
+    <li><a href="#list"><code>/api/planets</code> <span>list and filter</span></a></li>
+    <li><a href="#one"><code>/api/planets/&lt;slug&gt;</code> <span>one planet</span></a></li>
+    <li><a href="#random"><code>/api/random</code> <span>a random planet</span></a></li>
+    <li><a href="#values">Reading a value</a></li>
+    <li><a href="#errors">Errors</a></li>
+    <li><a href="#fair-use">Freshness, caching and credit</a></li>
+  </ol>
+</nav>
+<div class="doc-body">
 {# ---- The three endpoints at a glance ---- #}
 <section class="fact-section" aria-labelledby="endpoints">
   <h2 id="endpoints">Endpoints</h2>
@@ -212,6 +228,9 @@
     </li>
   </ul>
 </section>
+
+</div>
+</div>
 
 </article>
 {% endblock %}

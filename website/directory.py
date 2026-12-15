@@ -51,3 +51,83 @@ def split_pages(planets):
                       "first": chunk[0]["name"], "last": chunk[-1]["name"]})
     return pages
 
+
+
+# At least this many names from one catalog on a page (Kepler,
+# TOI, HD, WASP...) gets its own group; smaller ones share a letter.
+FAMILY_MIN = 40
+# A catalog group longer than this is cut into number ranges
+# ("Kepler 1–96", "Kepler 97–212"...), so no group is a wall of names.
+GROUP_MAX = 120
+CHUNK = 100
+
+
+def family(name):
+    """The catalog a name comes from: its leading letters ("Kepler-10 b" ->
+    "Kepler", "HAT-P-7 b" -> "HAT-P", "K2-18 b" -> "K2"). Names that start
+    with a digit ("11 Com b") go under "0-9"."""
+    match = re.match(r"[A-Za-z]+\d(?=-)|[A-Za-z]+(?:-[A-Za-z]+)*", name)
+    return match.group(0) if match else "0-9"
+
+
+def group_names(planets):
+    """Cut one page of the list (already in order) into groups to scan:
+    big catalogs by name ("Kepler", 412 planets), everything else by first
+    letter ("More H names"). Every planet stays in the list, in order; the
+    groups only add headings to jump to.
+
+    Returns [{"id", "label", "planets"}, ...].
+    """
+    counts = {}
+    for planet in planets:
+        counts[family(planet["name"])] = counts.get(family(planet["name"]), 0) + 1
+    groups = []
+    for planet in planets:
+        fam = family(planet["name"])
+        if counts[fam] >= FAMILY_MIN:
+            label = fam
+        else:
+            first = planet["name"][:1].upper()
+            label = "0-9" if not first.isalpha() else first
+        if not groups or groups[-1]["label"] != label:
+            groups.append({"label": label, "planets": []})
+        groups[-1]["planets"].append(planet)
+    groups = [part for group in groups for part in split_group(group)]
+    # A letter that is also a big catalog's name (e.g. "K" for K2) is fine:
+    # ids just need to be unique on the page.
+    seen = {}
+    for group in groups:
+        base = "names-" + re.sub(r"[^a-z0-9]+", "-", group["label"].lower()).strip("-")
+        seen[base] = seen.get(base, 0) + 1
+        group["id"] = base if seen[base] == 1 else f"{base}-{seen[base]}"
+    return groups
+
+
+def catalog_number(name):
+    """The first number after the catalog's name ("Kepler-1047 c" -> "1047",
+    "K2-18 b" -> "18"), or None."""
+    match = re.search(r"\d+", name[len(family(name)):])
+    return match.group(0) if match else None
+
+
+def split_group(group):
+    """Cut a long catalog group into runs of about CHUNK names, never
+    splitting one star's planets, each labelled with its number range."""
+    planets = group["planets"]
+    if len(planets) <= GROUP_MAX or group["label"] == "0-9" or len(group["label"]) == 1:
+        return [group]
+    parts, start = [], 0
+    while start < len(planets):
+        end = min(start + CHUNK, len(planets))
+        # Move the cut forward until the star (its number) changes.
+        while end < len(planets) and catalog_number(planets[end]["name"]) == catalog_number(planets[end - 1]["name"]):
+            end += 1
+        if len(planets) - end < CHUNK // 3:   # don't leave a tiny last run
+            end = len(planets)
+        chunk = planets[start:end]
+        low, high = catalog_number(chunk[0]["name"]), catalog_number(chunk[-1]["name"])
+        label = group["label"] if not low else (f"{group['label']} {low}" if low == high
+                                                 else f"{group['label']} {low}\u2013{high}")
+        parts.append({"label": label, "planets": chunk})
+        start = end
+    return parts

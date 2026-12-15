@@ -29,6 +29,12 @@ def home():
 
     featured = highlights.get_record(featured_key)
     record = highlights.get_record(next_key)
+    # A strip of stamps under today's postcard: the next few records in the
+    # rotation, so the home page shows more than one
+    # world. Each is drawn from its own data.
+    start = rotation.index(featured_key)
+    upcoming = [rotation[(start + i) % len(rotation)] for i in range(2, 6)]
+    stamps = [r for r in (highlights.get_record(key) for key in upcoming) if r]
     weird = highlights.get_record("least_dense")
 
     # How many planets the archive has right now, for the hand-written blurbs.
@@ -56,7 +62,7 @@ def home():
     ]
     description = seo.HOME_DESCRIPTION.format(count=count)
     response = make_response(render_template(
-        "home.html", featured=featured, postcards=postcards,
+        "home.html", featured=featured, postcards=postcards, stamps=stamps,
         description=description, schema=seo.site_schema(description)))
     # Today's postcard changes at midnight UTC, so browsers and any cache in
     # between must check for a fresh copy instead of reusing yesterday's page.
@@ -154,6 +160,7 @@ def all_planets(number=1):
         abort(404)
     current = list_pages[number - 1] if list_pages else None
     return render_template("planets.html", list_pages=list_pages, current=current,
+                           group_names=directory.group_names,
                            total=sum(len(p["planets"]) for p in list_pages),
                            schema=seo.page_schema("All planets", "pages.all_planets"))
 

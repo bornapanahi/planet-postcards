@@ -41,10 +41,11 @@ BUILT_WITH = [
                    "HTTP caching (ETags) and CORS."),
     ("Frontend", "Server-rendered Jinja templates, semantic HTML and hand-written CSS with no "
                  "framework; JavaScript and Chart.js for the charts."),
-    ("Illustrations", "Flat, stamp-style SVG drawings generated in Python from each system's "
-                      "NASA values: orbit diagrams to scale, size line-ups and star colors "
-                      "from surface temperature. Drawn on the server, so there are no image "
-                      "files to download."),
+    ("Illustrations", "Flat, stamp-style SVG drawings generated in Python from NASA's values: "
+                      "a postage stamp for every planet (color from its temperature, size from "
+                      "its radius), orbit diagrams to scale, size line-ups and star colors from "
+                      "surface temperature. Drawn on the server, so there are no image files to "
+                      "download."),
     ("Testing", "Automated tests with Python's unittest, run against a small sample database."),
     ("Hosting", "Render, with the gunicorn web server. Every push to GitHub redeploys the site, "
                 "each deploy rebuilds the database from fresh NASA data, and a health check "

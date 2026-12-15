@@ -1018,6 +1018,7 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .weird-number { font-family: var(--heading-font); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.24em; color: var(--muted); }
 .weird-kicker { color: var(--accent); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; margin: 6px 0 18px !important; }
 .planet-dot-mid { width: 110px; height: 110px; }
+.weird-front .planet-icon { width: 110px; height: 110px; margin: 6px auto; }
 .weird-name { font-family: var(--heading-font); font-weight: 700; font-size: 1.45rem; line-height: 1.15; margin-top: 18px !important; overflow-wrap: anywhere; }
 .weird-name a { color: var(--text); text-decoration: none; }
 .weird-name a:hover { color: var(--accent); }
@@ -1086,7 +1087,7 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   text-decoration: none;
 }
 .system-list a:hover { border-color: var(--accent); }
-.system-list .planet-dot { grid-row: span 2; width: 30px; height: 30px; }
+.system-list .planet-dot, .system-list .planet-icon { grid-row: span 2; width: 34px; height: 34px; }
 .system-name { font-family: var(--heading-font); font-weight: 600; }
 .system-facts { color: var(--muted); font-size: 0.88rem; }
 .planet-more { margin-top: 40px; }
@@ -1099,14 +1100,31 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .system-table td { min-width: 9.5rem; }
 .system-table tbody th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--text); }
 .system-planet { display: inline-flex; align-items: center; gap: 10px; font-family: var(--heading-font); font-weight: 600; }
-.system-planet .planet-dot { width: 22px; height: 22px; flex: none; }
+.system-planet .planet-icon { width: 30px; height: 30px; }
+/* The table as a ledger on cream paper, with an airmail edge on top. */
+.ledger {
+  margin-top: 16px;
+  border-radius: var(--radius);
+  border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(135deg, #ff5b3a 0 14px, var(--paper) 14px 22px, var(--airmail-blue) 22px 36px, var(--paper) 36px 44px) 6;
+  box-shadow: 0 30px 60px -36px #000;
+}
+.ledger .table-wrap { margin: 0; }
+.ledger .api-table { background: transparent; border: 0; }
+.ledger .api-table th, .ledger .api-table td { border-bottom-color: #1c1b2926; }
+.ledger .system-table tbody th { color: var(--ink); }
+.ledger .system-planet { color: var(--ink); text-decoration: none; }
+.ledger .system-planet span { text-decoration: underline; text-decoration-color: var(--ink-red); text-underline-offset: 3px; }
+.ledger .system-planet:hover span { color: var(--ink-red); }
+.ledger-note { margin: 0; padding: 14px 16px 18px; border-top: 1px dashed #1c1b2940; font-size: 0.85rem; line-height: 1.6; color: var(--ink-muted); }
+.ledger-note .badge { margin: 0 2px; }
 .system-table .badge { margin-top: 4px; }
 .system-table thead .badge { display: table; letter-spacing: 0.1em; }
 /* On a phone the table scrolls sideways; the planet names stay in view. */
-.system-table tbody th, .system-table thead th:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
+.system-table tbody th, .system-table thead th:first-child { position: sticky; left: 0; background: var(--paper); z-index: 1; }
 @media (max-width: 640px) {
   .system-table td { min-width: 8rem; }
-  .system-planet .planet-dot { display: none; }
+  .system-planet .planet-icon { width: 22px; height: 22px; }
 }
 .cell-value { display: block; font-variant-numeric: tabular-nums; }
 .cell-note { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
@@ -1181,14 +1199,17 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
      the drawn planet on the left, the words beside it. */
   .weird-front { display: grid; grid-template-columns: 64px 1fr; column-gap: 16px; align-items: center; justify-items: start; text-align: left; padding: 18px 20px; }
   .weird-front > * { grid-column: 2; }
-  .weird-front .planet-dot { grid-column: 1; grid-row: 1 / span 4; width: 60px; height: 60px; }
+  .weird-front .planet-dot, .weird-front .planet-icon { grid-column: 1; grid-row: 1 / span 4; width: 60px; height: 60px; margin: 0; }
   .weird-kicker { margin: 2px 0 6px !important; }
   .weird-name { margin: 0 !important; font-size: 1.25rem; }
 }
 
 @media (max-width: 640px) {
   .site-header { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .site-nav { justify-content: flex-start; }
+  /* All five menu items on one line, spread across the width (no lone
+     "About" on a second line), and still at least 24px tall to tap. */
+  .site-nav { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+  .site-nav a, .nav-menu summary { font-size: 0.9rem; white-space: nowrap; display: inline-block; padding-block: 6px; }
   .nav-menu ul { left: 50%; right: auto; transform: translateX(-50%); }
   .pc-back { grid-template-columns: 1fr; gap: 18px; padding: 22px 20px 24px; }
   /* On a phone the address side goes on top, like turning the card. */
@@ -1198,8 +1219,14 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   .pc-stamp-corner .postmark { width: 80px; }
 }
 
+@media (max-width: 360px) {
+  .site-nav a, .nav-menu summary { font-size: 0.82rem; }
+}
+
 @media (max-width: 520px) {
   body { font-size: 16px; }
+  .directory-pages ol { gap: 6px; font-size: 0.82rem; }
+  .directory-pages a, .directory-pages span { padding: 5px 8px; }
   .hero { padding: 28px 0 36px; }
   .airmail { padding: 5px; }
   .explore-form { grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px 16px 20px; }
@@ -1318,3 +1345,103 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 /* The two-sentence summary, written on the back of the planet's postcard. */
 .pc-message .planet-summary { margin: 16px 0 0; font-size: 0.98rem; line-height: 1.6; color: var(--ink); }
 .planet .legend { margin-top: 22px; }
+
+/* ---- All planets and Star systems: groups to scan ----
+   Each group is a <details> with its heading as the summary: open by
+   default (every link visible to search engines and without JavaScript),
+   folded on phones by js/directory.js. */
+.dir-jump { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin: 18px 0 6px; font-size: 0.86rem; }
+.dir-jump span { color: var(--muted); margin-right: 4px; }
+.dir-jump a {
+  padding: 4px 9px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  background: var(--panel);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dir-jump a:hover { border-color: var(--accent); }
+.dir-jump small { color: var(--muted); font-size: 0.75rem; margin-left: 2px; }
+.dir-group { margin-top: 26px; border-top: 1px solid var(--panel-edge); scroll-margin-top: 12px; }
+.dir-group > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.dir-group > summary::-webkit-details-marker { display: none; }
+.dir-group > summary::before {
+  content: "";
+  align-self: center;
+  width: 8px; height: 8px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.dir-group[open] > summary::before { transform: rotate(45deg); }
+.dir-group > summary h2, .dir-group > summary h3 { margin: 0; font-size: 1.25rem; }
+.directory .dir-group > summary h2 { margin: 0; }
+.dir-count { color: var(--muted); font-size: 0.85rem; }
+.dir-group .directory-list { margin-top: 10px; }
+@media (max-width: 700px) {
+  .dir-group { margin-top: 0; }
+  .dir-group > summary { padding: 14px 0; }
+  .directory-list { columns: 2; column-gap: 16px; font-size: 0.9rem; }
+  .directory-stars { columns: 1; }
+  .directory-list a { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { .dir-group > summary::before { transition: none; } }
+
+/* ---- API docs: table of contents beside the sections ---- */
+.doc-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+.doc-toc {
+  position: sticky;
+  top: 20px;
+  margin-top: 40px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+.doc-toc .eyebrow { margin: 0 0 8px; }
+.doc-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.doc-toc a { display: block; padding: 5px 0; text-decoration: none; color: var(--text); }
+.doc-toc a:hover { color: var(--accent); }
+.doc-toc code { font-size: 0.82rem; color: var(--accent); overflow-wrap: anywhere; }
+.doc-toc span { display: block; color: var(--muted); font-size: 0.78rem; }
+.doc-body > section:first-child { padding-top: 40px; }
+.api-section, #endpoints { scroll-margin-top: 16px; }
+@media (max-width: 860px) {
+  .doc-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .doc-toc { position: static; margin-top: 28px; }
+  .doc-toc ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 0 16px; }
+}
+
+/* ---- Home: a sheet of stamps under today's postcard ---- */
+.stamp-sheet { padding-top: 56px; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+.sheet-head h2 { font-size: 1.6rem; margin: 0; }
+.sheet-head p { margin: 0; color: var(--muted); max-width: 34rem; font-size: 0.95rem; }
+.sheet-grid {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+}
+.sheet-stamp { display: block; text-decoration: none; color: var(--text); }
+.sheet-stamp svg { display: block; width: 100%; height: auto; transition: transform 0.2s; filter: drop-shadow(0 16px 20px #0008); }
+.sheet-grid li:nth-child(odd) .sheet-stamp svg { transform: rotate(-2deg); }
+.sheet-grid li:nth-child(even) .sheet-stamp svg { transform: rotate(1.5deg); }
+.sheet-stamp:hover svg, .sheet-stamp:focus-visible svg { transform: rotate(0) translateY(-4px); }
+.sheet-title { display: block; margin-top: 14px; font-family: var(--heading-font); font-weight: 600; color: var(--accent); font-size: 0.95rem; }
+.sheet-fact { display: block; margin-top: 2px; font-size: 0.9rem; color: var(--muted); }
+.sheet-more { margin: 18px 0 0; text-align: right; }
+@media (max-width: 860px) { .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; } }
+@media (prefers-reduced-motion: reduce) { .sheet-stamp svg { transition: none; } }

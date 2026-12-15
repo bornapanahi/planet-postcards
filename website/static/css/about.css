@@ -141,3 +141,15 @@
 @media (max-width: 520px) {
   .about-stack div { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Formulas and glossaries fold under their headings, so the page reads as
+   a short list of topics first. Open by tapping; the text stays in the HTML. */
+.about-fold { border-top: 1px solid var(--panel-edge); max-width: 860px; }
+.about-fold:last-of-type { border-bottom: 1px solid var(--panel-edge); }
+.about-fold > summary { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; cursor: pointer; list-style: none; }
+.about-fold > summary::-webkit-details-marker { display: none; }
+.about-fold > summary::before { content: "+"; color: var(--accent); font-weight: 700; width: 1ch; }
+.about-fold[open] > summary::before { content: "\2212"; }
+.about-fold > summary .about-h3 { margin: 0; }
+.about-fold > summary span { color: var(--muted); font-size: 0.85rem; }
+.about-fold > .table-wrap, .about-fold > .glossary { margin-top: 0; margin-bottom: 16px; }
