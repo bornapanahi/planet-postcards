@@ -27,6 +27,7 @@ planet-postcards/
 │   ├── seo.py               page titles and summaries, structured data, link previews, /robots.txt, /sitemap.xml, /favicon.ico, the 500 page, static caching
 │   ├── directory.py         the A to Z list of every planet (/planets): natural sorting, cut into pages
 │   ├── systems.py           star system pages (/system/<star>, /systems): one star's planets side by side
+│   ├── art.py               the SVG illustrations on star system pages (stamp, orbits to scale, sizes, star vs Sun)
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   ├── static/js/ask.js     sends a question from the box and shows the answer
 │   ├── static/fonts/        Inter and Space Grotesk, served from the site itself (with their licenses)
@@ -210,6 +211,14 @@ Everything here lives in `website/seo.py` unless noted.
   range is. `/systems` lists them all, most planets first. A star with one
   planet redirects to that planet. A planet that shares its star has the
   system in its breadcrumb trail (Home / Star systems / star / planet).
+- **System illustrations.** `art.py` draws each system page's pictures as
+  inline SVG in the stamp "screenprint" style: a stamp of the star (color from
+  its temperature), the orbits from slightly above (sizes from the semi-major
+  axes, switching to a log scale when they span more than 20 times, which the
+  caption says), the planets at true relative size beside Earth (and Jupiter
+  when there are big planets), and the star beside the Sun. Unknown values
+  are drawn as dashed "?" outlines, never guessed; every picture has an
+  accessible label and says it is an illustration from NASA data.
 - **The sitemap.** `/sitemap.xml` lists the main pages, the pages of the A to Z
   list, every star system and every planet. Only the main pages carry `<lastmod>`: NASA's table
   doesn't say when a single planet's values last changed, so the planet pages

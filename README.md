@@ -26,7 +26,9 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Look one up.** Every planet is also on one plain A to Z list, and each planet's page links to the other planets around its star.
 
-**Star systems.** Every star with more than one known planet has its own page, like [TRAPPIST-1](https://planet-postcards.onrender.com/system/trappist-1): all its planets side by side in one table, closest orbit first, with the star's own facts below. When NASA's entries for different planets give the star different values from different studies, the page says so and shows the range.
+**Star systems.** Every star with more than one known planet has its own page, like [TRAPPIST-1](https://planet-postcards.onrender.com/system/trappist-1): all its planets side by side in one table, closest orbit first, with the star's own facts below. Each one is illustrated from the data: a stamp of the star colored by its temperature, the orbits drawn to scale from above, and the planets side by side at true size next to Earth. When NASA's entries for different planets give the star different values from different studies, the page says so and shows the range.
+
+![The TRAPPIST-1 system page: a stamp of the red dwarf star and the seven orbits drawn to scale](screenshots/star-system.png)
 
 **Record breakers.** The closest and the most distant, the hottest and the coldest, the biggest, the smallest and the heaviest, the shortest and the longest years, plus the first planets ever confirmed and the newest.
 
@@ -53,7 +55,7 @@ Lists are paginated, can be filtered by size, distance, discovery method and yea
 
 ## Built with
 
-Python, Flask, SQLite, Jinja, hand-written HTML and CSS, JavaScript, Chart.js, unittest, GitHub Actions, Render and gunicorn.
+Python, Flask, SQLite, Jinja, hand-written HTML and CSS, SVG, JavaScript, Chart.js, unittest, GitHub Actions, Render and gunicorn.
 
 ## How it works
 

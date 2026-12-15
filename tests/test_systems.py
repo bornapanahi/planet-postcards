@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 
 from pipeline import update_data
-from website import create_app, systems
+from website import art, create_app, systems
 
 SAMPLE = Path(__file__).parent / "sample_pscomppars.csv"
 SITE = "https://example.org"
@@ -153,6 +153,78 @@ class SystemPageTests(unittest.TestCase):
         for url in ["/planets", "/"]:
             with self.subTest(url=url):
                 self.assertIn('href="/systems"', self.html(url))
+
+
+
+class ArtTests(unittest.TestCase):
+    """The drawings in art.py: built from the numbers, labeled, never guessed."""
+
+    def planet(self, name, radius=None, temperature=None, au=None, period=None):
+        return {"name": name, "slug": name.lower().replace(" ", "-"), "radius_earth": radius,
+                "temperature_k": temperature, "orbit_size_au": au, "orbital_period_days": period}
+
+    def test_every_drawing_is_an_accessible_image_labeled_not_a_photo(self):
+        record = {"star_temperature_k": 2566.0, "star_radius_sun": 0.119, "star_type": "M8.0 V"}
+        planets = [self.planet("Star b", 1.1, 400, 0.0115), self.planet("Star c", 1.0, 340, 0.0158)]
+        drawings = [art.star_stamp("Star", record, planets), art.orbit_diagram("Star", record, planets)[0],
+                    art.size_lineup("Star", planets), art.star_vs_sun("Star", record)]
+        for drawing in drawings:
+            with self.subTest(drawing=drawing[:40]):
+                self.assertIn('role="img"', drawing)
+                self.assertIn("<title>", drawing)
+                self.assertIn("not a photo", drawing)
+
+    def test_unknown_values_are_shown_as_unknown_not_drawn(self):
+        planets = [self.planet("Star b", 1.1, 400, 0.01), self.planet("Star c", None, None, None)]
+        sizes = art.size_lineup("Star", planets)
+        self.assertIn("size unknown", sizes)
+        self.assertIn(">?</text>", sizes)
+        _, caption = art.orbit_diagram("Star", {}, planets + [self.planet("Star d", 2, 300, 0.05)])
+        self.assertIn("NASA has no orbit size for Star c", caption)
+        # No radius for the star: no star-vs-Sun drawing at all.
+        self.assertIsNone(art.star_vs_sun("Star", {"star_radius_sun": None}))
+        # No planet with a known radius: no line-up.
+        self.assertIsNone(art.size_lineup("Star", [self.planet("Star c")]))
+
+    def test_orbits_switch_to_a_log_scale_and_say_so(self):
+        close = [self.planet("A b", au=0.1), self.planet("A c", au=0.5)]
+        wide = [self.planet("B b", au=0.02), self.planet("B c", au=5.0)]
+        self.assertIn("Orbit sizes to scale", art.orbit_diagram("A", {}, close)[0])
+        drawing, caption = art.orbit_diagram("B", {}, wide)
+        self.assertIn("logarithmic scale", drawing)
+        self.assertIn("logarithmic", caption)
+        # One known orbit isn't enough for a diagram.
+        self.assertEqual(art.orbit_diagram("C", {}, close[:1]), (None, None))
+
+    def test_names_are_escaped(self):
+        planets = [self.planet("<b>", 1.0, 300, 0.1), self.planet("x&y", 2.0, 300, 0.2)]
+        drawing = art.size_lineup("<script>", planets)
+        self.assertNotIn("<script>", drawing)
+        self.assertIn("&lt;b&gt;", drawing)
+
+    def test_colors_follow_temperature(self):
+        self.assertEqual(art.planet_rgb(None), art.GRAY)
+        cold, hot = art.planet_rgb(100), art.planet_rgb(2000)
+        self.assertGreater(cold[2], cold[0])   # icy: more blue than red
+        self.assertGreater(hot[0], hot[2])     # hot: more red than blue
+        self.assertGreater(art.star_rgb(2600)[0] - art.star_rgb(2600)[2],
+                           art.star_rgb(10000)[0] - art.star_rgb(10000)[2])
+
+    def test_system_page_shows_the_drawings(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        db_path = Path(tmp.name) / "planets.db"
+        planets = update_data.clean_rows(SAMPLE)
+        kepler = next(p for p in planets if p["name"] == "Kepler-22 b")
+        planets.append({**kepler, "name": "Kepler-22 c", "slug": "kepler-22-c",
+                        "orbital_period_days": 900.0, "orbit_size_au": 1.6})
+        update_data.load(planets, SAMPLE, "2026-12-13T12:00:00+00:00", db_path=db_path, min_planets=1)
+        html = create_app({"TESTING": True, "DATABASE": str(db_path)}).test_client() \
+            .get("/system/kepler-22").get_data(as_text=True)
+        for css_class in ["art-stamp", "art-orbits", "art-sizes"]:
+            self.assertIn(f'class="{css_class}"', html)
+        self.assertIn("The system from above", html)
+        self.assertIn("Side by side, at true size", html)
 
 
 if __name__ == "__main__":

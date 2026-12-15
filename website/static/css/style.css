@@ -1103,6 +1103,26 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 }
 .cell-value { display: block; font-variant-numeric: tabular-nums; }
 .cell-note { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+/* The drawn pictures (art.py): inline SVG, so nothing extra to download. */
+.system-hero { display: flex; align-items: center; gap: 40px; }
+.system-hero .hero-text { flex: 1; min-width: 0; }
+.system-stamp { flex: none; order: 2; width: 250px; transform: rotate(2.5deg); filter: drop-shadow(0 12px 24px #0008); }
+.system-stamp svg { display: block; width: 100%; height: auto; }
+.art-figure { margin: 0; }
+.art-scroll { overflow-x: auto; border: 1px solid var(--panel-edge); border-radius: var(--radius); }
+.art-scroll svg { display: block; width: 100%; height: auto; }
+.art-orbits { min-width: 680px; }
+.art-sizes { margin: 0 auto; }
+.art-small { max-width: 460px; margin: 0 0 18px; }
+.art-small svg { display: block; width: 100%; height: auto; border: 1px solid var(--panel-edge); border-radius: var(--radius); }
+.art-figure figcaption { color: var(--muted); font-size: 0.88rem; line-height: 1.55; margin-top: 10px; max-width: 46rem; }
+.art-swipe { display: none; color: var(--muted); font-size: 0.8rem; margin: 6px 0 0; }
+@media (max-width: 700px) { .art-swipe { display: block; } }
+.art-note { display: block; margin-top: 4px; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+@media (max-width: 760px) {
+  .system-hero { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .system-stamp { order: 0; width: 170px; }
+}
 .directory-extra { color: var(--muted); font-size: 0.82rem; }
 .directory-wide { columns: 3 240px; }
 

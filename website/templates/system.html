@@ -15,7 +15,9 @@
     <span aria-current="page">{{ star }}</span>
   </nav>
 
-  <section class="hero hero-small">
+  <section class="hero hero-small system-hero">
+    {# The star's stamp, drawn from its NASA values (art.star_stamp). #}
+    <div class="system-stamp">{{ stamp }}</div>
     <div class="hero-text">
       <p class="eyebrow">Star system</p>
       <h1>The planets of {{ star }}</h1>
@@ -26,6 +28,38 @@
       {% endif %}
     </div>
   </section>
+
+  {# ---- The pictures: drawn on the server from NASA's numbers (art.py) ---- #}
+  {% if orbits %}
+  <section class="fact-section" aria-labelledby="orbits-title">
+    <h2 id="orbits-title">The system from above</h2>
+    <figure class="art-figure">
+      <div class="art-scroll" tabindex="0">{{ orbits }}</div>
+      <p class="art-swipe" aria-hidden="true">Swipe sideways to see every name &rarr;</p>
+      <figcaption>
+        Each ring is a planet's orbit, its size set by the planet's semi-major axis.
+        {% if orbit_caption %}{{ orbit_caption }}{% endif %}
+        <span class="art-note">Illustration from NASA data, not a photo.</span>
+      </figcaption>
+    </figure>
+  </section>
+  {% endif %}
+
+  {% if sizes %}
+  <section class="fact-section" aria-labelledby="sizes-title">
+    <h2 id="sizes-title">Side by side, at true size</h2>
+    <figure class="art-figure">
+      <div class="art-scroll" tabindex="0">{{ sizes }}</div>
+      <figcaption>
+        Every planet with a known radius, closest orbit first, drawn to the same scale as the
+        dashed outline{{ "s" if "Jupiter" in sizes }} for comparison.
+        Colors follow each planet's equilibrium temperature, from icy blue to scorching pink;
+        gray means unknown. The bands and patches are decoration: nobody has seen these surfaces.
+        <span class="art-note">Illustration from NASA data, not a photo.</span>
+      </figcaption>
+    </figure>
+  </section>
+  {% endif %}
 
   {# ---- Every planet side by side, closest orbit first ---- #}
   <section class="fact-section" aria-labelledby="planets-title">
@@ -90,6 +124,13 @@
   {# ---- The star itself, in the same boxes as a planet page ---- #}
   <section class="fact-section" aria-labelledby="star-title">
     <h2 id="star-title">The star, {{ star }}</h2>
+    {% if star_vs_sun %}
+    <figure class="art-figure art-small">
+      {{ star_vs_sun }}
+      <figcaption>{{ star }} and the Sun at true relative size, each colored by its surface temperature.
+        <span class="art-note">Illustration from NASA data, not a photo.</span></figcaption>
+    </figure>
+    {% endif %}
     <div class="fact-grid">
       {% for fact in facts %}
       {{ pc.fact_box(fact, status_labels) }}

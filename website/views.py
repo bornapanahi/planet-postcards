@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, db, directory, explore as ex, highlights, systems, weird
+from . import about as about_info, api, art, db, directory, explore as ex, highlights, systems, weird
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
@@ -118,6 +118,7 @@ def system(slug):
     record, disagreements = systems.star_record(planets)
     summary = systems.summary(star, record, planets)
     rows = systems.planet_row
+    orbits, orbit_caption = art.orbit_diagram(star, record, planets)
     return render_template(
         "system.html", star=star, record=record, summary=summary,
         facts=systems.star_page_facts(record, disagreements),
@@ -126,6 +127,8 @@ def system(slug):
         light_years=systems.light_years(record.get("distance_pc")),
         title=systems.title(star, len(planets)), status_labels=STATUS_LABELS,
         nasa_url=nasa_page_url(star),
+        stamp=art.star_stamp(star, record, planets), orbits=orbits, orbit_caption=orbit_caption,
+        sizes=art.size_lineup(star, planets), star_vs_sun=art.star_vs_sun(star, record),
         schema=seo.system_schema(star, record, planets, summary),
     )
 
