@@ -35,8 +35,8 @@
     <div class="pc-front">
       <p class="pc-greeting">Greetings from</p>
       <p class="pc-place">{{ p.name }}</p>
-      {{ pc.planet_dot(featured.color, "planet-dot-big") }}
-      <p class="visual-note">Illustration colored by its estimated temperature. Not a photo.</p>
+      <div class="pc-art">{{ planet_stamp(p) }}</div>
+      <p class="visual-note">Drawn from NASA data: color from its temperature, size from its radius. An illustration, not a photo.</p>
     </div>
     <div class="pc-back paper">
       <div class="pc-message">
@@ -53,7 +53,7 @@
       </div>
       <div class="pc-address">
         <div class="pc-stamp-corner">
-          {{ pc.stamp(featured.color, p.discovery_year or "", p.discovery_method or "") }}
+          {{ pc.stamp(featured.color, p.discovery_year or "", p.discovery_method or "", planet=p) }}
           {{ pc.postmark(refresh, "pm-featured") }}
         </div>
         <ul class="pc-lines">

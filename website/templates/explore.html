@@ -101,7 +101,7 @@
 
 <p class="quick-trips">
   <span>Quick trips:</span>
-  <a href="{{ url_for('pages.explore', sort='distance') }}">Closest to Earth</a>
+  <a href="{{ url_for('pages.explore', sort='radius', order='desc') }}">Biggest first</a>
   <a href="{{ url_for('pages.explore', size='earth', sort='distance') }}">Earth-size worlds</a>
   <a href="{{ url_for('pages.explore', sort='discovery_year', order='desc') }}">Newest discoveries</a>
   <a href="{{ url_for('pages.explore', discovery_method='Imaging', sort='distance') }}">Photographed directly</a>

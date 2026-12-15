@@ -54,13 +54,13 @@ class ExploreTests(unittest.TestCase):
             self.assertIn(f'href="/planet/{slug}"', html)
 
     def test_card_shows_earth_terms_exact_value_and_label(self):
-        html = self.page("/explore")
+        html = self.page("/explore?sort=name")
         self.assertIn("2.1x Earth&#39;s size", html)       # Earth terms
         self.assertIn("Radius: 2.1 Earth radii", html)      # exact value and unit
         self.assertIn('badge badge-measured', html)         # its label
 
     def test_unknown_values_are_labelled_not_guessed(self):
-        html = self.page("/explore?search=mystery")
+        html = self.page("/explore?search=mystery&sort=name")
         self.assertIn("Unknown: scientists are still working on this one", html)
         self.assertIn("badge badge-unknown", html)
         self.assertIn("Distance unknown", html)
@@ -125,7 +125,17 @@ class ExploreTests(unittest.TestCase):
 
     def test_json_link_points_at_the_same_list(self):
         html = self.page("/explore?size=earth")
-        self.assertIn(f"/api/planets?size=earth&amp;per_page={explore.PER_PAGE}", html)
+        # Explore's default sort is spelled out, so the JSON is the same list.
+        self.assertIn(f"/api/planets?size=earth&amp;sort=distance&amp;per_page={explore.PER_PAGE}", html)
+
+    def test_opens_on_the_nearest_planets_first(self):
+        html = self.page("/explore")
+        self.assertIn('<option value="distance" selected>', html)
+        api_order = self.api_names("sort=distance")
+        positions = [html.index(f">{name}<") for name in api_order]
+        self.assertEqual(positions, sorted(positions))
+        # The API's own default stays A to Z by name.
+        self.assertEqual(self.api_names(""), sorted(self.api_names("")))
 
     def test_bad_value_shows_a_message_not_a_crash(self):
         html = self.page("/explore?sort=banana", status=400)

@@ -16,11 +16,13 @@
 
 {# A postage stamp with perforated edges and a planet inside.
    `value` is the big text on the stamp (e.g. the discovery year) and
-   `label` the small text under it (e.g. the discovery method). #}
-{% macro stamp(color, value="", label="", size="") %}
+   `label` the small text under it (e.g. the discovery method).
+   With `planet`, the picture is that planet drawn from its data (art.py)
+   instead of a plain colored dot. #}
+{% macro stamp(color, value="", label="", size="", planet=None) %}
   <span class="stamp perf {{ size }}" aria-hidden="true">
     <span class="stamp-face">
-      <span class="planet-dot {{ color }}"></span>
+      {% if planet %}{{ planet_icon(planet, 48 if size == "stamp-small" else 56, "corner-" ~ size ~ "-" ~ planet.slug) }}{% else %}<span class="planet-dot {{ color }}"></span>{% endif %}
       {% if value %}<span class="stamp-value">{{ value }}</span>{% endif %}
       {% if label %}<span class="stamp-label">{{ label }}</span>{% endif %}
     </span>
@@ -61,31 +63,30 @@
    Measured/Estimated/Unknown label, "How do we know this?" note and source. Used on planet pages and
    Record breakers, so a number reads the same everywhere. #}
 {% macro fact_box(fact, status_labels, kicker=None) %}
+{# One toggle per card (not one per note), so a page of cards stays light:
+   the research term's meaning and the evidence open together. Both stay
+   in the HTML, so search engines and screen readers still get them. #}
+{% set how = fact.how if fact.status != "unknown" else None %}
 <div class="fact fact-{{ fact.status }}">
   <div class="fact-top">
     <h3>{{ kicker or fact.label }}</h3>
     <span class="badge badge-{{ fact.status }}" title="{{ fact.status_note }}">{{ status_labels[fact.status] }}</span>
   </div>
-  {% if fact.define %}
-  <details class="fact-define">
-    <summary>What is this?</summary>
-    <p>{{ fact.define }}</p>
-  </details>
-  {% endif %}
   <p class="fact-headline">{{ fact.headline }}</p>
   {% if fact.detail %}<p class="fact-detail">{{ fact.detail }}</p>{% endif %}
   {% if fact.explain %}<p class="fact-explain">{{ fact.explain }}</p>{% endif %}
   {% if fact.status != "unknown" %}
-  {% if fact.how %}
-  <details class="fact-how">
-    <summary>How do we know this?</summary>
-    <p>{{ fact.how }}</p>
-  </details>
-  {% endif %}
   <p class="fact-source">
     Source:
     {% if fact.source_url %}<a href="{{ fact.source_url }}" rel="noopener">{{ fact.source_name }}</a>{% else %}{{ fact.source_name }}{% endif %}
   </p>
+  {% endif %}
+  {% if fact.define or how %}
+  <details class="fact-more">
+    <summary>{% if fact.define and how %}What is this? How do we know?{% elif how %}How do we know this?{% else %}What is this?{% endif %}</summary>
+    {% if fact.define %}<p class="fact-define">{% if how %}<strong>What is this?</strong> {% endif %}{{ fact.define }}</p>{% endif %}
+    {% if how %}<p class="fact-how">{% if fact.define %}<strong>How do we know this?</strong> {% endif %}{{ how }}</p>{% endif %}
+  </details>
   {% endif %}
 </div>
 {% endmacro %}

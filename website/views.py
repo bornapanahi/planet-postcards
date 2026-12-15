@@ -162,7 +162,8 @@ def all_planets(number=1):
 def explore():
     """Every planet in a list, a page at a time, with filters (see explore.py)."""
     args = ex.clean_args(request.args)
-    sort = args.get("sort", "name")
+    sort = args.get("sort", ex.DEFAULT_SORT)
+    query = {**args, "sort": sort}
     methods = db.get_discovery_methods()
     refresh = db.get_refresh()
 
@@ -170,7 +171,7 @@ def explore():
     total, page, total_pages, cards, chips = 0, 1, 0, [], []
     try:
         # The API's own query code: same filters, same order, same checks.
-        total, page, _, total_pages, planets = api.find_page(args, default_per_page=ex.PER_PAGE)
+        total, page, _, total_pages, planets = api.find_page(query, default_per_page=ex.PER_PAGE)
         cards = [ex.planet_card(p, sort) for p in planets]
         chips = ex.filter_chips(args, methods)
     except api.ApiError as problem:
@@ -178,7 +179,7 @@ def explore():
         # end) shows a short message on the page instead of crashing.
         error, status = problem.message, problem.status
 
-    json_url = url_for("api.planets", **{**args, "per_page": ex.PER_PAGE})
+    json_url = url_for("api.planets", **{**query, "per_page": ex.PER_PAGE})
     return render_template(
         "explore.html",
         args=args, sort=sort, order=args.get("order", "asc"),

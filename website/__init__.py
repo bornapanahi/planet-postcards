@@ -18,7 +18,7 @@ from pathlib import Path
 from flask import Flask, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import about, ai, api, ask, ask_limits, db, views
+from . import about, ai, api, art, ask, ask_limits, db, views
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
@@ -91,6 +91,10 @@ def create_app(test_config=None):
     # and write characters like ° and ³ as themselves.
     app.json.sort_keys = False
     app.json.ensure_ascii = False
+
+    # The stamp-style drawings (art.py), so any template can draw a
+    # planet from its data: {{ planet_stamp(planet) }}, {{ planet_icon(planet) }}.
+    app.jinja_env.globals.update(planet_stamp=art.planet_stamp, planet_icon=art.planet_icon)
 
     # Every template gets the data refresh info, so the footer can always
     # say where the numbers came from and how fresh they are.

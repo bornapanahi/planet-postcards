@@ -37,34 +37,36 @@
     {% for r in group.records %}
     {% set f = r.fact %}
     {% set p = r.planet %}
-    <li class="record-card paper" id="{{ r.key }}">
+    <li class="record-card" id="{{ r.key }}">
+      {# The planet's stamp, drawn from its NASA data (art.planet_stamp). #}
+      <div class="record-art">{{ planet_stamp(p) }}</div>
+      <div class="record-body paper">
       <div class="record-head">
         <div>
           <p class="eyebrow">{{ r.title }}</p>
           <h3 class="record-name"><a href="{{ url_for('pages.planet', slug=p.slug) }}">{{ p.name }}</a></h3>
           <p class="record-host">c/o {{ p.host_star or "an unnamed star" }}</p>
         </div>
-        {{ pc.stamp(r.color, p.discovery_year or "", "", "stamp-small") }}
       </div>
 
       <p class="record-headline">{{ f.headline }}</p>
       {% if f.detail %}<p class="record-detail">{{ f.detail }}</p>{% endif %}
       {% if f.explain %}<p class="record-explain">{{ f.explain }}</p>{% endif %}
-      {% if f.define %}
-      <details class="fact-define">
-        <summary>What is this?</summary>
-        <p>{{ f.define }}</p>
-      </details>
-      {% endif %}
-
       <p class="record-source">
         <span class="badge badge-{{ f.status }}" title="{{ f.status_note }}">{{ status_labels[f.status] }}</span>
         Source: {% if f.source_url %}<a href="{{ f.source_url }}" rel="noopener">{{ f.source_name }}</a>{% else %}{{ f.source_name }}{% endif %}
       </p>
+      {% if f.define %}
+      <details class="fact-more">
+        <summary>What is this?</summary>
+        <p>{{ f.define }}</p>
+      </details>
+      {% endif %}
       <p class="record-foot">
         <a class="turn-over" href="{{ url_for('pages.planet', slug=p.slug) }}">Every number on {{ p.name }} &rarr;</a>
         {% if r.key == featured_key %}<span class="record-today">On today's postcard</span>{% endif %}
       </p>
+      </div>
     </li>
     {% endfor %}
   </ul>

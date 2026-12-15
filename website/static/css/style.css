@@ -592,23 +592,22 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   margin: 10px 0 6px !important;
 }
 .fact-unknown .fact-headline { color: var(--unknown); font-size: 1.02rem; font-family: var(--body-font); font-weight: 400; }
-.fact-define { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
-.fact-define summary { cursor: pointer; color: var(--accent); width: fit-content; }
-.fact-define p { margin: 4px 0 0 !important; line-height: 1.45; }
 .fact-detail { color: var(--text); opacity: 0.88; font-size: 0.92rem; }
 .fact-explain { color: var(--muted); font-size: 0.88rem; margin-top: 6px !important; }
-/* "How do we know this?": the evidence behind the number, set off by a
-   thin stamp-red rule so it reads as a margin note on the postcard. */
-.fact-how { margin: 12px 0 4px; font-size: 0.82rem; color: var(--muted); }
-.fact-how summary { cursor: pointer; color: var(--accent); width: fit-content; }
-.fact-how p {
-  margin: 6px 0 0 !important;
+.fact-source { margin-top: 12px !important; }
+/* One "What is this? How do we know?" toggle per card. The notes inside
+   are set off by a thin stamp-red rule, like a margin note on a postcard. */
+.fact-more { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted); }
+.fact-more summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.fact-more p {
+  margin: 8px 0 0 !important;
   padding-left: 10px;
   border-left: 2px solid var(--accent);
   line-height: 1.5;
   color: var(--text);
   opacity: 0.85;
 }
+.fact-more strong { color: var(--text); font-weight: 600; }
 .fact-source { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
 
 /* Measured / Estimated / Unknown look like small rubber-stamped labels. */
@@ -921,8 +920,10 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 
 
 /* ---- Record breakers ----
-   Each record is the back of a postcard: cream paper, the record's name in
-   stamp red, the planet's name like an address, a small stamp in the corner. */
+   Each record is a small postcard: the planet's stamp on the dark front
+   (drawn from its data, so every card looks different), and the back in
+   cream paper with the record's name in stamp red and the planet's name
+   like an address. */
 
 .records-rules { border-radius: var(--radius); padding: 16px 20px; font-size: 0.92rem; line-height: 1.5; max-width: 820px; }
 .records-rules p { margin: 0; }
@@ -933,19 +934,25 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr));
   gap: 18px;
 }
 .record-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
   border-radius: var(--radius);
-  padding: 20px 22px 18px;
+  overflow: hidden;
+  background: #0c0e18;
   border-top: 6px solid transparent;
   border-image: repeating-linear-gradient(135deg, #ff5b3a 0 14px, var(--paper) 14px 22px, var(--airmail-blue) 22px 36px, var(--paper) 36px 44px) 6;
   box-shadow: 0 24px 50px -34px #000;
 }
 .record-card p { margin: 0; }
+.record-art { padding: 18px 14px; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, #1b1f3a 0%, #0c0e18 75%); }
+.record-art svg { width: 100%; transform: rotate(-3deg); }
+.record-grid li:nth-child(even) .record-art svg { transform: rotate(2.5deg); }
+.record-body { display: flex; flex-direction: column; padding: 20px 22px 18px; min-width: 0; }
 .record-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
 .record-head .stamp { flex: none; transform: rotate(4deg); }
 .record-name { font-size: 1.35rem; line-height: 1.15; overflow-wrap: anywhere; }
@@ -1199,7 +1206,9 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
   .explore-form .field-hint { display: none; }   /* the terms are explained further down */
   .explore-form .field-search .field-hint { display: block; }
   .form-actions { grid-column: 1 / -1; }
-  .record-card { padding: 18px 16px 16px; }
+  .record-card { grid-template-columns: 104px minmax(0, 1fr); }
+  .record-art { padding: 14px 8px; }
+  .record-body { padding: 16px 14px 14px; }
   .weird-back { padding: 20px 18px; }
 }
 
@@ -1261,8 +1270,7 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 /* Small links people tap on phones get a little invisible padding, so
    each one is at least 24px tall (the WCAG 2.2 minimum) without changing
    how the text looks. */
-.fact-define summary,
-.fact-how summary,
+.fact-more summary,
 .quick-trips a,
 .json-link,
 .more-ways a,
@@ -1272,7 +1280,7 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 }
 @media (pointer: coarse) {
   /* On touch screens, a little more room: closer to a fingertip. */
-  .fact-define summary, .fact-how summary, .quick-trips a, .json-link, .more-ways a, .turn-over { padding-block: 8px; }
+  .fact-more summary, .quick-trips a, .json-link, .more-ways a, .turn-over { padding-block: 8px; }
 }
 
 /* Explore: what shows when no planet matches the filters. */
@@ -1296,3 +1304,17 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 .empty-tips { color: var(--muted); margin: 10px 0 0; padding-left: 20px; }
 .empty-tips li { margin-top: 4px; }
 .empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 18px !important; }
+
+/* ==========================================================================
+   Stamp art (art.planet_stamp): a planet drawn from its NASA data as a
+   screenprint-style postage stamp. Inline SVG, so nothing extra to load.
+   ========================================================================== */
+.pc-art { width: min(250px, 62vw); margin: 0 auto; transform: rotate(-2.5deg); }
+.pc-art svg, .record-art svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 24px #0009); }
+.pc-front .pc-place { margin-bottom: 18px; }
+.planet-icon { display: block; flex: none; }
+.stamp .planet-icon { width: 52px; height: 52px; }
+.stamp-small .planet-icon { width: 34px; height: 34px; }
+/* The two-sentence summary, written on the back of the planet's postcard. */
+.pc-message .planet-summary { margin: 16px 0 0; font-size: 0.98rem; line-height: 1.6; color: var(--ink); }
+.planet .legend { margin-top: 22px; }

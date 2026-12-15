@@ -526,3 +526,96 @@ def star_vs_sun(star, record):
     label = (f"{star} next to the Sun at true relative size: {star} is {nice_number(radius)} times "
              f"the Sun's radius. Colors follow each star's surface temperature. {NOT_A_PHOTO}.")
     return svg(width, height, label, "".join(body), "art-sun")
+
+
+# ---------------------------------------------------------------------------
+# 5. One planet's stamp (home page, planet pages, Record breakers)
+# ---------------------------------------------------------------------------
+
+# The size band names Explore and the API use, so a word means one thing.
+KIND_NAMES = {"rocky": "Earth-size", "super": "Super-Earth",
+              "neptune": "Neptune-size", "giant": "Jupiter-size"}
+
+
+def stamp_radius(radius_earth, smallest=20, largest=98):
+    """How big to draw a planet on its stamp, from its radius.
+
+    A log scale from 0.3 to 30 Earth radii: a straight scale would make
+    Earth a speck next to the giants. Earth comes out about 40 units wide
+    on a 260-unit window, Jupiter about 80. Unknown radius: a middle size
+    (the stamp then shows a dashed ring and "?", so it isn't read as data).
+    """
+    if not radius_earth:
+        return 56
+    t = (math.log(radius_earth) - math.log(0.3)) / (math.log(30) - math.log(0.3))
+    return smallest + max(0.0, min(1.0, t)) * (largest - smallest)
+
+
+def planet_stamp(planet, css_class="art-stamp planet-stamp", heading=None):
+    """A postage stamp of one planet, in the screenprint style.
+
+    The planet's color comes from its equilibrium temperature, its drawn
+    size from its radius (log scale), and the glow in the corner from its
+    star's temperature. The big number is the temperature in kelvin, the
+    stamp's "value". Anything unknown shows as "?", never a guess.
+    `heading` replaces the line under the name (Record breakers uses it to
+    name the record).
+    """
+    name = planet["name"]
+    key = uid("pstamp", planet.get("slug") or name)
+    rng = seeded(name + " stamp")
+    t = planet.get("temperature_k")
+    radius = planet.get("radius_earth")
+    band = kind(radius)
+    win = (20, 20, 260, 242)
+    cx, cy = 150, 146
+    r = stamp_radius(radius)
+
+    body = [perforations(key + "-perf"),
+            f'<clipPath id="{key}-win"><rect x="{win[0]}" y="{win[1]}" width="{win[2]}" height="{win[3]}"/></clipPath>',
+            f'<g mask="url(#{key}-perf)">',
+            f'<rect width="{STAMP_W}" height="{STAMP_H}" fill="{CREAM}"/>',
+            f'<g clip-path="url(#{key}-win)">',
+            f'<rect x="{win[0]}" y="{win[1]}" width="{win[2]}" height="{win[3]}" fill="{SPACE}"/>']
+    # Its star, peeking in from the top right as stepped rings of glow.
+    star = hex_color(star_rgb(planet.get("star_temperature_k")))
+    for ring_r, opacity in [(118, 0.10), (92, 0.17), (66, 0.28), (40, 0.5)]:
+        body.append(f'<circle cx="290" cy="8" r="{ring_r}" fill="{star}" opacity="{opacity}"/>')
+    body.append(starfield(rng, 22, 22, 278, 260, 46, avoid=[(cx, cy, r + 4), (290, 8, 120)]))
+    body.append(planet_disc(planet, cx, cy, r, key))
+    value = "? K" if t is None else f"{exact(t if t < 10 else round(t))} K"
+    body.append(f'<text x="268" y="250" text-anchor="end" font-family="Space Grotesk, sans-serif" '
+                f'font-weight="700" font-size="26" fill="{CREAM}">{escape(value)}</text>')
+    body.append('</g>')
+    size = 20 if len(name) < 14 else (16 if len(name) < 20 else 13)
+    body.append(f'<text x="22" y="292" font-family="Space Grotesk, sans-serif" font-weight="700" '
+                f'font-size="{size}" fill="{INK}">{escape(name)}</text>')
+    if heading is None:
+        if band is None:
+            heading = "Size unknown"
+        else:
+            heading = f"{KIND_NAMES[band]} · {nice_number(radius)} × Earth"
+            if planet.get("radius_is_calculated"):
+                heading += " (est.)"
+    body.append(f'<text x="22" y="314" font-family="Inter, sans-serif" font-size="12" fill="{INK}" '
+                f'opacity="0.8">{escape(heading)}</text>')
+    body.append(f'<rect x="22" y="326" width="34" height="3" fill="{RED}"/>')
+    body.append(f'<text x="278" y="350" text-anchor="end" font-family="Inter, sans-serif" font-size="7" '
+                f'letter-spacing="1" fill="{INK}" opacity="0.65">{NOT_A_PHOTO.upper()}</text>')
+    body.append('</g>')
+    temp_words = "an unknown temperature" if t is None else f"about {exact(t if t < 10 else round(t))} K"
+    size_words = "unknown size" if band is None else f"{nice_number(radius)} times Earth's radius"
+    label = (f"Stamp illustration of {name}: colored by {temp_words}, drawn at {size_words}. "
+             f"{NOT_A_PHOTO}.")
+    return svg(STAMP_W, STAMP_H, label, "".join(body), css_class)
+
+
+def planet_icon(planet, size=40, key=None):
+    """A small round picture of one planet (lists and corner stamps),
+    the same colors and patterns as its stamp. Decorative: the name is
+    always written next to it, so screen readers skip it."""
+    k = uid("icon", key or planet.get("slug") or planet["name"])
+    r = size / 2 - 3
+    body = planet_disc(planet, size / 2, size / 2, r, k, ring=False)
+    return Markup(f'<svg class="planet-icon" width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+                  f'aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">{body}</svg>')

@@ -6,74 +6,11 @@
 {# The link preview's title reads like the front of the postcard. #}
 {% block share_title %}Greetings from {{ planet.name }} · Planet Postcards{% endblock %}
 
-{% block content %}
-<article class="planet">
-
-  {# Where this page sits in the site (the same trail is in the structured data). #}
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <a href="{{ url_for('pages.home') }}">Home</a> <span aria-hidden="true">/</span>
-    {% for name, path in trail %}
-    <a href="{{ path }}">{{ name }}</a> <span aria-hidden="true">/</span>
-    {% endfor %}
-    <span aria-current="page">{{ planet.name }}</span>
-  </nav>
-
-  {# ---- The postcard: a picture on the front, a short message on the back ---- #}
-  <header class="airmail planet-card">
-    <div class="postcard-full">
-      <div class="pc-front">
-        <p class="pc-greeting">Greetings from</p>
-        <h1 class="pc-place">{{ planet.name }}</h1>
-        {{ pc.planet_dot(color, "planet-dot-big") }}
-        <p class="visual-note">Illustration colored by its estimated temperature. Not a photo.</p>
-      </div>
-      <div class="pc-back paper">
-        <div class="pc-message">
-          {% if planet.is_disputed %}
-          <p class="notice">Disputed: some published studies question whether this planet exists.</p>
-          {% endif %}
-          {% if page.quick_facts %}
-          <ul class="pc-quick">
-            {% for chip in page.quick_facts %}<li>{{ chip }}.</li>{% endfor %}
-          </ul>
-          {% else %}
-          <p class="pc-detail">NASA's archive has very little on this one yet. What it does have is below.</p>
-          {% endif %}
-          <p class="pc-signoff">Wish you were there.</p>
-        </div>
-        <div class="pc-address">
-          <div class="pc-stamp-corner">
-            {{ pc.stamp(color, planet.discovery_year or "", planet.discovery_method or "") }}
-            {{ pc.postmark(refresh, "pm-planet") }}
-          </div>
-          <ul class="pc-lines">
-            <li>{{ planet.name }}</li>
-            <li>c/o {{ planet.host_star or "an unnamed star" }}</li>
-            {% if page.light_years %}<li>{{ page.light_years }} from Earth</li>{% endif %}
-          </ul>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  {# The planet in two sentences, built from its NASA values (seo.planet_summary). #}
-  <p class="planet-summary">{{ summary }}</p>
-
-  {{ pc.legend() }}
-
-  {% for section in page.sections %}
-  <section class="fact-section">
-    <h2>{{ section.title }}</h2>
-    <div class="fact-grid">
-      {% for fact in section.facts %}
-      {{ pc.fact_box(fact, status_labels) }}
-      {% endfor %}
-    </div>
-  </section>
-  {% endfor %}
-
-  {# ---- Ask about this planet (see ask.py). Only shown when an AI
-       provider has its keys; without JavaScript the box stays hidden. ---- #}
+{# ---- Ask about this planet (see ask.py). Only shown when an AI
+     provider has its keys; without JavaScript the box stays hidden. It
+     sits right under the first group of facts, where questions start,
+     instead of at the very bottom of a long page. ---- #}
+{% macro ask_box() %}
   {% if ask_enabled %}
   <section class="fact-section ask" aria-labelledby="ask-title" hidden data-ask-url="{{ url_for('ask.ask_planet', slug=planet.slug) }}">
     <div class="ask-card paper">
@@ -107,6 +44,73 @@
     </div>
   </section>
   {% endif %}
+{% endmacro %}
+
+{% block content %}
+<article class="planet">
+
+  {# Where this page sits in the site (the same trail is in the structured data). #}
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('pages.home') }}">Home</a> <span aria-hidden="true">/</span>
+    {% for name, path in trail %}
+    <a href="{{ path }}">{{ name }}</a> <span aria-hidden="true">/</span>
+    {% endfor %}
+    <span aria-current="page">{{ planet.name }}</span>
+  </nav>
+
+  {# ---- The postcard: a picture on the front, a short message on the back ---- #}
+  <header class="airmail planet-card">
+    <div class="postcard-full">
+      <div class="pc-front">
+        <p class="pc-greeting">Greetings from</p>
+        <h1 class="pc-place">{{ planet.name }}</h1>
+        <div class="pc-art">{{ planet_stamp(planet) }}</div>
+        <p class="visual-note">Drawn from NASA data: color from its temperature, size from its radius. An illustration, not a photo.</p>
+      </div>
+      <div class="pc-back paper">
+        <div class="pc-message">
+          {% if planet.is_disputed %}
+          <p class="notice">Disputed: some published studies question whether this planet exists.</p>
+          {% endif %}
+          {% if page.quick_facts %}
+          <ul class="pc-quick">
+            {% for chip in page.quick_facts %}<li>{{ chip }}.</li>{% endfor %}
+          </ul>
+          {% else %}
+          <p class="pc-detail">NASA's archive has very little on this one yet. What it does have is below.</p>
+          {% endif %}
+          {# The planet in two sentences, built from its NASA values (seo.planet_summary). #}
+          <p class="planet-summary">{{ summary }}</p>
+          <p class="pc-signoff">Wish you were there.</p>
+        </div>
+        <div class="pc-address">
+          <div class="pc-stamp-corner">
+            {{ pc.stamp(color, planet.discovery_year or "", planet.discovery_method or "", planet=planet) }}
+            {{ pc.postmark(refresh, "pm-planet") }}
+          </div>
+          <ul class="pc-lines">
+            <li>{{ planet.name }}</li>
+            <li>c/o {{ planet.host_star or "an unnamed star" }}</li>
+            {% if page.light_years %}<li>{{ page.light_years }} from Earth</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {{ pc.legend() }}
+
+  {% for section in page.sections %}
+  <section class="fact-section">
+    <h2>{{ section.title }}</h2>
+    <div class="fact-grid">
+      {% for fact in section.facts %}
+      {{ pc.fact_box(fact, status_labels) }}
+      {% endfor %}
+    </div>
+  </section>
+  {% if loop.first %}{{ ask_box() }}{% endif %}
+  {% endfor %}
 
   {# ---- The rest of its star system: links to the other planets NASA
        lists around the same star. ---- #}

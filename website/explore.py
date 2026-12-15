@@ -41,9 +41,16 @@ PARAMETERS = ["search", "size", "max_distance_ly", "discovery_method",
 DISTANCES = [20, 50, 100, 500, 1000]       # light-years
 SINCE_YEARS = [2000, 2010, 2015, 2020]     # plus the latest two years, added below
 
+# With no sort chosen, Explore opens on the nearest planets first: names
+# like "11 Com b" and a run of "2MASS" catalog numbers are a dull first
+# page, while the nearest worlds are the ones people have heard of. The
+# API keeps its own default (name), so both stay predictable; Explore just
+# fills in sort=distance, and its "JSON for this list" link says so.
+DEFAULT_SORT = "distance"
+
 SORT_CHOICES = [
-    ("name", "Name"),
     ("distance", "Distance from Earth"),
+    ("name", "Name"),
     ("radius", "Size (radius)"),
     ("mass", "Mass"),
     ("temperature", "Temperature"),
