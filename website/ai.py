@@ -21,7 +21,7 @@ Cloudflare Workers AI and Groq both speak the "OpenAI-compatible" chat
 format: the same JSON request and response shape that OpenAI's API made
 popular. So one class, OpenAICompatible, talks to both; only the address,
 the key and the model name differ. A provider with a different format
-(for example Anthropic's Claude) would be one more small class with the
+(Google Gemini's native API, for example) would be one more small class with the
 same ask() method, added to PROVIDERS.
 
 HTTP is done with urllib, from Python's standard library, so this needs
