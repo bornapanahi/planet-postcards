@@ -46,7 +46,7 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 ![Just discovered: the newest planets, December 2026 first, each on a card with its stamp](screenshots/just-discovered.png)
 
-**Charts.** Two questions, answered with every planet in the archive: how did we find thousands of worlds, and what sizes of planets are out there?
+**Charts.** Six questions, answered with every planet in the archive: how did we find thousands of worlds, what sizes of planets are out there, how far away are they, where do the hot Jupiters live, why are there so few scorched Neptunes, and how many planets share a star?
 
 **Today's postcard.** The home page features a different planet every day.
 

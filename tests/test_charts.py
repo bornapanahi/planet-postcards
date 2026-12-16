@@ -11,6 +11,7 @@ Run from the project folder:
     python -m unittest
 """
 
+import gzip
 import json
 import re
 import tempfile
@@ -198,3 +199,197 @@ class ChartsPageTests(unittest.TestCase):
     def test_top_menu_links_to_charts(self):
         html = self.client.get("/").get_data(as_text=True)
         self.assertIn('href="/charts"', html)
+
+
+# ---- The four newer charts (Questions 3 to 6) ----
+
+class DistanceChartTests(unittest.TestCase):
+    # (name, distance in parsecs, method). 1 parsec = 3.26156 light-years.
+    ROWS = [
+        ("Near b", 1.3, "Radial Velocity"),     # 4.24 ly: the 4-8 bin
+        ("Mid b", 20.0, "Transit"),             # 65.2 ly: the 64-128 bin
+        ("Mid c", 20.0, "Transit"),
+        ("Far b", 6000.0, "Microlensing"),      # 19,569 ly: the last bin
+        ("Odd b", 100.0, "Astrometry"),         # 326 ly: "Other methods"
+    ]
+
+    def test_median_of_odd_and_even_lists(self):
+        self.assertEqual(charts.median([3, 1, 2]), 2)
+        self.assertEqual(charts.median([4, 1, 3, 2]), 2.5)
+        self.assertIsNone(charts.median([]))
+
+    def test_bins_double_and_have_labels(self):
+        self.assertEqual(charts.DISTANCE_EDGES[:4], [4, 8, 16, 32])
+        self.assertEqual(charts.distance_label(0), "under 8")
+        self.assertEqual(charts.distance_label(4), "64–128")
+        self.assertEqual(charts.distance_label(12), "16,384 and up")
+
+    def test_counts_by_bin_and_method(self):
+        chart = charts.build_distances(self.ROWS, missing=2)
+        series = {s["label"]: s["counts"] for s in chart["series"]}
+        self.assertEqual(series["Radial Velocity"][0], 1)
+        self.assertEqual(series["Transit"][4], 2)
+        self.assertEqual(series["Microlensing"][-1], 1)
+        self.assertEqual(series["Other methods"][6], 1)     # 256-512
+        self.assertEqual(sum(chart["totals"]), 5)
+        self.assertEqual(chart["total"], 5)
+        self.assertEqual(chart["missing"], 2)
+
+    def test_takeaway(self):
+        chart = charts.build_distances(self.ROWS)
+        t = charts.distance_takeaway(self.ROWS, chart)
+        self.assertAlmostEqual(t["median"], 65.2312)        # Mid b / Mid c are in the middle
+        self.assertEqual(t["within_50"], 1)
+        self.assertEqual(t["nearest"]["name"], "Near b")
+        self.assertEqual(t["nearest"]["slug"], "near-b")
+        self.assertEqual(t["farthest"]["name"], "Far b")
+        self.assertAlmostEqual(t["galaxy_share"], 6000 * 3.26156 / 100_000)
+        self.assertAlmostEqual(t["micro_median"], 6000 * 3.26156)
+
+    def test_empty(self):
+        self.assertIsNone(charts.distance_takeaway([], charts.build_distances([])))
+
+
+class OrbitChartTests(unittest.TestCase):
+    # (name, orbit days, Earth masses, mass kind, method)
+    ROWS = [
+        ("Hot b", 3.5, 200.0, "Mass", "Transit"),                 # hot Jupiter
+        ("Edge b", 10.0, 200.0, "Mass", "Transit"),               # 10 days exactly: not hot
+        ("Light b", 3.0, 79.0, "Mass", "Transit"),                # just under 1/4 Jupiter
+        ("Wobble b", 5.0, 100.0, "Msini", "Radial Velocity"),     # hot, minimum mass
+        ("Guess b", 2.0, 300.0, "M-R relationship", "Transit"),   # estimated: left out
+        ("Cold b", 4000.0, 2.0, "Mass", "Microlensing"),
+    ]
+
+    def test_estimated_masses_are_left_out_and_counted(self):
+        chart, shown = charts.build_orbits(self.ROWS, missing=7)
+        self.assertEqual(chart["total"], 5)
+        self.assertEqual(chart["estimated"], 1)
+        self.assertEqual(chart["missing"], 7)
+        self.assertEqual(chart["minimum"], 1)
+        self.assertNotIn("Guess b", [r[0] for r in shown])
+
+    def test_hot_jupiter_definition_edges(self):
+        self.assertTrue(charts.is_hot_jupiter(9.99, charts.HOT_JUPITER_MASS))
+        self.assertFalse(charts.is_hot_jupiter(10, 1000))
+        self.assertFalse(charts.is_hot_jupiter(3, 79))
+
+    def test_grid_and_takeaway(self):
+        chart, shown = charts.build_orbits(self.ROWS)
+        # Row "under 10 days", column "1/4 Jupiter and up": Hot b and Wobble b.
+        self.assertEqual(chart["grid"][0][2], 2)
+        self.assertEqual(sum(map(sum, chart["grid"])), 5)
+        t = charts.orbit_takeaway(shown)
+        self.assertEqual(t["hot"], 2)
+        self.assertEqual(t["by_transit"], 1)
+        self.assertEqual(t["shortest"], {"name": "Light b", "slug": "light-b", "days": 3.0})
+
+    def test_empty(self):
+        self.assertIsNone(charts.orbit_takeaway([]))
+
+
+class LightChartTests(unittest.TestCase):
+    # (name, sunlight vs Earth, Earth radii)
+    ROWS = [
+        ("A", 500.0, 3.0),     # scorched Neptune
+        ("B", 100.0, 12.0),    # exactly 100: scorched, giant
+        ("C", 2000.0, 1.5),    # scorched, small
+        ("D", 1.0, 2.0),       # cool, Neptune-sized (2 is the lower edge)
+        ("E", 0.6, 6.0),       # cool, 6 is a giant
+    ]
+
+    def test_neptune_band_edges(self):
+        self.assertTrue(charts.is_neptune_sized(2.0))
+        self.assertFalse(charts.is_neptune_sized(6.0))
+
+    def test_takeaway_compares_scorched_and_cool(self):
+        t = charts.light_takeaway(self.ROWS)
+        self.assertEqual((t["hot"], t["hot_neptunes"]), (3, 1))
+        self.assertEqual((t["cool"], t["cool_neptunes"]), (2, 1))
+        self.assertAlmostEqual(t["hot_share"], 1 / 3)
+        self.assertEqual(t["earthlike_light"], 2)      # D and E get 0.5-2x
+
+    def test_grid(self):
+        chart = charts.build_light(self.ROWS, left_out=4)
+        self.assertEqual(chart["grid"], [[0, 0, 1], [0, 1, 0], [1, 1, 1]])
+        self.assertEqual(chart["left_out"], 4)
+
+    def test_no_takeaway_without_both_groups(self):
+        self.assertIsNone(charts.light_takeaway([("D", 1.0, 2.0)]))
+
+
+class FamilyChartTests(unittest.TestCase):
+    ROWS = [("KOI-351", 8), ("TRAPPIST-1", 7), ("Lonely", 1), ("Pair", 2), ("Solo", 1)]
+
+    def test_stars_by_family_size(self):
+        chart = charts.build_families(self.ROWS)
+        self.assertEqual(chart["sizes"], [1, 2, 3, 4, 5, 6, 7, 8])
+        self.assertEqual(chart["stars"], [2, 1, 0, 0, 0, 0, 1, 1])
+        self.assertEqual(chart["planets"][7], 8)
+        self.assertEqual(chart["total_stars"], 5)
+
+    def test_takeaway_with_other_names(self):
+        t = charts.family_takeaway(self.ROWS, charts.build_families(self.ROWS))
+        self.assertEqual(t["multi"], 3)
+        self.assertEqual(t["in_families"], 17)
+        self.assertAlmostEqual(t["in_families_share"], 17 / 19)
+        self.assertEqual(t["largest"][0], {"star": "KOI-351", "planets": 8,
+                                           "slug": "koi-351", "aka": "Kepler-90"})
+        self.assertIsNone(t["largest"][1]["aka"])
+
+
+class PointsTests(unittest.TestCase):
+    def test_round_to_three_significant_figures(self):
+        self.assertEqual(charts.round_sig(289.86), 290)
+        self.assertEqual(charts.round_sig(0.0123456), 0.0123)
+        self.assertEqual(charts.round_sig(0), 0)
+
+
+class NewChartsPageTests(ChartsPageTests):
+    """The page and /charts/points.json with the three-planet sample."""
+
+    def test_all_six_questions(self):
+        html = self.get_html()
+        for question in ["How far away are they?", "Where do the hot Jupiters live?",
+                         "Why are there so few scorched Neptunes?", "How many planets share a star?"]:
+            self.assertIn(question, html)
+        self.assertIn("Six questions, every planet", html)
+        self.assertIn('href="#q6"', html)
+
+    def test_new_takeaways_and_left_out_counts(self):
+        html = self.get_html()
+        # Distances: 31.1 and 195.2 parsecs -> median 369 light-years; Mystery-1 b has none.
+        self.assertIn("Half of all known planets are more than 369 light-years away", html)
+        self.assertIn("1 planet with no distance", html)
+        # Only Kepler-22 b has a mass (9.1, measured): no hot Jupiters.
+        self.assertIn("0 planets are", html)
+        # Every star has one planet: no "biggest family" sentence.
+        self.assertIn("0 stars have more than one known planet", html)
+        self.assertNotIn("The biggest family", html)
+
+    def test_page_json_has_the_bar_charts_and_the_points_address(self):
+        html = self.get_html()
+        found = re.search(r'<script type="application/json" id="chart-data">(.*?)</script>', html)
+        data = json.loads(found.group(1))
+        self.assertEqual(data["distances"]["total"], 2)
+        self.assertEqual(data["families"]["stars"], [3])
+        self.assertEqual(data["points_url"], "/charts/points.json")
+        self.assertEqual(data["orbits"]["references"][0]["name"], "Earth")
+
+    def test_points_json(self):
+        response = self.client.get("/charts/points.json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("max-age=3600", response.headers["Cache-Control"])
+        data = response.get_json()
+        self.assertEqual(data["orbits"], [[290, 9.1, 0, 0, 0]])   # Kepler-22 b
+        self.assertEqual(len(data["light"]), 2)
+        names = [data["names"][p[2]] for p in data["light"]]
+        self.assertEqual(sorted(names), ["Kepler-22 b", "TOI-700 d"])
+
+    def test_points_json_is_compressed_and_cacheable(self):
+        response = self.client.get("/charts/points.json", headers={"Accept-Encoding": "gzip"})
+        self.assertEqual(response.headers["Content-Encoding"], "gzip")
+        self.assertEqual(json.loads(gzip.decompress(response.data))["groups"][0], "Transit")
+        again = self.client.get("/charts/points.json",
+                                headers={"If-None-Match": response.headers["ETag"]})
+        self.assertEqual(again.status_code, 304)
