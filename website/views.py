@@ -149,16 +149,44 @@ def planet_postcard(slug):
             png = postcard.planet_png(slug, etag)
         except postcard.RenderError as error:
             log.warning("postcard: couldn't draw %s (%s); sent the fallback image", slug, error)
-            with open(os.path.join(current_app.static_folder, "img", "share-card.jpg"), "rb") as file:
-                response = make_response(file.read())
-            response.mimetype = "image/jpeg"
-            # Try again soon rather than keeping the fallback for a day.
-            response.headers["Cache-Control"] = "public, max-age=300"
-            return response
+            return _fallback_card()
         response = make_response(png)
         response.mimetype = "image/png"
         if request.args.get("download"):
             response.headers["Content-Disposition"] = f'attachment; filename="planet-postcards-{slug}.png"'
+    response.set_etag(etag)
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
+
+def _fallback_card():
+    """The fixed site picture (static/img/share-card.jpg), sent when a
+    card can't be drawn, so a shared link never shows a broken image."""
+    with open(os.path.join(current_app.static_folder, "img", "share-card.jpg"), "rb") as file:
+        response = make_response(file.read())
+    response.mimetype = "image/jpeg"
+    # Try again soon rather than keeping the fallback for a day.
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return response
+
+
+@pages.route("/share-card.png")
+def site_card():
+    """The site's own link preview (see postcard.site_card_svg): the home
+    page and every page that isn't a planet show it. It's drawn from the
+    data, so the planet count and the postmark date stay current; same
+    caching as the planet postcards."""
+    etag = postcard.site_etag(db.get_refresh())
+    if request.if_none_match.contains(etag):
+        response = make_response("", 304)
+    else:
+        try:
+            png = postcard.site_png(etag)
+        except postcard.RenderError as error:
+            log.warning("postcard: couldn't draw the site card (%s); sent the fallback image", error)
+            return _fallback_card()
+        response = make_response(png)
+        response.mimetype = "image/png"
     response.set_etag(etag)
     response.headers["Cache-Control"] = "public, max-age=86400"
     return response

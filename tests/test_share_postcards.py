@@ -50,9 +50,11 @@ class ShareTestCase(unittest.TestCase):
         self.app = create_app({"TESTING": True, "DATABASE": str(db_path), "SITE_URL": SITE})
         self.client = self.app.test_client()
         postcard._cached_png.cache_clear()
+        postcard._cached_site_png.cache_clear()
 
     def tearDown(self):
         postcard._cached_png.cache_clear()
+        postcard._cached_site_png.cache_clear()
         self.tmp.cleanup()
 
     def planet(self, slug, **changes):
@@ -210,6 +212,82 @@ class RouteTests(ShareTestCase):
         self.assertEqual(draw.call_count, 1)
 
 
+class SiteCardTests(ShareTestCase):
+    """The site's own link preview (/share-card.png): the home page and every
+    page that isn't a planet."""
+
+    def svg(self, with_refresh=True):
+        with self.app.app_context():
+            refresh = db.get_refresh() if with_refresh else None
+            return postcard.site_card_svg(postcard.site_card_planets(), refresh)
+
+    def test_the_card_is_valid_svg_with_three_stamps_from_the_data(self):
+        svg = self.svg()
+        root = ElementTree.fromstring(svg)
+        self.assertEqual((root.get("width"), root.get("height")), ("1200", "630"))
+        with self.app.app_context():
+            planets = postcard.site_card_planets()
+        # The sample database doesn't have the usual three, so planets with a
+        # known size and temperature stand in (it has only two such planets).
+        self.assertTrue(1 <= len(planets) <= 3)
+        for planet in planets:
+            self.assertIsNotNone(planet["radius_earth"])
+            self.assertIn(str(escape(planet["name"])), svg)
+        self.assertIn("Wish you", svg)
+        self.assertIn("NOT A PHOTO", svg)
+
+    def test_the_count_and_postmark_come_from_the_data(self):
+        svg = self.svg()
+        with self.app.app_context():
+            refresh = db.get_refresh()
+        self.assertIn(f"all {refresh['planet_count']:,} of them", svg)
+        self.assertIn("DATA REFRESHED", svg)
+        self.assertIn(refresh["postmark_day"], svg)
+
+    def test_the_fixed_backup_leaves_out_numbers_that_would_go_stale(self):
+        svg = self.svg(with_refresh=False)
+        self.assertNotIn("of them", svg)
+        self.assertNotIn("DATA REFRESHED", svg)
+        self.assertIn("from the NASA Exoplanet Archive", svg)
+
+    def test_the_fingerprint_changes_with_the_data_and_design(self):
+        a = postcard.site_etag({"downloaded_at": "2026-12-13T12:00:00+00:00"})
+        b = postcard.site_etag({"downloaded_at": "2026-12-14T12:00:00+00:00"})
+        self.assertNotEqual(a, b)
+        with mock.patch.object(postcard, "SITE_DESIGN_VERSION", "99"):
+            self.assertNotEqual(a, postcard.site_etag({"downloaded_at": "2026-12-13T12:00:00+00:00"}))
+
+    @unittest.skipUnless(HAVE_RESVG, "resvg-py not installed")
+    def test_the_site_card_is_a_1200_by_630_png_cached_for_a_day(self):
+        response = self.client.get("/share-card.png")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/png")
+        self.assertEqual(png_size(response.data), (1200, 630))
+        self.assertEqual(response.headers["Cache-Control"], "public, max-age=86400")
+        etag = response.headers["ETag"]
+        with mock.patch.object(postcard, "svg_to_png") as draw:
+            again = self.client.get("/share-card.png", headers={"If-None-Match": etag})
+        self.assertEqual(again.status_code, 304)
+        draw.assert_not_called()
+
+    def test_if_drawing_fails_the_fixed_picture_is_sent(self):
+        postcard._cached_site_png.cache_clear()
+        with mock.patch.object(postcard, "svg_to_png", side_effect=postcard.RenderError("broken")), \
+                self.assertLogs("website", "WARNING"):
+            response = self.client.get("/share-card.png")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/jpeg")
+        self.assertEqual(response.headers["Cache-Control"], "public, max-age=300")
+
+    def test_the_address_in_the_tags_changes_with_the_data(self):
+        with self.app.test_request_context():
+            with mock.patch.object(db, "get_refresh", return_value={"downloaded_at": "2027-01-01T00:00:00+00:00"}):
+                from website import seo
+                first = seo.site_card_version()
+            second = seo.site_card_version()
+        self.assertNotEqual(first, second)
+
+
 class PageTests(ShareTestCase):
     def html(self, url):
         response = self.client.get(url)
@@ -222,10 +300,12 @@ class PageTests(ShareTestCase):
         self.assertIn(f'<meta name="twitter:image" content="{SITE}/planet/kepler-22-b/postcard.png">', html)
         self.assertIn('content="A Planet Postcards postcard from Kepler-22 b, orbiting Kepler-22.', html)
 
-    def test_other_pages_keep_the_site_preview(self):
+    def test_other_pages_use_the_site_card(self):
         html = self.html("/records")
-        self.assertIn("/static/img/share-card.jpg", html)
+        self.assertIn(f'<meta property="og:image" content="{SITE}/share-card.png?v=', html)
+        self.assertIn(f'<meta name="twitter:image" content="{SITE}/share-card.png?v=', html)
         self.assertIn('og:image:alt" content="Planet Postcards: Real planets.', html)
+        self.assertIn("drawn from NASA data, not photos", html)
 
     def test_the_share_row_works_without_javascript_and_loads_nothing_external(self):
         html = self.html("/planet/kepler-22-b")
