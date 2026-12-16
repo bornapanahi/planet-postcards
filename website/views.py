@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, art, db, directory, discovered, explore as ex, highlights, systems, weird, you
+from . import about as about_info, aliases, api, art, db, directory, discovered, explore as ex, highlights, systems, weird, you
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
@@ -85,6 +85,11 @@ def surprise():
 def planet(slug):
     planet = db.get_planet(slug)
     if planet is None:
+        # Another name for a planet (/planet/kepler-90-b, /planet/dimidium)
+        # moves to its one real page for good (aliases.py).
+        entry = aliases.find_by_slug(api.alias_index(), slug, "planet")
+        if entry:
+            return redirect(url_for("pages.planet", slug=entry["target"]["slug"]), code=301)
         abort(404)  # shows our friendly 404 page
     page = build_planet_page(planet)
     color = highlights.planet_color(planet.get("temperature_k"))
@@ -106,6 +111,7 @@ def planet(slug):
     else:
         trail = [("All planets", url_for("pages.all_planets"))]
     return render_template("planet.html", planet=planet, page=page, color=color,
+                           also_known_as=aliases.also_known_as(aliases.planet_aliases(planet)),
                            status_labels=STATUS_LABELS, siblings=siblings, trail=trail,
                            system_url=siblings and trail[-1][1],
                            you=you.build(planet, highlights.today_utc().year),
@@ -153,7 +159,16 @@ def system(slug):
     """One star and every planet NASA lists around it (see systems.py)."""
     star = db.find_host_star(slug, systems.system_slug)
     if star is None:
-        abort(404)
+        # Another name for a star (/system/kepler-90 -> /system/koi-351)
+        # moves to its real address for good (aliases.py), in one step even
+        # when that star has a single planet.
+        entry = aliases.find_by_slug(api.alias_index(), slug, "star")
+        if entry is None:
+            abort(404)
+        planets = db.get_system(entry["target"])
+        if len(planets) < systems.MIN_PLANETS:
+            return redirect(url_for("pages.planet", slug=planets[0]["slug"]), code=301)
+        return redirect(url_for("pages.system", slug=systems.system_slug(entry["target"])), code=301)
     planets = db.get_system(star)
     if len(planets) < systems.MIN_PLANETS:
         # A star with one planet: that planet's page already says it all.
@@ -164,6 +179,7 @@ def system(slug):
     orbits, orbit_caption = art.orbit_diagram(star, record, planets)
     return render_template(
         "system.html", star=star, record=record, summary=summary,
+        also_known_as=aliases.also_known_as(aliases.star_aliases(star)),
         facts=systems.star_page_facts(record, disagreements),
         rows=[{**rows(p), "color": highlights.planet_color(p.get("temperature_k"))} for p in planets],
         disputed=sum(1 for p in planets if p.get("is_disputed")),
@@ -243,6 +259,7 @@ def explore():
         methods=methods, method_help=ex.method_help(methods),
         years=ex.since_years(int(refresh["postmark_year"]) if refresh else None),
         json_url=json_url, schema=seo.page_schema("Explore", "pages.explore"),
+        alias_notes=api.alias_matches(args["search"])[:4] if args.get("search") and not error else [],
     ), status
 
 

@@ -21,6 +21,7 @@
     <div class="hero-text">
       <p class="eyebrow">Star system</p>
       <h1>The planets of {{ star }}</h1>
+      {% if also_known_as %}<p class="aka">{{ also_known_as }}</p>{% endif %}
       {# Written from the system's NASA values (systems.summary). #}
       <p class="lead system-lead">{{ summary }}</p>
       {% if disputed %}

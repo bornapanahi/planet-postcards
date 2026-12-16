@@ -183,6 +183,18 @@ def find_host_star(slug, make_slug):
     return None
 
 
+def get_alias_rows(stars):
+    """Name, slug and star of the planets around `stars` and around every
+    "GJ" star: the planets aliases.py has other names for (a few hundred
+    rows, read only when a page needs them)."""
+    marks = ", ".join("?" for _ in stars) or "NULL"
+    rows = get_db().execute(
+        "SELECT name, slug, host_star FROM planets "
+        f"WHERE host_star IN ({marks}) OR host_star LIKE 'GJ %' ORDER BY name", list(stars)
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def get_all_names():
     """Every planet's name, slug and star, for the A to Z list."""
     rows = get_db().execute("SELECT name, slug, host_star FROM planets").fetchall()

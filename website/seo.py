@@ -28,7 +28,7 @@ from xml.sax.saxutils import escape
 from flask import (Blueprint, Response, current_app, render_template, request,
                    send_from_directory, url_for)
 
-from . import api, db, directory
+from . import aliases, api, db, directory
 from .systems import MIN_PLANETS, system_slug, title as system_title
 
 # Where the site lives once it's online. A different address (for example a
@@ -118,7 +118,10 @@ def planet_title(planet):
     It leads with the planet's name (what people type) and then says what
     the page holds, in the words people search with.
     """
-    return f"{planet['name']}: exoplanet size, temperature, orbit and distance"
+    other = aliases.planet_aliases(planet)
+    # Another well-known name goes in too: "51 Peg b (Dimidium)".
+    named = f"{planet['name']} ({other[0]})" if other else planet["name"]
+    return f"{named}: exoplanet size, temperature, orbit and distance"
 
 
 def planet_summary(planet, page):
@@ -291,6 +294,7 @@ def planet_schema(planet, page, summary, trail=None):
             {"@id": address + "#breadcrumb", **breadcrumbs(trail)},
             {"@type": "Thing", "@id": address + "#planet",
              "name": planet["name"], "description": summary,
+             **({"alternateName": aliases.planet_aliases(planet)} if aliases.planet_aliases(planet) else {}),
              "sameAs": page["nasa_url"], "additionalProperty": properties},
         ],
     }
@@ -331,6 +335,7 @@ def system_schema(star, record, planets, summary):
              "breadcrumb": {"@id": address + "#breadcrumb"}},
             {"@id": address + "#breadcrumb", **breadcrumbs(trail)},
             {"@type": "Thing", "@id": address + "#star", "name": star,
+             **({"alternateName": aliases.star_aliases(star)} if aliases.star_aliases(star) else {}),
              "additionalProperty": properties},
             {"@type": "ItemList", "@id": address + "#planets",
              "name": f"Planets orbiting {star}", "numberOfItems": len(planets),

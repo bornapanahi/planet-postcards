@@ -102,7 +102,7 @@
       <tr><td><code>per_page</code></td><td>Planets per page, 1 to {{ max_per_page }}. Default {{ default_per_page }}.</td><td><code>per_page=50</code></td></tr>
       <tr><td><code>sort</code></td><td>One of {% for s in sorts %}<code>{{ s }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Default <code>name</code>. Planets with an unknown value always come last. <code>discovery_date</code> is the month the discovery paper was published (e.g. <code>"2026-10"</code>), so <code>sort=discovery_date&amp;order=desc</code> lists the newest planets first.</td><td><code>sort=distance</code></td></tr>
       <tr><td><code>order</code></td><td><code>asc</code> (default) or <code>desc</code>.</td><td><code>order=desc</code></td></tr>
-      <tr><td><code>search</code></td><td>Planets whose name, or whose star's name, contains this text. Not case-sensitive.</td><td><code>search=trappist</code></td></tr>
+      <tr><td><code>search</code></td><td>Planets whose name, or whose star's name, contains this text. Not case-sensitive. Well-known other names work too: <code>search=kepler-90</code> finds the planets NASA files under KOI-351, and <code>search=dimidium</code> finds 51 Peg b.</td><td><code>search=trappist</code></td></tr>
       <tr><td><code>size</code></td><td>A size band by radius, from the classes NASA's Kepler team used (Borucki et al. 2011): {% for key, band in sizes.items() %}<code>{{ key }}</code> ({{ band[0] }}{% if band[1] is none %}, under {{ band[2] }}{% elif band[2] is none %}, {{ band[1] }} or more{% else %}, {{ band[1] }} to under {{ band[2] }}{% endif %} Earth radii){% if not loop.last %}, {% endif %}{% endfor %}.</td><td><code>size=super-earth</code></td></tr>
       <tr><td><code>max_distance_ly</code></td><td>Only planets at most this many light-years from Earth.</td><td><code>max_distance_ly=50</code></td></tr>
       <tr><td><code>min_radius_earth</code><br><code>max_radius_earth</code></td><td>Only planets within this size range, in Earth radii.</td><td><code>max_radius_earth=1.5</code></td></tr>
@@ -125,6 +125,9 @@
   <p>
     One planet with all {{ examples.fact_count or fields|length }} of its values. The <dfn>slug</dfn> is the planet's name in
     lower case with dashes, the same as on its page: <code>Kepler-22 b</code> is <code>kepler-22-b</code>.
+    A well-known other name redirects (301) to NASA's name: <code>/api/planets/kepler-90-b</code> goes to
+    <code>/api/planets/koi-351-b</code>, and <code>/api/planets/dimidium</code> to <code>/api/planets/51-peg-b</code>.
+    Those other names are listed in <code>also_known_as</code> and <code>host_star_also_known_as</code>.
   </p>
   {% if examples.detail %}
   <h3 class="api-h3">Example</h3>

@@ -17,9 +17,9 @@ those facts into JSON and adds the raw number and its unit.
 
 import math
 
-from flask import Blueprint, jsonify, request, url_for
+from flask import Blueprint, g, jsonify, redirect, request, url_for
 
-from . import db
+from . import aliases, db
 from .facts import (LIGHT_YEARS_PER_PARSEC, build_planet_page,
                     nasa_page_url)
 
@@ -224,6 +224,8 @@ def planet_json(planet):
         "name": planet["name"],
         "slug": planet["slug"],
         "host_star": planet.get("host_star"),
+        "also_known_as": aliases.planet_aliases(planet),
+        "host_star_also_known_as": aliases.star_aliases(planet.get("host_star")),
         "is_disputed": bool(planet.get("is_disputed")),
         "discovery_facility": planet.get("discovery_facility"),
         "discovery_date": planet.get("discovery_pubdate"),
@@ -318,8 +320,23 @@ def build_query(args):
         # text" and _ "any one character", so those are escaped with a
         # backslash first to make them match themselves.
         pattern = "%" + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        where.append("(name LIKE ? ESCAPE '\\' OR host_star LIKE ? ESCAPE '\\')")
+        matches = ["name LIKE ? ESCAPE '\\'", "host_star LIKE ? ESCAPE '\\'"]
         params.extend([pattern, pattern])
+        # Other names people know a planet or star by (aliases.py):
+        # "Kepler-90" finds KOI-351's planets, "Dimidium" finds 51 Peg b.
+        stars, planets = set(), set()
+        for entry in aliases.search(alias_index(), search):
+            if entry["kind"] == "star":
+                stars.add(entry["target"])
+            else:
+                planets.add(entry["target"]["name"])
+        if stars:
+            matches.append(f"host_star IN ({', '.join('?' for _ in stars)})")
+            params.extend(sorted(stars))
+        if planets:
+            matches.append(f"name IN ({', '.join('?' for _ in planets)})")
+            params.extend(sorted(planets))
+        where.append("(" + " OR ".join(matches) + ")")
 
     size = args.get("size")
     if size is not None:
@@ -433,10 +450,42 @@ def planets():
     return cached_json(list_planets(request.args))
 
 
+def alias_index():
+    """Every other name of a planet or star in the database (aliases.py),
+    built once per request, only when something needs it."""
+    if "alias_index" not in g:
+        g.alias_index = aliases.build_index(db.get_alias_rows(aliases.wanted_stars()))
+    return g.alias_index
+
+
+def alias_matches(text):
+    """[(other name, NASA name)] for the names a search matched, for the
+    "NASA lists Kepler-90 as KOI-351" note on Explore."""
+    entries = aliases.search(alias_index(), text)
+    # "NASA lists Kepler-90 as KOI-351" already covers Kepler-90 b to h.
+    stars = {e["target"] for e in entries if e["kind"] == "star"}
+    found = []
+    for entry in entries:
+        if entry["kind"] == "star":
+            pair = (entry["alias"], entry["target"])
+        elif entry["target"]["host_star"] not in stars:
+            pair = (entry["alias"], entry["target"]["name"])
+        else:
+            continue
+        if pair not in found:
+            found.append(pair)
+    return found
+
+
 @api.route("/planets/<slug>")
 def planet(slug):
     found = db.get_planet(slug)
     if found is None:
+        # Another name for a planet (/api/planets/kepler-90-b or
+        # /api/planets/dimidium) moves to its real address for good.
+        entry = aliases.find_by_slug(alias_index(), slug, "planet")
+        if entry:
+            return redirect(url_for("api.planet", slug=entry["target"]["slug"]), code=301)
         raise ApiError(404, f"No planet has the slug '{slug}'. Slugs are lower-case names "
                             "with dashes, like kepler-22-b. GET /api/planets lists them all.")
     return cached_json({"planet": planet_json(found), "data": data_info()})

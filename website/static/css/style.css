@@ -1712,3 +1712,9 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
   .new-line { font-size: 1rem; }
   .year-tally strong { font-size: 1.15rem; }
 }
+
+/* "Also known as ..." under a planet's or star's name (aliases.py), and the
+   matching note on Explore when a search found a planet by another name. */
+.aka { margin: -10px 0 18px; font-size: 0.95rem; line-height: 1.4; opacity: 0.8; }
+.system-hero .aka { margin: 8px 0 0; font-size: 1.05rem; }
+.alias-note { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }

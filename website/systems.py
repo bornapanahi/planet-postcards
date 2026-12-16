@@ -20,7 +20,7 @@ views.py reads the data and hands it to these.
 import re
 from collections import Counter
 
-from . import api
+from . import aliases, api
 from .facts import (LIGHT_YEARS_PER_PARSEC, exact, location_facts,
                     orbit_facts, planet_facts, plural, star_facts)
 from .directory import natural_key
@@ -256,7 +256,11 @@ def summary(star, record, planets):
 def title(star, count):
     """The page title: what people search for ("TRAPPIST-1 planets"), then
     what the page holds."""
-    return f"{star} planets: all {count} known worlds of the {star} system"
+    other = aliases.star_aliases(star)
+    # A star NASA files under a less familiar name gets the familiar one
+    # too: "KOI-351 (Kepler-90) planets".
+    named = f"{star} ({other[0]})" if other else star
+    return f"{named} planets: all {count} known worlds of the {star} system"
 
 
 def index_groups(systems):

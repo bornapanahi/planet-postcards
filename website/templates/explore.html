@@ -125,6 +125,11 @@
       <a class="json-link" href="{{ json_url }}">This list as JSON</a>
     </div>
 
+    {% if alias_notes %}
+    {# The search matched another name for a star or planet (aliases.py). #}
+    <p class="alias-note">{% for alias, nasa in alias_notes %}NASA lists {{ alias }} as {{ nasa }}.{% if not loop.last %} {% endif %}{% endfor %}</p>
+    {% endif %}
+
     {% if chips %}
     <ul class="chips" aria-label="Filters in use">
       {% for text, remove_url in chips %}

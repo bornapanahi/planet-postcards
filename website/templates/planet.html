@@ -83,6 +83,7 @@
       <div class="pc-front">
         <p class="pc-greeting">Greetings from</p>
         <h1 class="pc-place">{{ planet.name }}</h1>
+        {% if also_known_as %}<p class="aka">{{ also_known_as }}</p>{% endif %}
         <div class="pc-art">{{ planet_stamp(planet) }}</div>
         <p class="visual-note">Drawn from NASA data: color from its temperature, size from its radius. An illustration, not a photo.</p>
       </div>
