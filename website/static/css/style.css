@@ -1748,3 +1748,9 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 .share-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .share-button[hidden] { display: none; }
 .share-status { color: var(--measured); font-size: 0.88rem; }
+
+/* Just discovered: the "Subscribe to new planets (RSS)" line under the lead. */
+.feed-subscribe { color: var(--muted); font-size: 0.95rem; margin: -14px 0 0; }
+.feed-subscribe a { font-weight: 600; white-space: nowrap; }
+.feed-glyph { fill: var(--accent, #FF5B3A); vertical-align: -2px; margin-right: 6px; }
+.nowrap { white-space: nowrap; }

@@ -149,6 +149,19 @@
   <pre tabindex="0" class="code"><code>curl {{ base_url }}/api/random</code></pre>
 </section>
 
+{# ---- The RSS feed ---- #}
+<section class="fact-section api-section" id="feed">
+  <h2><span class="method">GET</span> /feed.xml</h2>
+  <p>
+    Not JSON, but handy: the {{ feed_count }} newest planets as an RSS 2.0 feed, the same list as
+    <a href="{{ url_for('pages.just_discovered') }}">Just discovered</a>. Each item links to the
+    planet's page, carries its postcard picture, and keeps the same ID forever, so feed readers only
+    show a planet once. Items are dated by the month of the discovery paper, which is the finest date
+    NASA gives. It's cached like the API (<code>ETag</code>, <code>Last-Modified</code>, one hour).
+  </p>
+  <pre tabindex="0" class="code"><code>curl {{ base_url }}/feed.xml</code></pre>
+</section>
+
 {# ---- How to read a value ---- #}
 <section class="fact-section api-section" id="values">
   <h2>Reading a value</h2>

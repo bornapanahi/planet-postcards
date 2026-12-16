@@ -18,7 +18,7 @@ from pathlib import Path
 from flask import Flask, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import about, ai, api, art, ask, ask_limits, db, views
+from . import about, ai, api, art, ask, ask_limits, db, feed, views
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
@@ -101,6 +101,8 @@ def create_app(test_config=None):
     app.register_blueprint(views.pages)
     app.register_blueprint(api.api)
     app.register_blueprint(ask.ask_bp)
+    # The new-planet feed for feed readers, /feed.xml (see feed.py).
+    app.register_blueprint(feed.feed)
 
     # Keep JSON keys in the order the API builds them (instead of A to Z),
     # and write characters like ° and ³ as themselves.

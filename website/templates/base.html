@@ -36,6 +36,9 @@
   <link rel="icon" href="{{ url_for('seo.favicon') }}" sizes="32x32">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
   <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+  {# Feed autodiscovery: lets feed readers and browser add-ons find the
+     new-planet feed from any page's address (see feed.py). #}
+  <link rel="alternate" type="application/rss+xml" title="Planet Postcards: just discovered" href="{{ url_for('feed.planet_feed') }}">
   <meta name="theme-color" content="#0a0c13">
   {# The fonts are served from this site instead of Google Fonts: the page
      starts drawing text without first connecting to two other servers.
@@ -112,6 +115,7 @@
     {% endif %}
     <p class="footer-links"><a href="{{ url_for('pages.all_planets') }}">All planets, A to Z</a>: every name on one list.
       <a href="{{ url_for('pages.all_systems') }}">Star systems</a>: every star with more than one planet</p>
+    <p class="footer-links"><a class="nowrap" href="{{ url_for('feed.planet_feed') }}">New-planet feed (RSS)</a>: follow new worlds in any feed reader, no sign-up</p>
     <p>
       Data from the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>{% if refresh %},
       last refreshed {{ refresh.date_text }} ({{ "{:,}".format(refresh.planet_count) }} planets){% endif %}.

@@ -16,6 +16,10 @@
       newest first. New worlds join the list as soon as NASA's archive adds them, and this page
       is rebuilt from the archive every day.
     </p>
+    <p class="feed-subscribe">
+      <a href="{{ url_for('feed.planet_feed') }}" type="application/rss+xml"><svg class="feed-glyph" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="3" cy="13" r="2"/><path d="M1 7a8 8 0 0 1 8 8h-2.2A5.8 5.8 0 0 0 1 9.2z"/><path d="M1 1.5A13.5 13.5 0 0 1 14.5 15h-2.2A11.3 11.3 0 0 0 1 3.7z"/></svg>Subscribe to new planets (RSS)</a>:
+      paste this link into any feed reader, no sign-up needed.
+    </p>
     {% if page and page.years %}
     <ul class="year-tally" aria-label="Planets per discovery year">
       {% for year, count in page.years %}
