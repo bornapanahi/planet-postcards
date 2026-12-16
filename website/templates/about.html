@@ -30,6 +30,7 @@
   <a href="#arithmetic">The arithmetic</a>
   <a href="#rankings">Records and rankings</a>
   <a href="#glossary">Research terms</a>
+  <a href="#privacy">Privacy</a>
   <a href="#credits">Credits</a>
 </nav>
 
@@ -278,6 +279,17 @@
     <a href="{{ url_for('pages.api_docs') }}">public API</a>: the same values, labels and
     sources, built by the same code. No key or sign-up.
   </p>
+</section>
+
+{# ---- Privacy: what the site knows about a visitor (about.PRIVACY) ---- #}
+<section class="fact-section about-section" id="privacy" aria-labelledby="privacy-title">
+  <h2 id="privacy-title">What this site knows about you</h2>
+  <p class="about-privacy-summary">{{ info.PRIVACY_SUMMARY }}</p>
+  <ul class="about-list">
+    {% for heading, text in info.PRIVACY %}
+    <li><strong>{{ heading }}.</strong> {{ text }}</li>
+    {% endfor %}
+  </ul>
 </section>
 
 {# ---- Credits, acknowledgment, disclaimer ---- #}

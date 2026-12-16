@@ -21,3 +21,6 @@ Thumbs.db
 # "Ask about this planet" question counts (counts only, rebuilt automatically)
 data/ask_usage.db
 data/ask_usage.db-journal
+
+# Today's salt for the cookie-free visitor stats (made automatically, deleted daily)
+data/visit_salt.db

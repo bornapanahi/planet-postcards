@@ -116,6 +116,8 @@
       Data from the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>{% if refresh %},
       last refreshed {{ refresh.date_text }} ({{ "{:,}".format(refresh.planet_count) }} planets){% endif %}.
     </p>
+    <p class="footer-links">No cookies, no sign-up: visits are counted without personal data.{% if page_exists("pages.about") %}
+      <a href="{{ url_for('pages.about', _anchor='privacy') }}">Privacy</a>{% endif %}</p>
     <p>
       {{ disclaimer }}{% if page_exists("pages.about") %}
       <a href="{{ url_for('pages.about') }}">About &amp; sources</a>{% endif %}
