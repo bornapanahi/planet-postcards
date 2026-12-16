@@ -17,7 +17,7 @@ from . import about as about_info, aliases, api, art, db, directory, discovered,
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
-from . import postcard, seo
+from . import feed, postcard, seo
 
 log = logging.getLogger("website")
 
@@ -386,6 +386,7 @@ def api_docs():
         fields=api.FIELDS, sorts=api.SORTS, sizes=api.SIZES,
         default_per_page=api.DEFAULT_PER_PAGE, max_per_page=api.MAX_PER_PAGE,
         methods=db.get_discovery_methods(), schema=seo.page_schema("Public API"),
+        feed_count=feed.ITEM_COUNT,
     )
 
 
