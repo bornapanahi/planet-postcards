@@ -40,7 +40,7 @@ from functools import lru_cache
 from markupsafe import escape
 
 from . import art, db
-from .facts import build_planet_page
+from .facts import build_planet_page, is_directly_imaged
 
 log = logging.getLogger("website")
 
@@ -96,10 +96,16 @@ def pick_fact(planet, page):
          and finally when it was found
 
     Only facts whose value is known are considered, so an unknown is never
-    shown as a fact.
+    shown as a fact. The temperature of a directly photographed planet is
+    never picked (see facts.is_directly_imaged).
     """
     facts = {f["label"]: f for section in page["sections"] for f in section["facts"]
              if f["status"] != "unknown"}
+    # A directly photographed planet glows with its own heat, so its
+    # starlight-only temperature would mislead on a card with no room to
+    # explain it.
+    if is_directly_imaged(planet):
+        facts.pop("Equilibrium temperature", None)
 
     period = _value(planet, "orbital_period_days")
     kelvin = _value(planet, "temperature_k")

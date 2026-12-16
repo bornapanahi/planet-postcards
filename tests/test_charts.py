@@ -294,7 +294,7 @@ class LightChartTests(unittest.TestCase):
         ("A", 500.0, 3.0),     # scorched Neptune
         ("B", 100.0, 12.0),    # exactly 100: scorched, giant
         ("C", 2000.0, 1.5),    # scorched, small
-        ("D", 1.0, 2.0),       # cool, Neptune-sized (2 is the lower edge)
+        ("D", 1.0, 2.0),       # cool, Neptune-size (2 is the lower edge)
         ("E", 0.6, 6.0),       # cool, 6 is a giant
     ]
 

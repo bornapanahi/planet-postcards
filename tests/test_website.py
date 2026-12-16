@@ -180,7 +180,7 @@ class PageTests(unittest.TestCase):
         response = self.client.get("/planet/kepler-22-b")
         self.assertEqual(response.status_code, 200)
         page = response.get_data(as_text=True)
-        self.assertIn("2.1x Earth&#39;s size", page)
+        self.assertIn("2.1× Earth&#39;s size", page)
         self.assertIn("Kunimoto &amp; Matthews 2020", page)  # source of the radius
         self.assertIn("13 December 2026", page)              # data refresh date
         self.assertIn("not run or endorsed by NASA", page)

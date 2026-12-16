@@ -76,10 +76,33 @@ RECORD_COLUMNS = {
 }
 
 # Optional extra conditions, also from a fixed list for the same reason.
+# How far NASA's density may be from the one its own mass and radius give
+# before we call the two out of step (a factor of 1.5 either way). Below
+# that, rounding and normal measurement spread explain the gap.
+DENSITY_TOLERANCE = 1.5
+EARTH_DENSITY = 5.514  # g/cm^3, so density = EARTH_DENSITY * mass / radius^3 in Earth units
+
+# The density that the mass and radius in the same row give, in g/cm^3.
+_IMPLIED_DENSITY = f"({EARTH_DENSITY} * mass_earth / (radius_earth * radius_earth * radius_earth))"
+
 RECORD_FILTERS = {
     None: "1 = 1",
     # Planets found by timing a pulsar's radio pulses orbit a pulsar.
     "pulsar": "discovery_method = 'Pulsar Timing'",
+    # Planets photographed directly are young and glow with their own heat,
+    # so a temperature worked out from starlight alone says little about
+    # them. The coldest record leaves them out.
+    "not_imaged": "COALESCE(discovery_method, '') <> 'Imaging'",
+    # NASA's combined table can take a planet's density from one study and
+    # its mass or radius from another. When the density is far from what the
+    # shown mass and radius give, the numbers don't agree, so the planet
+    # can't hold a density record. (With no mass or radius there's nothing
+    # to check against, so NASA's density stands.)
+    "density_agrees": (
+        f"(mass_earth IS NULL OR radius_earth IS NULL OR radius_earth <= 0 OR mass_earth <= 0 "
+        f"OR density_g_cm3 BETWEEN {_IMPLIED_DENSITY} / {DENSITY_TOLERANCE} "
+        f"AND {_IMPLIED_DENSITY} * {DENSITY_TOLERANCE})"
+    ),
 }
 
 

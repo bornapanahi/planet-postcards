@@ -24,7 +24,7 @@ class PlanetStampTests(unittest.TestCase):
                                       "radius_earth": 1.0, "star_temperature_k": 5772}))
         self.assertTrue(stamp.startswith("<svg"))
         self.assertIn("290 K", stamp)
-        self.assertIn("Earth-size · 1 × Earth", stamp)
+        self.assertIn("Earth-size · 1× Earth", stamp)
         self.assertIn(art.NOT_A_PHOTO.upper(), stamp)        # printed on the stamp
         self.assertIn(f"{art.NOT_A_PHOTO}.", stamp)          # and in its accessible name
 

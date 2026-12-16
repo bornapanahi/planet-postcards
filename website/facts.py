@@ -6,7 +6,7 @@ Every fact on a planet page is a dictionary like this:
     {
         "label":    "Radius",                   # the research term
         "define":   "The planet's size...",      # a one-line definition of it
-        "headline": "2.1x Earth's size",        # the number in Earth terms
+        "headline": "2.1× Earth's size",        # the number in Earth terms
         "detail":   "Radius: 2.1 Earth radii",   # the raw value with its unit
         "explain":  None,                        # a plain-words note, if needed
         "status":   "measured",                  # measured / estimated / unknown
@@ -35,6 +35,16 @@ JUPITER_RADIUS_IN_EARTHS = 11.209   # NASA planetary fact sheet (equatorial)
 JUPITER_MASS_IN_EARTHS = 317.83
 LIGHT_YEARS_PER_PARSEC = 3.26156
 EARTH_DENSITY = 5.51                # g/cm^3
+EARTH_MEAN_DENSITY = 5.514          # g/cm^3, for working a density out from mass and radius
+# How far NASA's density may be from the one its shown mass and radius give
+# before the page says the two don't agree (a factor of 1.5 either way).
+# db.DENSITY_TOLERANCE uses the same line for the density records.
+DENSITY_TOLERANCE = 1.5
+# The cosmic microwave background: the faint leftover heat of the Big Bang
+# that fills all of space. Nothing out there can really be colder.
+CMB_TEMPERATURE_K = 2.725
+# NASA lists insolation flux to 4 decimal places, so 0 means under 0.00005.
+INSOLATION_STEP = 0.0001
 SUN_TEMPERATURE_K = 5772
 
 UNKNOWN_TEXT = "Unknown: scientists are still working on this one"
@@ -66,9 +76,14 @@ DISCOVERY_METHODS = {
 # ---------------------------------------------------------------------------
 
 def nice_number(x):
-    """Round a number for people: 289.86 -> '290', 2.1 -> '2.1', 0.02861 -> '0.0286'."""
+    """Round a number for people: 289.86 -> '290', 2.1 -> '2.1', 0.02861 -> '0.0286',
+    1100616 -> '1.1 million'."""
     if x is None:
         return None
+    if abs(x) >= 1e9:
+        return f"{x / 1e9:.3g} billion"
+    if abs(x) >= 1e6:
+        return f"{x / 1e6:.3g} million"
     if abs(x) >= 100:
         return f"{round(x):,}"
     text = f"{x:.3g}"
@@ -78,8 +93,19 @@ def nice_number(x):
 
 
 def exact(x):
-    """The value as NASA gives it (up to 6 significant digits): 289.86 -> '289.86'."""
-    return f"{x:,.6g}"
+    """The value as NASA gives it (up to 6 significant digits): 289.86 -> '289.86'.
+
+    Never in scientific notation, which most visitors can't read:
+    402000000 -> '402,000,000' and 0.00006293 -> '0.00006293'.
+    """
+    value = float(f"{x:.6g}")   # keep at most 6 significant digits
+    if value == int(value) and abs(value) >= 1e6:
+        return f"{int(value):,}"
+    text = f"{value:,.6g}"
+    if "e" in text:
+        # Very small numbers: write out the zeros after the decimal point.
+        text = f"{value:.15f}".rstrip("0").rstrip(".")
+    return text
 
 
 def plural(x, word):
@@ -101,6 +127,48 @@ def nasa_page_url(planet_name):
 def is_calculated(ref):
     """NASA labels values it worked out itself as 'Calculated Value'."""
     return bool(ref) and "calculated" in ref.lower()
+
+
+def is_directly_imaged(p):
+    """Found by photographing the planet itself. These are young giants,
+    seen because they still glow with heat left over from their formation."""
+    return p.get("discovery_method") == "Imaging"
+
+
+def implied_density(p):
+    """The density (g/cm^3) that the planet's own mass and radius give, or None."""
+    m, r = p.get("mass_earth"), p.get("radius_earth")
+    if not m or not r or m <= 0 or r <= 0:
+        return None
+    return EARTH_MEAN_DENSITY * m / r ** 3
+
+
+def density_disagrees(p):
+    """True when NASA's density is far from what the shown mass and radius give.
+
+    NASA's combined table picks each value from whichever study it trusts
+    most, so density can come from one paper and radius from another.
+    """
+    d, implied = p.get("density_g_cm3"), implied_density(p)
+    if d is None or implied is None or d <= 0:
+        return False
+    return not (implied / DENSITY_TOLERANCE <= d <= implied * DENSITY_TOLERANCE)
+
+
+def density_note(p):
+    """The note under a density that doesn't agree with the mass and radius."""
+    implied = implied_density(p)
+    # Which study each of the three numbers comes from, e.g.
+    # "Ofir et al. 2025 for the density and mass, Rowe et al. 2014 for the radius".
+    by_study = {}
+    for what in ("density", "mass", "radius"):
+        by_study.setdefault(p.get(f"{what}_ref"), []).append(what)
+    note = (f"Doesn't add up: the mass and radius shown on this page give about "
+            f"{nice_number(implied)} g/cm³.")
+    if len(by_study) > 1 and None not in by_study:
+        parts = [f"{study} for the {' and '.join(whats)}" for study, whats in by_study.items()]
+        note += f" NASA takes these numbers from different studies: {', '.join(parts)}."
+    return note
 
 
 def make_fact(planet, label, value, headline, detail, ref_prefix=None,
@@ -158,12 +226,12 @@ def make_fact(planet, label, value, headline, detail, ref_prefix=None,
 # ---------------------------------------------------------------------------
 
 def times_earth(x, what):
-    """'2.1x Earth's size', or for small values 'about half Earth's size'."""
+    """'2.1× Earth's size', or for small values 'about half Earth's size'."""
     if x is None:
         return None
     if 0.95 <= x <= 1.05:
         return f"About the same {what} as Earth"
-    return f"{nice_number(x)}x Earth's {what}"
+    return f"{nice_number(x)}× Earth's {what}"
 
 
 def year_length(days):
@@ -216,7 +284,7 @@ def planet_facts(p):
     if r is not None:
         detail = f"Radius: {exact(r)} Earth radii"
         if r >= 6:
-            detail += f" ({nice_number(r / JUPITER_RADIUS_IN_EARTHS)}x Jupiter)"
+            detail += f" ({nice_number(r / JUPITER_RADIUS_IN_EARTHS)}× Jupiter)"
     fact = make_fact(p, "Radius", r, times_earth(r, "size"), detail, "radius",
                      define="The planet's size, from its center to its surface. "
                             "1 Earth radius is 6,371 km.")
@@ -232,7 +300,7 @@ def planet_facts(p):
     if m is not None:
         detail = f"{exact(m)} Earth masses"
         if m >= 50:
-            detail += f" ({nice_number(m / JUPITER_MASS_IN_EARTHS)}x Jupiter)"
+            detail += f" ({nice_number(m / JUPITER_MASS_IN_EARTHS)}× Jupiter)"
     minimum = (p.get("mass_kind") or "").lower() == "msini"
     headline = times_earth(m, "mass")
     if minimum and headline:
@@ -254,10 +322,11 @@ def planet_facts(p):
     d = p.get("density_g_cm3")
     facts.append(make_fact(
         p, "Bulk density", d,
-        None if d is None else f"{nice_number(d / EARTH_DENSITY)}x as dense as Earth",
+        None if d is None else f"{nice_number(d / EARTH_DENSITY)}× as dense as Earth",
         None if d is None else f"{exact(d)} g/cm³ (Earth: {EARTH_DENSITY} g/cm³)",
         "density",
         always_estimated="Worked out from the planet's mass and size.",
+        explain=density_note(p) if density_disagrees(p) else None,
         define=("Mass divided by volume. It hints at composition: rocky planets are "
                 "dense, gas giants are not. Water is 1 g/cm³."),
     ))
@@ -265,6 +334,15 @@ def planet_facts(p):
     # Temperature
     t = p.get("temperature_k")
     headline, compare = temperature_phrase(t)
+    if t is not None and is_directly_imaged(p):
+        # "Colder than anywhere on Earth" would mislead: these planets are
+        # only visible because they glow with their own heat.
+        compare = ("Starlight only. This planet was photographed directly: it's young and "
+                   "glows with heat left over from its formation, which isn't counted here, "
+                   "so the planet itself is much warmer.")
+    if t is not None and t < CMB_TEMPERATURE_K:
+        compare += (f" The number is even below the {CMB_TEMPERATURE_K} K of the cosmic "
+                    "microwave background, the faint heat that fills all of space.")
     facts.append(make_fact(
         p, "Equilibrium temperature", t, headline,
         None if t is None else f"{exact(t)} K (kelvin)",
@@ -293,7 +371,7 @@ def orbit_facts(p):
     au = p.get("orbit_size_au")
     facts.append(make_fact(
         p, "Semi-major axis", au,
-        None if au is None else f"{nice_number(au)}x Earth's distance from the Sun",
+        None if au is None else f"{nice_number(au)}× Earth's distance from the Sun",
         None if au is None else f"Semi-major axis: {exact(au)} au",
         "orbit_size",
         always_estimated="Usually worked out from the length of its year and its star's mass.",
@@ -303,10 +381,17 @@ def orbit_facts(p):
     ))
 
     s = p.get("sunlight_vs_earth")
+    headline = detail = None
+    if s == 0:
+        # NASA rounds to 4 decimal places, so its 0 means "too little to
+        # show at that precision", not no light at all.
+        headline = f"Less than {INSOLATION_STEP}× the sunlight Earth gets"
+        detail = "Insolation: listed as 0, rounded to 4 decimal places (Earth = 1)"
+    elif s is not None:
+        headline = f"{nice_number(s)}× the sunlight Earth gets"
+        detail = f"Insolation: {exact(s)} (Earth = 1)"
     facts.append(make_fact(
-        p, "Insolation flux", s,
-        None if s is None else f"{nice_number(s)}x the sunlight Earth gets",
-        None if s is None else f"Insolation: {exact(s)} (Earth = 1)",
+        p, "Insolation flux", s, headline, detail,
         "sunlight",
         always_estimated="Worked out from its star's brightness and its distance from the star.",
         define="How much energy from its star reaches the planet, compared with what Earth gets from the Sun.",
@@ -345,7 +430,7 @@ def star_facts(p):
     t = p.get("star_temperature_k")
     facts.append(make_fact(
         p, "Effective temperature", t,
-        None if t is None else f"{nice_number(t / SUN_TEMPERATURE_K)}x as hot as the Sun's surface",
+        None if t is None else f"{nice_number(t / SUN_TEMPERATURE_K)}× as hot as the Sun's surface",
         None if t is None else f"{exact(t)} K at the surface (Sun: {SUN_TEMPERATURE_K:,} K)",
         "star_temperature",
         measured_note="Measured from the star's spectrum, reported in a published study.",
@@ -356,7 +441,7 @@ def star_facts(p):
     facts.append(make_fact(
         p, "Stellar radius", r,
         None if r is None else (
-            "About the same size as the Sun" if 0.95 <= r <= 1.05 else f"{nice_number(r)}x the Sun's size"
+            "About the same size as the Sun" if 0.95 <= r <= 1.05 else f"{nice_number(r)}× the Sun's size"
         ),
         None if r is None else f"{exact(r)} Sun radii",
         "star_radius",
@@ -368,7 +453,7 @@ def star_facts(p):
     facts.append(make_fact(
         p, "Stellar mass", m,
         None if m is None else (
-            "About the same mass as the Sun" if 0.95 <= m <= 1.05 else f"{nice_number(m)}x the Sun's mass"
+            "About the same mass as the Sun" if 0.95 <= m <= 1.05 else f"{nice_number(m)}× the Sun's mass"
         ),
         None if m is None else f"{exact(m)} Sun masses",
         "star_mass",

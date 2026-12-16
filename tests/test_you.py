@@ -46,7 +46,7 @@ class GravityTests(unittest.TestCase):
 
     def test_heavy_planet_shows_the_exact_value_and_its_inputs(self):
         card = you.weight_card({**EARTH_LIKE, "mass_earth": 8.0, "radius_earth": 2.0})
-        self.assertEqual(card["fact"]["headline"], "2x Earth's gravity")
+        self.assertEqual(card["fact"]["headline"], "2× Earth's gravity")
         self.assertIn("2 g", card["fact"]["detail"])
         self.assertIn("19.6133 m/s²", card["fact"]["detail"])
         self.assertIn("mass (8 Earth masses) and radius (2 Earth radii)", card["fact"]["source_name"])
@@ -62,7 +62,7 @@ class GravityTests(unittest.TestCase):
     def test_minimum_mass_makes_it_at_least(self):
         card = you.weight_card({**EARTH_LIKE, "mass_earth": 3.0, "mass_kind": "Msini"})
         self.assertTrue(card["minimum"])
-        self.assertTrue(card["fact"]["headline"].startswith("At least 3x"))
+        self.assertTrue(card["fact"]["headline"].startswith("At least 3×"))
         self.assertIn("minimum", card["fact"]["status_note"])
         self.assertIn("could be stronger", card["caveat"])   # shown on the page, not only in a tooltip
         self.assertIn("at most", card["jump"])   # stronger pull, lower jump
@@ -136,7 +136,7 @@ class TripTests(unittest.TestCase):
         self.assertEqual(you.long_time(0.5), "183 days")
 
     def test_asides(self):
-        self.assertEqual(you.trip_aside(2.76e10), "2x the age of the universe")
+        self.assertEqual(you.trip_aside(2.76e10), "2× the age of the universe")
         self.assertEqual(you.trip_aside(2_500), "about 100 human generations")
         self.assertIsNone(you.trip_aside(5_000_000))
         self.assertIsNone(you.trip_aside(4))
@@ -173,7 +173,7 @@ class PlanetPageTests(unittest.TestCase):
         self.assertIn("You on Kepler-22 b", html)
         # 9.1 Earth masses, 2.1 Earth radii -> 2.06 g -> a 70 kg visitor weighs 144 kg
         self.assertIn('data-you="weight">144<', html)
-        self.assertIn("2.06x Earth&#39;s gravity", html)
+        self.assertIn("2.06× Earth&#39;s gravity", html)
         self.assertIn("Parker Solar Probe", html)
         self.assertIn("js/you.js", html)
 

@@ -455,8 +455,8 @@ def orbit_takeaway(shown):
 
 # ---- Chart 5: starlight against size (the hot Neptune desert) ----
 
-# "Neptune-sized" here: 2 to 6 Earth radii, the same band the Explore page
-# calls Neptune-like (Borucki et al. 2011).
+# "Neptune-size" here: 2 to 6 Earth radii, the same band the Explore page
+# calls Neptune-size (Borucki et al. 2011).
 NEPTUNE_LOW, NEPTUNE_HIGH = 2.0, 6.0
 # 100 times the sunlight Earth gets, or more, counts as "scorched" here.
 SCORCHED = 100
@@ -487,7 +487,7 @@ def build_light(rows, left_out=0):
     """The summary table: planets by sunlight band and by size."""
     bands = [("under 1× Earth's sunlight", 0, 1), ("1× to 100×", 1, SCORCHED),
              (f"{SCORCHED}× and up", SCORCHED, math.inf)]
-    sizes = [("smaller than 2 Earths", 0, NEPTUNE_LOW), ("Neptune-sized (2–6)", NEPTUNE_LOW, NEPTUNE_HIGH),
+    sizes = [("smaller than 2 Earths", 0, NEPTUNE_LOW), ("Neptune-size (2–6)", NEPTUNE_LOW, NEPTUNE_HIGH),
              ("giants (6 and up)", NEPTUNE_HIGH, math.inf)]
     grid = [[0] * len(sizes) for _ in bands]
     for _, light, radius in rows:
@@ -504,7 +504,7 @@ def build_light(rows, left_out=0):
 
 
 def light_takeaway(rows):
-    """The hot Neptune desert, in numbers: the share of Neptune-sized
+    """The hot Neptune desert, in numbers: the share of Neptune-size
     planets among scorched planets, and among all the others."""
     hot = [r for r in rows if r[1] >= SCORCHED]
     cool = [r for r in rows if r[1] < SCORCHED]

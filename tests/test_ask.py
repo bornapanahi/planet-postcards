@@ -245,7 +245,7 @@ class FactSheetTests(AppTestCase):
         with self.app.app_context():
             sheet = ask.fact_sheet(db.get_planet("kepler-22-b"))
         self.assertIn("Planet: Kepler-22 b", sheet)
-        self.assertIn("- Radius: 2.1x Earth's size. Radius: 2.1 Earth radii [measured; source: Kunimoto & Matthews 2020]", sheet)
+        self.assertIn("- Radius: 2.1× Earth's size. Radius: 2.1 Earth radii [measured; source: Kunimoto & Matthews 2020]", sheet)
         self.assertIn("[estimated", sheet)
         # Missing values are passed on as unknown, so the model can say so.
         self.assertIn("- Orbital eccentricity: unknown", sheet)

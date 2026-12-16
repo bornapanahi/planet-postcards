@@ -88,7 +88,7 @@ class LaunchPolishTests(unittest.TestCase):
         self.assertEqual(tags.meta["og:title"], "Greetings from Kepler-22 b · Planet Postcards")
         # Kepler-22 b in the sample: 2.1 Earth radii, a 289.86-day year.
         description = tags.meta["og:description"]
-        self.assertTrue(description.startswith("Kepler-22 b: 2.1x Earth's size. A year lasts 290 days."))
+        self.assertTrue(description.startswith("Kepler-22 b: 2.1× Earth's size. A year lasts 290 days."))
         self.assertIn("light-years from Earth", description)
 
     def test_planet_with_little_data_gets_no_made_up_facts(self):

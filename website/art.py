@@ -308,7 +308,7 @@ def star_stamp(star, record, planets):
                 f'font-size="{size}" fill="{INK}">{escape(star)}</text>')
     line = f"{len(planets)} known planets"
     if record.get("star_radius_sun") is not None:
-        line += f" · {nice_number(record['star_radius_sun'])} × the Sun's size"
+        line += f" · {nice_number(record['star_radius_sun'])}× the Sun's size"
     body.append(f'<text x="22" y="324" font-family="Inter, sans-serif" font-size="10" fill="{INK}" '
                 f'opacity="0.8">{escape(line)}</text>')
     body.append(f'<rect x="22" y="334" width="34" height="3" fill="{RED}"/>')
@@ -478,14 +478,14 @@ def size_lineup(star, planets, with_jupiter=False):
         cy = baseline - max(r, 0.8)
         if what == "planet":
             body.append(planet_disc(item, cx, cy, max(r, 0.8), f"{key}-{item['slug']}", ring=r > 6))
-            name, line = item["name"], f"{nice_number(item['radius_earth'])} × Earth"
+            name, line = item["name"], f"{nice_number(item['radius_earth'])}× Earth"
             if item.get("radius_is_calculated"):
                 line += " (est.)"
         elif what == "reference":
             body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="none" stroke="{CREAM}" '
                         f'stroke-width="1.4" stroke-dasharray="4 3"/>')
             name = item
-            line = "for scale" if item == "Earth" else f"{nice_number(JUPITER_RADIUS_IN_EARTHS)} × Earth"
+            line = "for scale" if item == "Earth" else f"{nice_number(JUPITER_RADIUS_IN_EARTHS)}× Earth"
         else:
             body.append(planet_disc(item, cx, cy, r, f"{key}-{item['slug']}", ring=True))
             name, line = item["name"], "size unknown"
@@ -594,9 +594,9 @@ def star_vs_sun(star, record):
             star_disc(record.get("star_temperature_k"), star_x, baseline - r_star, r_star, glow=False),
             star_disc(SUN_TEMPERATURE_K, sun_x, baseline - r_sun, r_sun, glow=False)]
     t = record.get("star_temperature_k")
-    star_line = f"{nice_number(radius)} × the Sun's size" + ("" if t is None else f" · {exact(t)} K")
+    star_line = f"{nice_number(radius)}× the Sun's size" + ("" if t is None else f" · {exact(t)} K")
     for x, name, line in [(star_x, star, star_line),
-                          (sun_x, "The Sun", f"1 × the Sun's size · {SUN_TEMPERATURE_K:,} K")]:
+                          (sun_x, "The Sun", f"1× the Sun's size · {SUN_TEMPERATURE_K:,} K")]:
         body.append(f'<text x="{x}" y="{baseline + 26}" text-anchor="middle" font-family="Space Grotesk, sans-serif" '
                     f'font-weight="600" font-size="15" fill="{CREAM}">{escape(name)}</text>')
         body.append(f'<text x="{x}" y="{baseline + 45}" text-anchor="middle" font-family="Inter, sans-serif" '
@@ -680,7 +680,7 @@ def stamp_parts(planet, heading=None):
         if band is None:
             heading = "Size unknown"
         else:
-            heading = f"{KIND_NAMES[band]} · {nice_number(radius)} × Earth"
+            heading = f"{KIND_NAMES[band]} · {nice_number(radius)}× Earth"
             if planet.get("radius_is_calculated"):
                 heading += " (est.)"
     body.append(f'<text x="22" y="314" font-family="Inter, sans-serif" font-size="12" fill="{INK}" '

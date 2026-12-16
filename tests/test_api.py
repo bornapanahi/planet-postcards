@@ -50,7 +50,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(radius["value"], 2.1)
         self.assertEqual(radius["unit"], "Earth radii")
         self.assertEqual(radius["status"], "measured")
-        self.assertEqual(radius["earth_terms"], "2.1x Earth's size")
+        self.assertEqual(radius["earth_terms"], "2.1× Earth's size")
         self.assertEqual(radius["source"]["name"], "Kunimoto & Matthews 2020")
         self.assertNotIn("pl_rade", planet["facts"])
 

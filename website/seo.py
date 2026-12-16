@@ -160,7 +160,7 @@ def planet_summary(planet, page):
 def planet_share_text(planet, page):
     """One or two real facts for a planet's link preview, e.g.
 
-    "2.4x Earth's size. A year lasts 290 days. 640 light-years from Earth."
+    "2.4× Earth's size. A year lasts 290 days. 640 light-years from Earth."
 
     Built only from facts.py's own wording of the planet's NASA values (the
     same phrases as the postcard at the top of its page), so nothing here is

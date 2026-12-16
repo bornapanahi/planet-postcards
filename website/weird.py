@@ -65,7 +65,7 @@ def bigger_than_its_star(p):
         story = (f"{p['name']} has a radius of {nice_number(r)} Earth radii. Its star, "
                  f"{p.get('host_star') or 'unnamed'}, has a radius of only about "
                  f"{nice_number(star_in_earths)} Earth radii, so the planet is "
-                 f"{nice_number(ratio)}x as wide as its own sun.")
+                 f"{nice_number(ratio)}× as wide as its own sun.")
     else:
         headline = f"About {percent(ratio)} as wide as its own star"
         story = (f"No other planet in the archive is this big next to its star. For scale, "
@@ -74,7 +74,7 @@ def bigger_than_its_star(p):
     return {
         "headline": headline, "story": story,
         "facts": [find(planet_facts(p), "Radius"), find(star_facts(p), "Stellar radius")],
-        "worked": {"label": "Planet width ÷ star width", "value": f"{nice_number(ratio)}x",
+        "worked": {"label": "Planet width ÷ star width", "value": f"{nice_number(ratio)}×",
                    "how": f"Planet radius ÷ (star radius × {SUN_RADIUS_IN_EARTHS} Earth radii per Sun radius)"},
     }
 
@@ -98,7 +98,7 @@ def lighter_than_water(p):
     if not d:
         return None
     headline = "Lighter than water, size for size" if d < 1 else "The lowest density on record"
-    story = f"Its bulk density is {exact(d)} g/cm³. Earth's is about {nice_number(EARTH_DENSITY / d)}x higher."
+    story = f"Its bulk density is {exact(d)} g/cm³. Earth's is about {nice_number(EARTH_DENSITY / d)}× higher."
     if d < 1:
         story += (" Rock and metal are several times denser than water, so a planet this light "
                   "for its size has to be made mostly of gas.")
@@ -117,7 +117,7 @@ def most_stretched_orbit(p):
     ratio = (1 + e) / (1 - e)
     earth_ratio = (1 + EARTH_ECCENTRICITY) / (1 - EARTH_ECCENTRICITY)
     story = (f"With an eccentricity of {exact(e)}, its farthest point from its star is "
-             f"{nice_number(ratio)}x its closest. Earth's distance from the Sun changes by "
+             f"{nice_number(ratio)}× its closest. Earth's distance from the Sun changes by "
              f"only about {percent(earth_ratio - 1)}.")
     a = p.get("orbit_size_au")
     if a is not None:
@@ -130,7 +130,7 @@ def most_stretched_orbit(p):
         "story": story,
         "facts": [find(orbit_facts(p), "Orbital eccentricity"), find(orbit_facts(p), "Semi-major axis"),
                   find(orbit_facts(p), "Orbital period")],
-        "worked": {"label": "Farthest ÷ closest distance", "value": f"{nice_number(ratio)}x",
+        "worked": {"label": "Farthest ÷ closest distance", "value": f"{nice_number(ratio)}×",
                    "how": "(1 + eccentricity) ÷ (1 − eccentricity)"},
     }
 
@@ -143,7 +143,7 @@ def fastest_orbit(p):
     seconds = NEW_YORK_TO_LONDON_KM / speed
     return {
         "headline": f"Racing around its star at {nice_number(speed)} km/s",
-        "story": (f"That's about {nice_number(speed / EARTH_ORBITAL_SPEED_KM_S)}x Earth's orbital speed "
+        "story": (f"That's about {nice_number(speed / EARTH_ORBITAL_SPEED_KM_S)}× Earth's orbital speed "
                   f"({EARTH_ORBITAL_SPEED_KM_S} km/s): fast enough to cover the {NEW_YORK_TO_LONDON_KM:,} km "
                   f"from New York to London in {plural(seconds, 'second')}."),
         "facts": [find(orbit_facts(p), "Semi-major axis"), find(orbit_facts(p), "Orbital period")],
@@ -156,7 +156,7 @@ def most_starlight(p):
     s = p.get("sunlight_vs_earth")
     if not s:
         return None
-    story = (f"Every square metre of {p['name']} facing its star gets about {nice_number(s)}x the energy "
+    story = (f"Every square metre of {p['name']} facing its star gets about {nice_number(s)}× the energy "
              f"the same patch of Earth gets from the Sun.")
     t = p.get("temperature_k")
     if t is not None:
@@ -165,7 +165,7 @@ def most_starlight(p):
     if t is not None:
         facts.append(find(planet_facts(p), "Equilibrium temperature"))
     return {
-        "headline": f"Bathed in {nice_number(s)}x the sunlight Earth gets",
+        "headline": f"Bathed in {nice_number(s)}× the sunlight Earth gets",
         "story": story, "facts": facts, "worked": None,
     }
 
@@ -238,7 +238,7 @@ ENTRIES = [
     {"key": "dead_star", "kicker": "Strangest sun",
      "rank": ("discovery_pubdate", False, "pulsar"), "build": orbits_a_dead_star},
     {"key": "least_dense", "kicker": "Lowest density",
-     "rank": ("density_g_cm3", False, None), "build": lighter_than_water},
+     "rank": ("density_g_cm3", False, "density_agrees"), "build": lighter_than_water},
     {"key": "stretched_orbit", "kicker": "Most stretched orbit",
      "rank": ("eccentricity", True, None), "build": most_stretched_orbit},
     {"key": "fastest_orbit", "kicker": "Fastest orbit",

@@ -55,7 +55,7 @@ class ExploreTests(unittest.TestCase):
 
     def test_card_shows_earth_terms_exact_value_and_label(self):
         html = self.page("/explore?sort=name")
-        self.assertIn("2.1x Earth&#39;s size", html)       # Earth terms
+        self.assertIn("2.1× Earth&#39;s size", html)       # Earth terms
         self.assertIn("Radius: 2.1 Earth radii", html)      # exact value and unit
         self.assertIn('badge badge-measured', html)         # its label
 
@@ -157,8 +157,8 @@ class ExploreTests(unittest.TestCase):
         self.assertEqual(links["last"], "/explore?size=earth&page=5")
 
     def test_size_labels(self):
-        self.assertEqual(explore.size_label("earth"), "Earth-size (under 1.25x Earth)")
-        self.assertEqual(explore.size_label("giant"), "Jupiter-size and up (6x Earth or more)")
+        self.assertEqual(explore.size_label("earth"), "Earth-size (under 1.25× Earth)")
+        self.assertEqual(explore.size_label("giant"), "Jupiter-size and up (6× Earth or more)")
 
 
 if __name__ == "__main__":

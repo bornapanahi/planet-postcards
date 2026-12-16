@@ -60,7 +60,7 @@ class RecordsAndWeirdTests(unittest.TestCase):
         for _, keys in highlights.RECORD_GROUPS:
             for key in keys:
                 self.assertIn(highlights.RECORDS[key]["title"], page)
-        self.assertIn("6,000x Earth&#39;s mass", page)      # heaviest, in Earth terms
+        self.assertIn("6,000× Earth&#39;s mass", page)      # heaviest, in Earth terms
         self.assertIn("6,000 Earth masses", page)           # ... and the exact value
         self.assertIn("badge-measured", page)
         self.assertIn("Test Study 3", page)                 # its source
@@ -119,7 +119,7 @@ class RecordsAndWeirdTests(unittest.TestCase):
         entries = self.weird_entries()
         # 10 Earth radii around a star of 0.013 x 109.2 = 1.42 Earth radii
         self.assertEqual(entries["bigger_than_star"]["planet"]["name"], "Tiny-Star b")
-        self.assertIn("7.04x as wide as its own sun", entries["bigger_than_star"]["story"])
+        self.assertIn("7.04× as wide as its own sun", entries["bigger_than_star"]["story"])
         # (1 + 0.97) / (1 - 0.97) = 65.7, and 0.97 beats Halley's Comet (0.967)
         stretched = entries["stretched_orbit"]
         self.assertEqual(stretched["headline"], "Its distance from its star changes 65.7-fold every orbit")

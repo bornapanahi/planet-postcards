@@ -681,7 +681,7 @@
                pointRadius: dotSize, pointHoverRadius: dotSize + 3 };
     }
     var sets = [
-      dots("Neptune-sized (2–6 Earth radii)", neptunes, RED),
+      dots("Neptune-size (2–6 Earth radii)", neptunes, RED),
       dots("Other sizes", others, GRAY),
       referenceSet(ld.references, "light", "radius"),
     ];

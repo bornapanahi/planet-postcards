@@ -88,10 +88,10 @@ def clean_args(query):
 def size_label(key):
     name, low, high = api.SIZES[key]
     if low is None:
-        return f"{name} (under {high:g}x Earth)"
+        return f"{name} (under {high:g}× Earth)"
     if high is None:
-        return f"{name} ({low:g}x Earth or more)"
-    return f"{name} ({low:g} to {high:g}x Earth)"
+        return f"{name} ({low:g}× Earth or more)"
+    return f"{name} ({low:g} to {high:g}× Earth)"
 
 
 def since_years(latest_year):

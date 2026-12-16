@@ -37,7 +37,7 @@ YEARS_PER_GENERATION = 25            # a rough human generation
 UNIVERSE_AGE_YEARS = 13.8e9          # Planck 2018: 13.787 ± 0.020 billion years
 
 # Bigger than this (in Earth radii), a planet is almost surely wrapped in
-# deep gas with no ground to stand on (the "Neptune-like" size band used by
+# deep gas with no ground to stand on (the "Neptune-size" size band used by
 # Explore and the API, from Borucki et al. 2011).
 NO_SURFACE_RADIUS = 2.0
 ROCKY_RADIUS = 1.25
@@ -102,7 +102,7 @@ def speed_text(km_s):
 def trip_aside(years):
     """A trip's length next to something human, or None for short trips."""
     if years >= UNIVERSE_AGE_YEARS:
-        return f"{nice_number(years / UNIVERSE_AGE_YEARS)}x the age of the universe"
+        return f"{nice_number(years / UNIVERSE_AGE_YEARS)}× the age of the universe"
     if years >= 1_000_000:
         return None  # "million years" says it already
     if years >= 2 * YEARS_PER_GENERATION:
@@ -153,7 +153,7 @@ def weight_card(p):
     if 0.95 <= g <= 1.05:
         headline = "At least Earth's pull" if minimum else "About the same pull as Earth"
     else:
-        headline = f"{'At least ' if minimum else ''}{nice_number(g)}x Earth's gravity"
+        headline = f"{'At least ' if minimum else ''}{nice_number(g)}× Earth's gravity"
 
     calculated = [name for name, prefix in (("mass", "mass"), ("radius", "radius"))
                   if is_calculated(p.get(f"{prefix}_ref"))]

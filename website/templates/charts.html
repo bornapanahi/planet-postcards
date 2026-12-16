@@ -383,7 +383,7 @@
       </div>
       <p class="chart-note">The top-right number ({{ "{:,}".format(o.grid[0][-1]) }}) counts the hot Jupiters.
         Each range includes its lower number and stops just below its upper one.
-        <a href="{{ url_for('pages.explore', size='giant', sort='orbital_period_days') }}">Browse giant planets by year length</a>.</p>
+        <a href="{{ url_for('pages.explore', size='giant', sort='orbital_period') }}">Browse giant planets by year length</a>.</p>
     </details>
     {% else %}
     <p class="chart-detail">No planets with a measured mass in the data yet.</p>
@@ -406,7 +406,7 @@
     {% if lt %}
     <p class="chart-takeaway">
       Among planets that get {{ l.scorched }} times Earth's sunlight or more, only
-      {{ "{:.0%}".format(lt.hot_share) }} are Neptune-sized. Among cooler planets, {{ "{:.0%}".format(lt.cool_share) }} are.
+      {{ "{:.0%}".format(lt.hot_share) }} are Neptune-size. Among cooler planets, {{ "{:.0%}".format(lt.cool_share) }} are.
     </p>
     <p class="chart-detail">
       That's {{ "{:,}".format(lt.hot_neptunes) }} of {{ "{:,}".format(lt.hot) }} scorched planets, against
@@ -420,14 +420,14 @@
     <figure class="chart-figure">
       <div class="chart-box chart-box-tall" data-points="light">
         <canvas id="chart-light" role="img"
-                aria-label="Scatter chart of {{ '{:,}'.format(l.total) }} planets: sunlight compared with Earth's against size in Earth radii, both on logarithmic scales. To the right of 100 times Earth's sunlight, the Neptune-sized band between 2 and 6 Earth radii thins out. A summary table is below the chart."></canvas>
+                aria-label="Scatter chart of {{ '{:,}'.format(l.total) }} planets: sunlight compared with Earth's against size in Earth radii, both on logarithmic scales. To the right of 100 times Earth's sunlight, the Neptune-size band between 2 and 6 Earth radii thins out. A summary table is below the chart."></canvas>
         <p class="chart-loading" aria-hidden="true">Drawing {{ "{:,}".format(l.total) }} planets…</p>
         <noscript><p class="chart-noscript">The chart needs JavaScript. A summary of it is in the table below.</p></noscript>
       </div>
       <figcaption class="chart-note">
         Each dot is one planet: how much starlight it gets compared with Earth (left to right) and how big
         it is (bottom to top), both on scales that grow tenfold with each step.
-        <span class="key-red">Red dots</span> are Neptune-sized (2 to 6 Earth radii); the dashed line marks
+        <span class="key-red">Red dots</span> are Neptune-size (2 to 6 Earth radii); the dashed line marks
         {{ l.scorched }} times Earth's sunlight. Click a dot to open that planet's page.
       </figcaption>
     </figure>
@@ -440,8 +440,8 @@
           and the size of the orbit, rather than measuring it at the planet.</dd>
       </div>
       <div>
-        <dt>Neptune-sized</dt>
-        <dd>2 to 6 times Earth's radius: the band the Explore page calls Neptune-like (Borucki et al. 2011).
+        <dt>Neptune-size</dt>
+        <dd>2 to 6 times Earth's radius: the band the Explore page calls Neptune-size (Borucki et al. 2011).
           Neptune itself is 3.88.</dd>
       </div>
       <div>

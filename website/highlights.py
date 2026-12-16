@@ -42,13 +42,16 @@ RECORDS = {
         "facts": planet_facts, "label": "Radius",
         "title": "The largest known exoplanet",
     },
+    # Only planets whose density agrees with their own shown mass and
+    # radius (see db.RECORD_FILTERS["density_agrees"]).
     "least_dense": {
-        "column": "density_g_cm3", "highest": False,
+        "column": "density_g_cm3", "highest": False, "only": "density_agrees",
         "facts": planet_facts, "label": "Bulk density",
         "title": "The lowest-density known exoplanet",
     },
+    # Directly photographed planets are left out: see COLDEST_NOTE.
     "coldest": {
-        "column": "temperature_k", "highest": False,
+        "column": "temperature_k", "highest": False, "only": "not_imaged",
         "facts": planet_facts, "label": "Equilibrium temperature",
         "title": "The coldest known exoplanet",
     },
@@ -109,6 +112,11 @@ FEATURED_ROTATION = ["closest", "hottest", "smallest", "longest_year", "newest",
 
 WATER_DENSITY = 1.0  # g/cm^3
 
+# Why the coldest record skips some planets with lower numbers.
+COLDEST_NOTE = ("This counts warmth from its star alone. Planets photographed directly "
+                "are left out of this record: they're young and still glow with their own "
+                "heat, so a starlight-only temperature says little about how cold they are.")
+
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
@@ -125,7 +133,7 @@ def month_text(pubdate):
 def get_record(key):
     """The record-holding planet and its fact, or None if no planet has data."""
     record = RECORDS[key]
-    planet = db.get_record(record["column"], record["highest"])
+    planet = db.get_record(record["column"], record["highest"], record.get("only"))
     if planet is None:
         return None
     fact = next(f for f in record["facts"](planet) if f["label"] == record["label"])
@@ -134,6 +142,9 @@ def get_record(key):
     density = planet.get("density_g_cm3")
     if key == "least_dense" and density is not None and density < WATER_DENSITY:
         fact = dict(fact, explain="Less dense than water (1 g/cm³).")
+
+    if key == "coldest":
+        fact = dict(fact, explain=f"{fact['explain']} {COLDEST_NOTE}" if fact.get("explain") else COLDEST_NOTE)
 
     # The discovery records are ranked by publication month, so say it.
     month = month_text(planet.get("discovery_pubdate"))
