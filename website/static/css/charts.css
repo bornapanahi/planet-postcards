@@ -74,3 +74,30 @@
   .chart-paper { padding: 20px 16px 18px; }
   .chart-box { height: 340px; }
 }
+
+/* The six questions, as a short list of jump links under the title. */
+.chart-index {
+  margin: 18px 0 0;
+  padding-left: 1.4em;
+  columns: 2;
+  column-gap: 32px;
+  line-height: 1.8;
+  max-width: 760px;
+}
+.chart-index a { color: var(--text, inherit); }
+
+/* The scatter charts need more height; the families chart less. */
+.chart-box-tall { height: 460px; }
+.chart-box-short { height: 300px; }
+.chart-loading {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  margin: 0; color: var(--ink-muted); font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .chart-index { columns: 1; }
+  .chart-box-tall { height: 420px; }
+  .chart-box-short { height: 280px; }
+}
+.chart-takeaway dfn { color: inherit; font-weight: inherit; font-style: inherit; }

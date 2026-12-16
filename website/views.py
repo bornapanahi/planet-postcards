@@ -5,6 +5,7 @@ A Blueprint is a group of pages that create_app() plugs into the app.
 Every page of the site is added here.
 """
 
+import gzip
 import json
 import logging
 import os
@@ -414,13 +415,46 @@ def dev_strip_example():
 
 @pages.route("/charts")
 def charts():
-    """Two charts, each answering one question (numbers from charts.py).
+    """Six charts, each answering one question (numbers from charts.py).
 
-    The chart numbers go into the page itself as JSON (see charts.html), so
-    the browser doesn't need a second request to draw them.
+    The numbers of the bar charts go into the page itself as JSON (see
+    charts.html). The thousands of dots of the two scatter charts come
+    separately from /charts/points.json, only when someone scrolls to them.
     """
     return render_template("charts.html", charts=chart_data.get_charts(),
                            schema=seo.page_schema("Charts"))
+
+
+# The dots, made once per data refresh and kept in memory, both as plain
+# JSON and gzip-compressed (about 70 KB instead of 230 KB).
+_points_cache = {}
+
+
+@pages.route("/charts/points.json")
+def chart_points():
+    """Every dot of the two scatter charts, as compact JSON (see
+    charts.get_points). Compressed when the browser accepts it, cached
+    by the browser for an hour, and re-made when NASA's data is refreshed."""
+    refresh = db.get_refresh()
+    version = refresh["downloaded_at"] if refresh else "none"
+    key = (current_app.config.get("DATABASE"), version)
+    if _points_cache.get("key") != key:
+        body = json.dumps(chart_data.get_points(), separators=(",", ":"),
+                          ensure_ascii=False).encode("utf-8")
+        _points_cache.update(key=key, body=body,
+                             gzipped=gzip.compress(body, mtime=0))
+    etag = f'"points-{version}"'
+    if request.headers.get("If-None-Match") == etag:
+        return "", 304, {"ETag": etag}
+    zipped = "gzip" in request.headers.get("Accept-Encoding", "")
+    response = make_response(_points_cache["gzipped" if zipped else "body"])
+    response.headers["Content-Type"] = "application/json; charset=utf-8"
+    if zipped:
+        response.headers["Content-Encoding"] = "gzip"
+    response.headers["Vary"] = "Accept-Encoding"
+    response.headers["ETag"] = etag
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 @pages.route("/about")

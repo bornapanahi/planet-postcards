@@ -4,9 +4,17 @@
 {% set dt = charts.discovery_takeaway %}
 {% set s = charts.sizes %}
 {% set st = charts.size_takeaway %}
+{% set ds = charts.distances %}
+{% set dst = charts.distance_takeaway %}
+{% set o = charts.orbits %}
+{% set ot = charts.orbit_takeaway %}
+{% set l = charts.light %}
+{% set lt = charts.light_takeaway %}
+{% set f = charts.families %}
+{% set ft = charts.family_takeaway %}
 
 {% block title %}Charts · Planet Postcards{% endblock %}
-{% block description %}Two questions answered with every confirmed exoplanet: how we found them, year by year, and what sizes they come in. Exact counts from the NASA Exoplanet Archive.{% endblock %}
+{% block description %}Six questions answered with every confirmed exoplanet: how we found them, what sizes they come in, how far away they are, where hot Jupiters live, the hot Neptune desert and how many planets share a star. Exact counts from the NASA Exoplanet Archive.{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
@@ -18,12 +26,20 @@
 <section class="hero hero-small">
   <div class="hero-text">
     <p class="eyebrow">Charts</p>
-    <h1>Two questions, every planet</h1>
+    <h1>Six questions, every planet</h1>
     <p class="lead">
-      Each chart counts {% if refresh %}all {{ "{:,}".format(refresh.planet_count) }}{% else %}the{% endif %}
-      confirmed exoplanets in NASA's archive. Hover over or tap a bar for its exact number;
-      every number is also in a table under its chart.
+      Each chart draws on {% if refresh %}all {{ "{:,}".format(refresh.planet_count) }}{% else %}the{% endif %}
+      confirmed exoplanets in NASA's archive, and says how many it had to leave out. Hover over or
+      tap a bar or a dot for its exact number; every number is also in a table under its chart.
     </p>
+    <ol class="chart-index">
+      <li><a href="#q1">How did we find thousands of worlds?</a></li>
+      <li><a href="#q2">What sizes of planets are out there?</a></li>
+      <li><a href="#q3">How far away are they?</a></li>
+      <li><a href="#q4">Where do the hot Jupiters live?</a></li>
+      <li><a href="#q5">Why are there so few scorched Neptunes?</a></li>
+      <li><a href="#q6">How many planets share a star?</a></li>
+    </ol>
   </div>
 </section>
 
@@ -200,6 +216,351 @@
   </div>
 </section>
 
+{# ================= Chart 3: distances ================= #}
+<section class="airmail chart-card" aria-labelledby="q3">
+  <div class="paper chart-paper">
+    <p class="eyebrow">Question 3</p>
+    <h2 id="q3">How far away are they?</h2>
+
+    {% if dst %}
+    <p class="chart-takeaway">
+      Half of all known planets are more than {{ "{:,.0f}".format(dst.median) }} light-years away.
+      Only {{ "{:,}".format(dst.within_50) }} are closer than 50.
+    </p>
+    <p class="chart-detail">
+      The nearest, <a href="{{ url_for('pages.planet', slug=dst.nearest.slug) }}">{{ dst.nearest.name }}</a>,
+      is {{ "%.2f"|format(dst.nearest.ly) }} light-years away. The farthest,
+      <a href="{{ url_for('pages.planet', slug=dst.farthest.slug) }}">{{ dst.farthest.name }}</a>, is
+      {{ "{:,.0f}".format(dst.farthest.ly) }}: about {{ "{:.0%}".format(dst.galaxy_share) }} of the way across our galaxy.
+      {% if dst.rv_median and dst.transit_median and dst.micro_median %}Each method has its own reach.
+      The typical (<dfn>median</dfn>) planet found by radial velocity is {{ "{:,.0f}".format(dst.rv_median) }}
+      light-years away, by transit {{ "{:,.0f}".format(dst.transit_median) }}, and by microlensing
+      {{ "{:,.0f}".format(dst.micro_median) }}.{% endif %}
+    </p>
+
+    <figure class="chart-figure">
+      <div class="chart-box">
+        <canvas id="chart-distances" role="img"
+                aria-label="Stacked bar chart of how many planets lie at each distance from us, from under 8 to over 16,000 light-years, by discovery method. Half are more than {{ '{:,.0f}'.format(dst.median) }} light-years away. The full numbers are in the table below the chart."></canvas>
+        <noscript><p class="chart-noscript">The chart needs JavaScript. All its numbers are in the table below.</p></noscript>
+      </div>
+      <figcaption class="chart-note">
+        Each bar is a distance range in light-years, twice as far as the one before, colored by how
+        the planets were found (the same colors as Question 1). {{ "{:,}".format(ds.total) }} planets in all.
+      </figcaption>
+    </figure>
+
+    <dl class="chart-terms">
+      <div>
+        <dt>Light-year</dt>
+        <dd>How far light travels in a year: about 9.46 trillion km. NASA's table gives distances in
+          <dfn>parsecs</dfn> (1 parsec = 3.26 light-years), measured mostly by the Gaia space telescope.</dd>
+      </div>
+      <div>
+        <dt>Median</dt>
+        <dd>The middle value: half the planets are nearer, half are farther. Unlike an average, one
+          very distant planet can't drag it up.</dd>
+      </div>
+      <div>
+        <dt>Left out</dt>
+        <dd>{{ "{:,}".format(ds.missing) }} planet{{ "s" if ds.missing != 1 }} with no distance in NASA's
+          table. Our galaxy, the Milky Way, is about {{ "{:,}".format(charts.milky_way_ly) }} light-years across (NASA).</dd>
+      </div>
+    </dl>
+
+    <details class="chart-table">
+      <summary>See the numbers: planets at each distance</summary>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <caption class="visually-hidden">Planets at each distance from us, in light-years, by discovery method</caption>
+          <thead>
+            <tr><th scope="col">Light-years</th>{% for series in ds.series %}<th scope="col">{{ series.label }}</th>{% endfor %}<th scope="col">Total</th></tr>
+          </thead>
+          <tbody>
+            {% for label in ds.labels %}{% set i = loop.index0 %}
+            <tr><th scope="row">{{ label }}</th>{% for series in ds.series %}<td>{{ "{:,}".format(series.counts[i]) }}</td>{% endfor %}<td>{{ "{:,}".format(ds.totals[i]) }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Median distance</th>{% for label, m, n in ds.medians %}<td>{{ "{:,.0f}".format(m) }}</td>{% endfor %}<td>{{ "{:,.0f}".format(dst.median) }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="chart-note">Each range includes its lower number and stops just below its upper one.</p>
+    </details>
+    {% else %}
+    <p class="chart-detail">No distances in the data yet.</p>
+    {% endif %}
+
+    <p class="chart-source">
+      Source: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>,
+      Planetary Systems Composite Parameters table (distance and discovery method){% if refresh %},
+      refreshed {{ refresh.date_text }}{% endif %}. Size of the Milky Way: NASA.
+    </p>
+  </div>
+</section>
+
+{# ================= Chart 4: hot Jupiters ================= #}
+<section class="airmail chart-card" aria-labelledby="q4">
+  <div class="paper chart-paper">
+    <p class="eyebrow">Question 4</p>
+    <h2 id="q4">Where do the hot Jupiters live?</h2>
+
+    {% if ot %}
+    <p class="chart-takeaway">
+      {{ "{:,}".format(ot.hot) }} planets are <dfn>hot Jupiters</dfn>: giants that circle their star in
+      under 10 days. Our Jupiter takes almost 12 years.
+    </p>
+    <p class="chart-detail">
+      That's {{ "{:.0%}".format(ot.share) }} of the {{ "{:,}".format(ot.total) }} planets with a measured
+      mass, and {{ "{:,}".format(ot.by_transit) }} of them ({{ "{:.0%}".format(ot.transit_share) }}) were found
+      by transit. Big, close and fast, they block a lot of starlight and tug hard on their stars, so
+      they are the easiest planets of all to find. The shortest year belongs to
+      <a href="{{ url_for('pages.planet', slug=ot.shortest.slug) }}">{{ ot.shortest.name }}</a>:
+      {{ "%.1f"|format(ot.shortest.days * 24) }} hours.
+    </p>
+
+    <figure class="chart-figure">
+      <div class="chart-box chart-box-tall" data-points="orbits">
+        <canvas id="chart-orbits" role="img"
+                aria-label="Scatter chart of {{ '{:,}'.format(o.total) }} planets: orbit length in days against mass in Earth masses, both on logarithmic scales. A dense cluster of hot Jupiters sits at the top left, with orbits under 10 days and masses over a quarter of Jupiter's. A summary table is below the chart."></canvas>
+        <p class="chart-loading" aria-hidden="true">Drawing {{ "{:,}".format(o.total) }} planets…</p>
+        <noscript><p class="chart-noscript">The chart needs JavaScript. A summary of it is in the table below.</p></noscript>
+      </div>
+      <figcaption class="chart-note">
+        Each dot is one planet: how long its year is (left to right) and how heavy it is (bottom to top).
+        Both scales grow tenfold with each step, so a 1-day orbit and a 100-year orbit fit on one chart.
+        Colors show how each was found. <strong>Filled dots</strong> are measured masses;
+        <strong>rings</strong> are minimum masses, so the real planet may be heavier. The shaded corner
+        is hot Jupiter country. Click a dot to open that planet's page (on a phone, tap once for its name and again to open it).
+      </figcaption>
+    </figure>
+
+    <p class="chart-caveat">
+      <strong>Read this with care.</strong> Hot Jupiters are over-represented here because they are so
+      easy to spot (<dfn>detection bias</dfn>, as in Question 2). Most Sun-like stars that astronomers
+      have searched closely have no hot Jupiter at all.
+    </p>
+
+    <dl class="chart-terms">
+      <div>
+        <dt>Hot Jupiter</dt>
+        <dd>A gas giant of at least a quarter of Jupiter's mass ({{ "%.1f"|format(charts.hot_jupiter_mass) }}
+          Earth masses) on an orbit shorter than 10 days: a common definition. They probably formed
+          farther out and moved inward.</dd>
+      </div>
+      <div>
+        <dt>Minimum mass (M sin i)</dt>
+        <dd>The radial velocity method measures how hard a planet tugs its star toward us, which gives
+          the mass times the sine of the orbit's tilt (i). Without the tilt, that's a lower limit.
+          {{ "{:,}".format(o.minimum) }} of the dots are minimum masses.</dd>
+      </div>
+      <div>
+        <dt>Left out</dt>
+        <dd>{{ "{:,}".format(o.estimated) }} planets whose mass NASA's table only estimates from their size
+          (a mass-radius relationship), and {{ "{:,}".format(o.missing) }} with no mass or no orbit length.
+          Earth, Neptune and Jupiter are marked for comparison.</dd>
+      </div>
+    </dl>
+
+    <details class="chart-table">
+      <summary>See the numbers: planets by orbit and mass</summary>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <caption class="visually-hidden">Planets with a measured mass, by orbit length and mass</caption>
+          <thead>
+            <tr><th scope="col">Year length</th>{% for m in o.mass_bands %}<th scope="col">{{ m }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for p in o.period_bands %}{% set i = loop.index0 %}
+            <tr{% if i == 0 %} class="row-red"{% endif %}><th scope="row">{{ p }}</th>{% for count in o.grid[i] %}<td>{{ "{:,}".format(count) }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">All with a measured mass</th><td colspan="{{ o.mass_bands|length }}">{{ "{:,}".format(o.total) }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="chart-note">The top-right number ({{ "{:,}".format(o.grid[0][-1]) }}) counts the hot Jupiters.
+        Each range includes its lower number and stops just below its upper one.
+        <a href="{{ url_for('pages.explore', size='giant', sort='orbital_period_days') }}">Browse giant planets by year length</a>.</p>
+    </details>
+    {% else %}
+    <p class="chart-detail">No planets with a measured mass in the data yet.</p>
+    {% endif %}
+
+    <p class="chart-source">
+      Source: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>,
+      Planetary Systems Composite Parameters table (orbital period, mass and how it was measured){% if refresh %},
+      refreshed {{ refresh.date_text }}{% endif %}. Earth, Neptune and Jupiter: NASA planetary fact sheets.
+    </p>
+  </div>
+</section>
+
+{# ================= Chart 5: the hot Neptune desert ================= #}
+<section class="airmail chart-card" aria-labelledby="q5">
+  <div class="paper chart-paper">
+    <p class="eyebrow">Question 5</p>
+    <h2 id="q5">Why are there so few scorched Neptunes?</h2>
+
+    {% if lt %}
+    <p class="chart-takeaway">
+      Among planets that get {{ l.scorched }} times Earth's sunlight or more, only
+      {{ "{:.0%}".format(lt.hot_share) }} are Neptune-sized. Among cooler planets, {{ "{:.0%}".format(lt.cool_share) }} are.
+    </p>
+    <p class="chart-detail">
+      That's {{ "{:,}".format(lt.hot_neptunes) }} of {{ "{:,}".format(lt.hot) }} scorched planets, against
+      {{ "{:,}".format(lt.cool_neptunes) }} of {{ "{:,}".format(lt.cool) }} cooler ones. Astronomers call the empty
+      patch the <dfn>hot Neptune desert</dfn>. A leading explanation: light that strong heats a Neptune's
+      thick gas until it escapes into space, leaving a bare core, while heavier giants hold on to theirs.
+      For comparison, {{ "{:,}".format(lt.earthlike_light) }} planets in this chart get between half and twice
+      the sunlight Earth does.
+    </p>
+
+    <figure class="chart-figure">
+      <div class="chart-box chart-box-tall" data-points="light">
+        <canvas id="chart-light" role="img"
+                aria-label="Scatter chart of {{ '{:,}'.format(l.total) }} planets: sunlight compared with Earth's against size in Earth radii, both on logarithmic scales. To the right of 100 times Earth's sunlight, the Neptune-sized band between 2 and 6 Earth radii thins out. A summary table is below the chart."></canvas>
+        <p class="chart-loading" aria-hidden="true">Drawing {{ "{:,}".format(l.total) }} planets…</p>
+        <noscript><p class="chart-noscript">The chart needs JavaScript. A summary of it is in the table below.</p></noscript>
+      </div>
+      <figcaption class="chart-note">
+        Each dot is one planet: how much starlight it gets compared with Earth (left to right) and how big
+        it is (bottom to top), both on scales that grow tenfold with each step.
+        <span class="key-red">Red dots</span> are Neptune-sized (2 to 6 Earth radii); the dashed line marks
+        {{ l.scorched }} times Earth's sunlight. Click a dot to open that planet's page.
+      </figcaption>
+    </figure>
+
+    <dl class="chart-terms">
+      <div>
+        <dt>Insolation (sunlight)</dt>
+        <dd>How much starlight reaches a planet, compared with what reaches Earth (1). Every value here is
+          <span class="badge badge-estimated">Estimated</span>: NASA works it out from the star's brightness
+          and the size of the orbit, rather than measuring it at the planet.</dd>
+      </div>
+      <div>
+        <dt>Neptune-sized</dt>
+        <dd>2 to 6 times Earth's radius: the band the Explore page calls Neptune-like (Borucki et al. 2011).
+          Neptune itself is 3.88.</dd>
+      </div>
+      <div>
+        <dt>Left out</dt>
+        <dd>{{ "{:,}".format(l.left_out) }} planets without both an estimated sunlight and a measured size
+          (sizes NASA's table calculates from mass are left out, as in Question 2).</dd>
+      </div>
+    </dl>
+
+    <details class="chart-table">
+      <summary>See the numbers: planets by sunlight and size</summary>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <caption class="visually-hidden">Planets by the sunlight they get and by size</caption>
+          <thead>
+            <tr><th scope="col">Sunlight vs Earth</th>{% for sz in l.sizes %}<th scope="col">{{ sz }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for b in l.bands %}{% set i = loop.index0 %}
+            <tr><th scope="row">{{ b }}</th>{% for count in l.grid[i] %}<td>{{ "{:,}".format(count) }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">All in the chart</th><td colspan="{{ l.sizes|length }}">{{ "{:,}".format(l.total) }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="chart-note">Each range includes its lower number and stops just below its upper one.</p>
+    </details>
+    {% else %}
+    <p class="chart-detail">Not enough planets with both a sunlight value and a measured size yet.</p>
+    {% endif %}
+
+    <p class="chart-source">
+      Source: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>,
+      Planetary Systems Composite Parameters table (insolation flux and planet radius){% if refresh %},
+      refreshed {{ refresh.date_text }}{% endif %}. Earth, Neptune and Jupiter: NASA planetary fact sheets
+      (their sunlight worked out from their distance from the Sun).
+    </p>
+  </div>
+</section>
+
+{# ================= Chart 6: planet families ================= #}
+<section class="airmail chart-card" aria-labelledby="q6">
+  <div class="paper chart-paper">
+    <p class="eyebrow">Question 6</p>
+    <h2 id="q6">How many planets share a star?</h2>
+
+    {% if ft %}
+    <p class="chart-takeaway">
+      {{ "{:,}".format(ft.multi) }} stars have more than one known planet. Between them, they hold
+      {{ "{:.0%}".format(ft.in_families_share) }} of all known planets.
+    </p>
+    <p class="chart-detail">
+      {% set big = ft.largest[0] %}{% if big.planets > 1 %}The biggest family:
+      <a href="{{ url_for('pages.system', slug=big.slug) }}">{{ big.star }}</a>{% if big.aka %} ({{ big.aka }}){% endif %},
+      with {{ big.planets }} planets{% if big.planets == 8 %}, as many as our Sun{% endif %}.{% if ft.largest|length > 1 %} Next come
+      {% for fam in ft.largest[1:] %}<a href="{{ url_for('pages.system', slug=fam.slug) }}">{{ fam.star }}</a>{% if fam.aka %} ({{ fam.aka }}){% endif %}
+      ({{ fam.planets }}){{ " and " if not loop.last }}{% endfor %}.{% endif %}{% endif %}
+      Most stars, {{ "{:,}".format(f.stars[0]) }}, have just one known planet, but many probably have siblings
+      nobody has spotted yet: a planet whose orbit is tilted away from us never passes in front of its star.
+    </p>
+
+    <figure class="chart-figure">
+      <div class="chart-box chart-box-short">
+        <canvas id="chart-families" role="img"
+                aria-label="Bar chart of how many stars have 1 to {{ f.sizes[-1] }} known planets. {{ '{:,}'.format(f.stars[0]) }} stars have one, and {{ '{:,}'.format(ft.multi) }} have more than one. The full numbers are in the table below the chart."></canvas>
+        <noscript><p class="chart-noscript">The chart needs JavaScript. All its numbers are in the table below.</p></noscript>
+      </div>
+      <figcaption class="chart-note">
+        Each bar counts stars by how many planets NASA's archive lists around them; the number on top is
+        the exact count. <span class="key-red">Red bars</span> are stars with company. {{ "{:,}".format(f.total_stars) }} stars in all. Every star with two or more planets
+        has its own page under <a href="{{ url_for('pages.all_systems') }}">Star systems</a>.
+      </figcaption>
+    </figure>
+
+    <dl class="chart-terms">
+      <div>
+        <dt>Planetary system</dt>
+        <dd>A star and everything that orbits it. Here, "family" means the planets of one star: a planet
+          circling a partner star in the same system counts toward that star instead.</dd>
+      </div>
+      <div>
+        <dt>Known planets</dt>
+        <dd>Only confirmed planets count. Our Sun's 8 would rank it joint first.</dd>
+      </div>
+    </dl>
+
+    <details class="chart-table">
+      <summary>See the numbers: stars by number of planets</summary>
+      <div class="table-wrap" tabindex="0">
+        <table>
+          <caption class="visually-hidden">Stars by number of known planets</caption>
+          <thead>
+            <tr><th scope="col">Known planets</th><th scope="col">Stars</th><th scope="col">Planets in all</th></tr>
+          </thead>
+          <tbody>
+            {% for size in f.sizes %}{% set i = loop.index0 %}
+            <tr><th scope="row">{{ size }}</th><td>{{ "{:,}".format(f.stars[i]) }}</td><td>{{ "{:,}".format(f.planets[i]) }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">All</th><td>{{ "{:,}".format(f.total_stars) }}</td><td>{{ "{:,}".format(f.planets|sum) }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </details>
+    {% else %}
+    <p class="chart-detail">No stars in the data yet.</p>
+    {% endif %}
+
+    <p class="chart-source">
+      Source: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>,
+      Planetary Systems Composite Parameters table (host star name){% if refresh %},
+      refreshed {{ refresh.date_text }}{% endif %}.
+    </p>
+  </div>
+</section>
+
 <p class="refresh-line">
   Want the raw numbers? Every planet is in the <a href="{{ url_for('pages.api_docs') }}">public API</a>
   and on the <a href="{{ url_for('pages.explore') }}">Explore</a> page.
@@ -211,7 +572,10 @@
 {% block scripts %}
 {# The chart numbers, as JSON. The browser reads this, so it doesn't have to
    ask the server again. tojson makes the text safe to put inside a page. #}
-<script type="application/json" id="chart-data">{{ {"discoveries": d, "sizes": s}|tojson }}</script>
+<script type="application/json" id="chart-data">{{ {"discoveries": d, "sizes": s, "distances": ds,
+  "orbits": {"references": o.references, "hot_jupiter_mass": charts.hot_jupiter_mass},
+  "light": {"references": l.references, "scorched": l.scorched},
+  "families": f, "points_url": url_for("pages.chart_points")}|tojson }}</script>
 <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
 {% endblock %}
