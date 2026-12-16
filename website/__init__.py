@@ -18,12 +18,14 @@ from pathlib import Path
 from flask import Flask, render_template
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import about, ai, api, art, ask, ask_limits, db, feed, views
+from . import about, ai, api, art, ask, ask_limits, db, feed, views, visits
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "planets.db"
 # The "Ask about this planet" question counts (counts only, see ask_limits.py).
 DEFAULT_ASK_USAGE = PROJECT_ROOT / "data" / "ask_usage.db"
+# Today's random salt for the cookie-free visitor stats (see visits.py).
+DEFAULT_VISIT_SALT = PROJECT_ROOT / "data" / "visit_salt.db"
 
 # Link previews, robots.txt, sitemap.xml, the favicon, the 500 error page
 # and caching for static files (see seo.py).
@@ -77,6 +79,7 @@ def create_app(test_config=None):
     # An empty list hides the box everywhere.
     app.config["AI_PROVIDERS"] = ai.providers_from_env()
     app.config["ASK_USAGE_DB"] = str(DEFAULT_ASK_USAGE)
+    app.config["VISIT_SALT_DB"] = str(DEFAULT_VISIT_SALT)
     if test_config:
         app.config.update(test_config)
     app.config["ASK_USAGE"] = ask_limits.UsageCounter(app.config["ASK_USAGE_DB"])
@@ -167,5 +170,9 @@ def create_app(test_config=None):
                 "data_downloaded_at": refresh["downloaded_at"]}
 
     seo.init_app(app)
+
+    # Cookie-free visitor stats: counts page views on the server and sends
+    # them to GoatCounter. Off unless GOATCOUNTER_SITE and _TOKEN are set.
+    visits.init_app(app, os.environ)
 
     return app

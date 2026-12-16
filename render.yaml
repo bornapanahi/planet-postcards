@@ -41,3 +41,10 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      # Cookie-free visitor stats (see website/visits.py). The dashboard
+      # address (or just its code) and an API token from goatcounter.com.
+      # Without them, nothing is counted.
+      - key: GOATCOUNTER_SITE
+        sync: false
+      - key: GOATCOUNTER_TOKEN
+        sync: false

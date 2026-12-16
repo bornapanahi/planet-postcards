@@ -63,6 +63,37 @@ BUILT_WITH = [
                               "Visitors can also speak a question and hear the answer read "
                               "aloud, through the browser's built-in Web Speech API, so no "
                               "audio ever reaches the server."),
+    ("Visitor stats", "Cookie-free and counted on the server: Flask notes each page view, skips "
+                      "bots and browsers that send Do Not Track or Global Privacy Control, replaces "
+                      "the visitor with a daily-salted hash, and a background thread sends batches "
+                      "to GoatCounter's API. No script runs in the browser and no IP address "
+                      "leaves the server."),
+]
+
+# The Privacy section and the footer. The promise is "no cookies, no
+# personal data", NOT "no tracking": page views are counted (visits.py).
+PRIVACY_SUMMARY = "No cookies, no accounts, no pop-ups. Visits are counted without cookies or personal data."
+GOATCOUNTER_URL = "https://www.goatcounter.com"
+# (heading, text). Must match what visits.py and ask_limits.py really do.
+PRIVACY = [
+    ("What is counted",
+     "Which page was opened (its address and title), the time, and the name of the site whose link brought you here "
+     "(just the name, like reddit.com, never the full address). That's how the site learns "
+     "which planets people look at."),
+    ("How you're counted once a day, not followed",
+     "The server mixes your IP address and browser name with a random value that is replaced "
+     "every day, and keeps only the scrambled result (a one-way hash). Your IP address is never "
+     "stored or sent anywhere, and tomorrow's code can't be matched with today's."),
+    ("Where the counts go",
+     "To GoatCounter, an open-source stats service: only the page, its title, the time, the referring "
+     "site's name and the scrambled code. No GoatCounter script runs in your browser."),
+    ("When nothing is counted",
+     "If your browser sends Do Not Track or Global Privacy Control, if it's loading a page in "
+     "advance, or if it's a search engine or other bot."),
+    ("Everything else",
+     "Questions asked in the Ask box are never stored; only daily counts for the fair-use "
+     "limits, under the same kind of daily-scrambled code. The \u201cYou on that planet\u201d "
+     "numbers are worked out in your browser and never sent."),
 ]
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"
