@@ -57,18 +57,29 @@ PLANET_STOPS = [
     (2500, (0xF2, 0x6D, 0x8A)),
 ]
 
-# Star color by surface temperature: the coolest red dwarfs glow orange-red,
-# Sun-like stars yellow-white, hot stars blue-white (roughly the color each
-# temperature of glowing gas gives off).
+# Star color by surface temperature: the coolest red dwarfs glow red-orange,
+# K stars orange, Sun-like stars yellow, F stars pale cream, A stars white
+# and hotter stars blue-white. This follows the order of the colors that
+# glowing gas gives off at each temperature, but deepened: to the eye most
+# stars look nearly white, so the true colors would make a 5,800 K and a
+# 6,100 K star look the same. The stops are closest together around the
+# Sun's temperature, where most planet hosts sit.
 STAR_STOPS = [
-    (2400, (0xFF, 0x7A, 0x45)),
-    (3500, (0xFF, 0x9F, 0x5E)),
-    (4500, (0xFF, 0xC6, 0x7E)),
-    (5500, (0xFF, 0xE6, 0xAE)),
-    (6500, (0xFB, 0xF3, 0xE2)),
-    (8000, (0xD9, 0xE4, 0xFF)),
-    (12000, (0xAE, 0xC8, 0xFF)),
+    (2400, (0xFF, 0x5A, 0x36)),
+    (3000, (0xFF, 0x73, 0x3F)),
+    (3700, (0xFF, 0x93, 0x42)),
+    (4500, (0xFF, 0xB4, 0x48)),
+    (5200, (0xFF, 0xCE, 0x52)),
+    (5800, (0xFF, 0xE0, 0x6E)),
+    (6100, (0xFF, 0xEF, 0xB0)),
+    (6600, (0xF8, 0xF7, 0xF0)),
+    (7500, (0xCF, 0xDD, 0xFF)),
+    (10000, (0xB0, 0xC9, 0xFF)),
+    (20000, (0x8C, 0xAE, 0xFF)),
 ]
+# The note shown under drawings that compare star colors.
+STAR_COLOR_NOTE = ("Colors are deepened so small temperature differences show; "
+                   "to the eye, most stars look nearly white.")
 GRAY = (0x9A, 0x97, 0x92)
 
 # Reference orbits in our own solar system, in au (NASA planetary fact sheet).
@@ -217,7 +228,7 @@ def star_disc(temperature_k, cx, cy, r, glow=True):
             out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * scale:.1f}" fill="{color}" fill-opacity="{opacity}"/>')
     out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{color}"/>')
     # A lighter core, offset like a second ink layer.
-    core = hex_color(mix(star_rgb(temperature_k), (0xFF, 0xFF, 0xF4), 0.55))
+    core = hex_color(mix(star_rgb(temperature_k), (0xFF, 0xFF, 0xF4), 0.4))
     out.append(f'<circle cx="{cx - r * 0.12:.1f}" cy="{cy - r * 0.12:.1f}" r="{r * 0.62:.1f}" fill="{core}" fill-opacity="0.7"/>')
     return "".join(out)
 

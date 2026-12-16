@@ -210,6 +210,15 @@ class ArtTests(unittest.TestCase):
         self.assertGreater(art.star_rgb(2600)[0] - art.star_rgb(2600)[2],
                            art.star_rgb(10000)[0] - art.star_rgb(10000)[2])
 
+    def test_sun_like_stars_get_colors_you_can_tell_apart(self):
+        # Kepler-1607 (6,116 K) and the Sun (5,772 K) used to look the same.
+        a, b = art.star_rgb(6116), art.star_rgb(art.SUN_TEMPERATURE_K)
+        self.assertGreater(sum(abs(x - y) for x, y in zip(a, b)), 60)
+        # Cool stars stay red-orange, hot ones blue-white.
+        red, blue = art.star_rgb(3000), art.star_rgb(10000)
+        self.assertGreater(red[0] - red[2], 150)
+        self.assertGreater(blue[2], blue[0])
+
     def test_system_page_shows_the_drawings(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

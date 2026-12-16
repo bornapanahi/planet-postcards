@@ -209,7 +209,8 @@ def planet_leads(planet, page):
          "Its orbit to scale, on one line with the Sun's planets. "
          "1 au is Earth's distance from the Sun."),
         (["Stellar radius"], art.star_vs_sun(star, planet),
-         f"{star} next to the Sun at true relative size, each colored by its surface temperature."),
+         f"{star} next to the Sun at true relative size, each colored by its surface temperature. "
+         + art.STAR_COLOR_NOTE),
     ]
     leads = []
     for i, section in enumerate(page["sections"]):
@@ -259,6 +260,7 @@ def system(slug):
         nasa_url=nasa_page_url(star),
         stamp=art.star_stamp(star, record, planets), orbits=orbits, orbit_caption=orbit_caption,
         sizes=art.size_lineup(star, planets), star_vs_sun=art.star_vs_sun(star, record),
+        star_color_note=art.STAR_COLOR_NOTE,
         schema=seo.system_schema(star, record, planets, summary),
     )
 
