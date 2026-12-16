@@ -73,7 +73,9 @@ class LaunchPolishTests(unittest.TestCase):
                 self.assertTrue(tags.meta["og:title"])
                 self.assertTrue(tags.meta["og:description"])
                 self.assertEqual(tags.meta["og:description"], tags.meta["description"])
-                self.assertTrue(tags.meta["og:image"].startswith(SITE + "/static/img/share-card.jpg"))
+                # Planet pages preview their own postcard (test_share_postcards.py).
+                image = "/planet/kepler-22-b/postcard.png" if url.startswith("/planet/") else "/static/img/share-card.jpg"
+                self.assertTrue(tags.meta["og:image"].startswith(SITE + image))
                 self.assertEqual(tags.meta["twitter:card"], "summary_large_image")
                 self.assertEqual(tags.meta["theme-color"], "#0a0c13")
 
