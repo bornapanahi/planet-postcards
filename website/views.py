@@ -141,9 +141,17 @@ def system(slug):
 
 @pages.route("/systems")
 def all_systems():
-    """Every star with two or more known planets, most planets first."""
-    groups = systems.index_groups(db.get_systems(systems.MIN_PLANETS))
-    return render_template("systems.html", groups=groups,
+    """Every star with two or more known planets: a few standout systems
+    first (systems.standout_picks), then all of them, most planets first."""
+    rows = db.get_systems(systems.MIN_PLANETS)
+    groups = systems.index_groups(rows)
+    standouts = []
+    for reason, row in systems.standout_picks(rows):
+        planets = db.get_system(row["host_star"])
+        record, _ = systems.star_record(planets)
+        card = systems.standout_card(reason, row["host_star"], record, planets)
+        standouts.append({**card, "stamp": art.star_stamp(row["host_star"], record, planets)})
+    return render_template("systems.html", groups=groups, standouts=standouts,
                            total=sum(len(group) for _, group in groups),
                            schema=seo.page_schema("Star systems", "pages.all_systems"))
 

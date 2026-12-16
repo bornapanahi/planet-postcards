@@ -54,6 +54,10 @@ def get_planet(slug):
 #                   planet, so they don't change the order; weird.py adds them)
 #   size_vs_star    planet radius / star radius (different units, but the
 #                   conversion factor is the same for every planet)
+# The top of the Earth-size band, in Earth radii: the same line as
+# api.SIZES["earth"] (a test keeps the two the same).
+EARTH_SIZE_MAX = 1.25
+
 RECORD_COLUMNS = {
     "distance_pc": "distance_pc",
     "temperature_k": "temperature_k",
@@ -155,11 +159,14 @@ def get_system(host_star):
 
 def get_systems(min_planets=2):
     """Every star with at least `min_planets` planets in the data: its name,
-    how many planets, and its distance (for the list of star systems)."""
+    how many planets, its distance, and how many of its planets have a
+    measured radius in the Earth-size band (for the list of star systems
+    and the standout systems at its top)."""
     rows = get_db().execute(
-        "SELECT host_star, COUNT(*) AS planets, MAX(distance_pc) AS distance_pc "
+        "SELECT host_star, COUNT(*) AS planets, MAX(distance_pc) AS distance_pc, "
+        "SUM(radius_earth IS NOT NULL AND radius_earth < ? AND NOT radius_is_calculated) AS earth_size "
         "FROM planets WHERE host_star IS NOT NULL "
-        "GROUP BY host_star HAVING COUNT(*) >= ?", (min_planets,)
+        "GROUP BY host_star HAVING COUNT(*) >= ?", (EARTH_SIZE_MAX, min_planets)
     ).fetchall()
     return [dict(row) for row in rows]
 

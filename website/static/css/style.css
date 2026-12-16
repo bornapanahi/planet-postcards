@@ -1445,3 +1445,39 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 .sheet-more { margin: 18px 0 0; text-align: right; }
 @media (max-width: 860px) { .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; } }
 @media (prefers-reduced-motion: reduce) { .sheet-stamp svg { transition: none; } }
+
+/* ---- Star systems list: standout cards, then the full list ----
+   The cards reuse the Record breakers card (stamp on the left, cream
+   paper on the right); the star's stamp is art.star_stamp. */
+
+.section-lead { color: var(--muted); max-width: 46rem; margin: 0 0 20px; line-height: 1.55; }
+.standouts { padding-top: 12px; }
+.standouts h2, .every-system h2 { font-size: 1.6rem; margin: 0 0 8px; }
+.standout-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.standout-card { grid-template-columns: 138px minmax(0, 1fr); }
+.standout-card .record-art { text-decoration: none; }
+.standout-card .record-body { gap: 8px; }
+.standout-stats { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.86rem; }
+.standout-stats li { border: 1px solid #1c1b2933; border-radius: 3px; padding: 3px 8px; color: var(--ink); background: #fffaf0; }
+.standout-stats strong { font-family: var(--heading-font); }
+.standout-card .record-detail { color: var(--ink-muted); line-height: 1.5; }
+.every-system { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--panel-edge); }
+.directory .every-system h2 { margin-top: 0; }
+.find-star { display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 14px 0 18px; }
+.find-star label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.find-row { display: flex; gap: 8px; }
+.find-star input {
+  flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; padding: 9px 12px;
+  color: var(--ink); background: var(--paper); border: 0; border-radius: 3px;
+}
+.find-star button {
+  min-height: 44px; padding: 0 18px; font: inherit; font-weight: 700; cursor: pointer;
+  color: var(--ink); background: var(--accent); border: 0; border-radius: 3px;
+}
+.find-star button:hover { background: #ff7a5e; }
+.find-star input:focus-visible, .find-star button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .standout-card { grid-template-columns: 96px minmax(0, 1fr); }
+  .standouts h2, .every-system h2 { font-size: 1.35rem; }
+  .every-system { margin-top: 40px; }
+}
