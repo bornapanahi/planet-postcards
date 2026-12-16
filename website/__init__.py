@@ -44,8 +44,19 @@ SUBTITLE = "Every confirmed world beyond our sun"
 NAV_LINKS = [
     ("Surprise me", "pages.surprise"),
     ("Explore", "pages.explore"),
-    ("Discover", [("Just discovered", "pages.just_discovered"), ("Record breakers", "pages.records"),
-                  ("Weird worlds", "pages.weird_worlds"), ("Star systems", "pages.all_systems")]),
+    # Discover opens a small panel: two groups, each link with one line
+    # saying what's behind it. (group heading, [(text, endpoint, blurb)])
+    ("Discover", [
+        ("Stand-outs", [
+            ("Just discovered", "pages.just_discovered", "The newest confirmed worlds, by discovery paper"),
+            ("Record breakers", "pages.records", "Hottest, closest, biggest, fastest year"),
+            ("Weird worlds", "pages.weird_worlds", "Planets lighter than water, suns that died, and more"),
+        ]),
+        ("Browse everything", [
+            ("Star systems", "pages.all_systems", "Every star with more than one planet"),
+            ("All planets, A to Z", "pages.all_planets", "Every name on one list"),
+        ]),
+    ]),
     ("Charts", "pages.charts"),
     ("About", "pages.about"),
 ]

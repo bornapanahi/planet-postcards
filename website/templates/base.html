@@ -82,11 +82,18 @@
              click, tap, Enter or Space, so it needs no JavaScript. #}
           <details class="nav-menu">
             <summary>{{ text }}</summary>
-            <ul>
-              {% for sub_text, sub_endpoint in target %}
-              <li>{% if page_exists(sub_endpoint) %}<a href="{{ url_for(sub_endpoint) }}">{{ sub_text }}</a>{% else %}<span class="nav-soon">{{ sub_text }}<small>soon</small></span>{% endif %}</li>
+            <div class="nav-panel">
+              {% for group, links in target %}
+              <section class="nav-group" aria-labelledby="nav-group-{{ loop.index }}">
+                <h2 class="nav-group-title" id="nav-group-{{ loop.index }}">{{ group }}</h2>
+                <ul>
+                  {% for sub_text, sub_endpoint, blurb in links %}
+                  <li>{% if page_exists(sub_endpoint) %}<a href="{{ url_for(sub_endpoint) }}"><span class="nav-link-name">{{ sub_text }}</span><span class="nav-link-blurb">{{ blurb }}</span></a>{% else %}<span class="nav-soon">{{ sub_text }}<small>soon</small></span>{% endif %}</li>
+                  {% endfor %}
+                </ul>
+              </section>
               {% endfor %}
-            </ul>
+            </div>
           </details>
         {% endif %}
       {% endfor %}

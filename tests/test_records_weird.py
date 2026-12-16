@@ -20,6 +20,7 @@ from pathlib import Path
 from unittest import mock
 
 from pipeline import update_data
+import website
 from website import create_app, db, highlights, weird
 
 SAMPLE = Path(__file__).parent / "sample_weird.csv"
@@ -174,11 +175,35 @@ class RecordsAndWeirdTests(unittest.TestCase):
         page = self.page("/")
         nav = page[page.index('<nav class="site-nav"'):page.index("</nav>")]
         self.assertIn("<summary>Discover</summary>", nav)
-        self.assertIn('href="/records">Record breakers</a>', nav)
-        self.assertIn('href="/weird">Weird worlds</a>', nav)
+        self.assertIn('href="/records"><span class="nav-link-name">Record breakers</span>', nav)
+        self.assertIn('href="/weird"><span class="nav-link-name">Weird worlds</span>', nav)
         self.assertNotIn('href="/api"', nav)                 # the API moved to the footer
         order = [nav.index(t) for t in ("Surprise me", "Explore", "Discover", "Charts", "About")]
         self.assertEqual(order, sorted(order))
+
+    def test_discover_panel_has_two_groups_with_a_line_for_each_link(self):
+        page = self.page("/")
+        nav = page[page.index('<nav class="site-nav"'):page.index("</nav>")]
+        stand_outs, browse = nav.index(">Stand-outs</h2>"), nav.index(">Browse everything</h2>")
+        self.assertLess(stand_outs, browse)
+        # Each group holds its own links, in order.
+        for text in ("Just discovered", "Record breakers", "Weird worlds"):
+            self.assertTrue(stand_outs < nav.index(f">{text}</span>") < browse, text)
+        for text in ("Star systems", "All planets, A to Z"):
+            self.assertGreater(nav.index(f">{text}</span>"), browse, text)
+        self.assertIn('href="/planets"', nav)                  # A to Z is in the menu now
+        # Every link carries a one-line description.
+        self.assertEqual(nav.count('class="nav-link-name"'), 5)
+        self.assertEqual(nav.count('class="nav-link-blurb"'), 5)
+        # Still a plain <details>, so it opens without JavaScript.
+        self.assertIn('<details class="nav-menu">', nav)
+
+    def test_unbuilt_discover_page_is_marked_soon(self):
+        groups = [("Stand-outs", [("Size line-up", "pages.size_lineup", "Not built yet")])]
+        menu = [item if item[0] != "Discover" else ("Discover", groups) for item in website.NAV_LINKS]
+        with mock.patch.object(website, "NAV_LINKS", menu):
+            page = self.page("/")
+        self.assertIn('Size line-up<small>soon</small>', page)
 
     def test_pages_link_to_each_other(self):
         self.assertIn('href="/weird"', self.page("/records"))
