@@ -12,6 +12,8 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Open a planet's postcard.** Every planet has its own page, fronted by a postage stamp drawn from its data: colored by its temperature, sized by its radius, gray with a "?" where NASA has no value. Inside: how big it is, how heavy, how long its year lasts, how hot it gets, what its star is like, how far away it is and how it was found. Every number is NASA's exact value with its unit, next to what it means in Earth terms. Research terms like *semi-major axis* or *M sin i* are kept and explained right where they appear.
 
+**Send it on.** Every planet's postcard is also a picture: its stamp, its name and its real numbers, drawn from the current NASA data. Under the postcard you can share it, copy the link or download the image, and the same picture shows up as the link preview when you paste a planet's link into a chat or a post.
+
 **Know what's solid and what isn't.** Each number carries a label. **Measured** means astronomers observed it. **Estimated** means it was worked out from other values. **Unknown** means nobody knows yet, and the site says so instead of guessing. Every value links to the paper it came from.
 
 ![A planet page for TRAPPIST-1 e: its stamp, its quick facts and a two-sentence summary on the back of the postcard](screenshots/planet-page.png)
@@ -30,7 +32,7 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Explore.** Opens on the nearest planets first. Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.
 
-**Look one up.** Every planet is also on one plain A to Z list, grouped by catalog (Kepler, TOI, HD...) so it's quick to scan, and each planet's page links to the other planets around its star.
+**Look one up.** Every planet is also on one plain A to Z list, grouped by catalog (Kepler, TOI, HD...) so it's quick to scan, and each planet's page links to the other planets around its star. Well-known worlds answer to their friendly names too: search Dimidium to find 51 Pegasi b, or Kepler-90 to find the planets NASA lists under KOI-351.
 
 **Star systems.** Every star with more than one known planet has its own page, like [TRAPPIST-1](https://planet-postcards.onrender.com/system/trappist-1): all its planets side by side in one table, closest orbit first, with the star's own facts below. Each one is illustrated from the data: a stamp of the star colored by its temperature, the orbits drawn to scale from above, and the planets side by side at true size next to Earth. When NASA's entries for different planets give the star different values from different studies, the page says so and shows the range. The [Star systems list](https://planet-postcards.onrender.com/systems) opens with a few standout systems, picked from the data on every refresh: the most crowded, the one with the most Earth-size planets, and the closest to us.
 
@@ -50,6 +52,8 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Today's postcard.** The home page features a different planet every day.
 
+**Follow new planets.** Add [/feed.xml](https://planet-postcards.onrender.com/feed.xml) to any feed reader and the newest planets arrive as they're added to the archive.
+
 ![Weird worlds: "Stranger than fiction, and measured"](screenshots/weird-worlds.png)
 
 ## Public API
@@ -68,7 +72,7 @@ Lists are paginated, can be filtered by size, distance, discovery method and yea
 
 ## Built with
 
-Python, Flask, SQLite, Jinja, hand-written HTML and CSS, SVG, JavaScript, the Web Speech API, Chart.js, Cloudflare Workers AI, unittest, GitHub Actions, Render and gunicorn.
+Python, Flask, SQLite, Jinja, hand-written HTML and CSS, SVG, JavaScript, the Web Speech API, Chart.js, Cloudflare Workers AI, resvg (for the link-preview pictures), GoatCounter (for cookie-free visitor stats), unittest, GitHub Actions, Render and gunicorn.
 
 ## How it works
 
@@ -76,6 +80,9 @@ Python, Flask, SQLite, Jinja, hand-written HTML and CSS, SVG, JavaScript, the We
 2. **Website and API.** One Flask app turns the raw numbers into pages and JSON. A single set of fact functions decides every label, unit, Earth-terms translation and "How do we know this?" note, so the pages and the API can never disagree.
 3. **Hosting.** Render rebuilds the database from fresh NASA data on every deploy, and a health check keeps a broken build from going live.
 4. **Daily refresh.** A scheduled GitHub Actions workflow redeploys the site every day, then watches it until the new download date shows up. If it doesn't, the old version stays live and an alert email goes out.
+
+5. **Link previews.** Each planet's postcard picture, and the site's own, is drawn as SVG in Python and turned into a PNG with resvg, then cached until the next data refresh.
+6. **Visitor stats.** Page views are counted on the server with no cookies and no script in the browser. Each visitor becomes a one-way hash that changes daily, and only the counts go to GoatCounter.
 
 Automated tests check the pipeline, pages, API, refresh and deployment, offline, against a small sample database.
 
