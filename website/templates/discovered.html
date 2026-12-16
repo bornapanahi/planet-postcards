@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% import "_postcard.html" as pc %}
+
+{% block title %}Newest exoplanets: just discovered{% if page %}, {{ page.latest }}{% endif %} · Planet Postcards{% endblock %}
+{% block description %}The most recently announced exoplanets in the NASA Exoplanet Archive{% if page %}, newest first (latest: {{ page.latest }}){% endif %}. Each with its size, mass, year and distance, how it was found, and the paper that announced it.{% endblock %}
+
+{% block content %}
+<article class="records discovered">
+
+<section class="hero hero-small">
+  <div class="hero-text">
+    <p class="eyebrow">Just discovered</p>
+    <h1>Fresh from the archive</h1>
+    <p class="lead">
+      The newest of {% if refresh %}{{ "{:,}".format(refresh.planet_count) }}{% else %}all the{% endif %} confirmed exoplanets,
+      newest first. New worlds join the list as soon as NASA's archive adds them, and this page
+      is rebuilt from the archive every day.
+    </p>
+    {% if page and page.years %}
+    <ul class="year-tally" aria-label="Planets per discovery year">
+      {% for year, count in page.years %}
+      <li><strong>{{ "{:,}".format(count) }}</strong> found in {{ year }}{% if loop.first and refresh and year|string == refresh.postmark_year %} so far{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+
+<div class="records-rules paper">
+  <p><strong>How "new" is measured.</strong>
+    NASA's archive records the month each discovery paper was published, not the day, and not
+    the date a planet was added to the archive. So planets are grouped by that month, and listed
+    A to Z within it. NASA's discovery year can be a year earlier than the paper's month, so each
+    card shows both.</p>
+</div>
+
+{{ pc.legend() }}
+
+{% if page %}
+{% for group in page.card_groups %}
+<section class="record-group" aria-labelledby="month-{{ group.key }}">
+  <h2 id="month-{{ group.key }}">{{ group.label }} <span class="group-count">{{ group.planets|length }} planet{{ "s" if group.planets|length != 1 }}</span></h2>
+  <ul class="record-grid">
+    {% for c in group.cards %}
+    {% set p = c.planet %}
+    <li class="record-card new-card" id="{{ p.slug }}">
+      <a class="record-art" href="{{ url_for('pages.planet', slug=p.slug) }}" tabindex="-1" aria-hidden="true">{{ planet_stamp(p) }}</a>
+      <div class="record-body paper">
+        <p class="eyebrow">{{ p.discovery_method or "Method unknown" }}{% if p.discovery_year %} · found {{ p.discovery_year }}{% endif %}</p>
+        <h3 class="record-name"><a href="{{ url_for('pages.planet', slug=p.slug) }}">{{ p.name }}</a></h3>
+        <p class="record-host">c/o {{ p.host_star or "an unnamed star" }}</p>
+        <p class="new-line">{{ c.line }}</p>
+        {% if p.is_disputed %}<p class="record-explain">Some published studies doubt this planet exists.</p>{% endif %}
+        <dl class="new-facts">
+          {% for f in c.facts %}
+          <div>
+            <dt>{{ f.name }}</dt>
+            <dd>{{ f.value }} <span class="badge badge-{{ f.status }}" title="{{ f.note }}">{{ status_labels[f.status] }}</span></dd>
+          </div>
+          {% endfor %}
+        </dl>
+        {% if c.how %}<p class="record-explain">{{ c.how }}{% if p.discovery_facility %} Discovery facility: {{ p.discovery_facility }}.{% endif %}</p>{% endif %}
+        <p class="record-source">
+          Discovery paper{% if c.month %}, {{ c.month }}{% endif %}:
+          {% if c.paper_url %}<a href="{{ c.paper_url }}" rel="noopener">{{ c.paper }}</a>{% else %}{{ c.paper or "not named" }}{% endif %}
+        </p>
+        <p class="record-foot"><a class="turn-over" href="{{ url_for('pages.planet', slug=p.slug) }}">Every number on {{ p.name }} &rarr;</a></p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+{% if page.list_groups %}
+<section class="every-system new-list" aria-labelledby="rest-title">
+  <h2 id="rest-title">The rest of the last 12 months</h2>
+  <p class="section-lead">Every other planet whose discovery paper came out between {{ page.since }} and {{ page.latest }},
+    newest month first, A to Z within each month.</p>
+  {# Every name is a plain link in the HTML, open by default; on small
+     screens js/directory.js folds the bigger months into tappable headings. #}
+  {% for group in page.list_groups %}
+  <details class="dir-group" open id="list-{{ group.key }}">
+    <summary><h3>{% if group.more %}More from {% endif %}{{ group.label }}</h3> <span class="dir-count">{{ group.planets|length }} planet{{ "s" if group.planets|length != 1 }}</span></summary>
+    <ul class="directory-list">
+      {% for p in group.planets %}
+      <li><a href="{{ url_for('pages.planet', slug=p.slug) }}">{{ p.name }}</a>{% if p.discovery_method %} <span class="directory-extra">{{ p.discovery_method }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+
+<p class="new-older">
+  Older discoveries, all the way back to the first ones in the 1990s:
+  <a href="{{ url_for('pages.explore', sort='discovery_date', order='desc') }}">Explore, newest first &rarr;</a>
+</p>
+{% else %}
+<div class="notice-panel"><h2>No planets yet</h2><p>The database has no discovery dates to sort. Run the data pipeline first.</p></div>
+{% endif %}
+
+<footer class="planet-sources">
+  <p>
+    Every number on this page comes from the NASA Exoplanet Archive{% if refresh %}, last refreshed
+    {{ refresh.date_text }}{% endif %}. Developers can get the same list from the
+    <a href="{{ url_for('pages.api_docs') }}">public API</a>:
+    <code>/api/planets?sort=discovery_date&amp;order=desc</code>.
+  </p>
+  {{ pc.more_ways("pages.just_discovered", page_exists) }}
+</footer>
+</article>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/directory.js') }}" defer></script>{% endblock %}

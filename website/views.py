@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, art, db, directory, explore as ex, highlights, systems, weird, you
+from . import about as about_info, api, art, db, directory, discovered, explore as ex, highlights, systems, weird, you
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
@@ -36,6 +36,8 @@ def home():
     upcoming = [rotation[(start + i) % len(rotation)] for i in range(2, 6)]
     stamps = [r for r in (highlights.get_record(key) for key in upcoming) if r]
     weird = highlights.get_record("least_dense")
+    # The newest planets in the archive (see discovered.py).
+    newest = discovered.get_home()
 
     # How many planets the archive has right now, for the hand-written blurbs.
     refresh = db.get_refresh()
@@ -62,7 +64,7 @@ def home():
     ]
     description = seo.HOME_DESCRIPTION.format(count=count)
     response = make_response(render_template(
-        "home.html", featured=featured, postcards=postcards, stamps=stamps,
+        "home.html", featured=featured, postcards=postcards, stamps=stamps, newest=newest,
         description=description, schema=seo.site_schema(description)))
     # Today's postcard changes at midnight UTC, so browsers and any cache in
     # between must check for a fresh copy instead of reusing yesterday's page.
@@ -255,6 +257,15 @@ def records():
     return render_template("records.html", groups=highlights.get_record_groups(),
                            featured_key=highlights.featured_key(), status_labels=STATUS_LABELS,
                            schema=seo.page_schema("Record breakers"))
+
+
+@pages.route("/just-discovered")
+def just_discovered():
+    """Just discovered: the newest planets, by the month their discovery
+    paper came out (see discovered.py)."""
+    page = discovered.get_page()
+    return render_template("discovered.html", page=page, status_labels=STATUS_LABELS,
+                           schema=seo.discovered_schema(page))
 
 
 @pages.route("/weird")

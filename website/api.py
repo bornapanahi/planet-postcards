@@ -78,6 +78,9 @@ SORTS = {
     "temperature": "temperature_k",
     "orbital_period": "orbital_period_days",
     "discovery_year": "discovery_year",
+    # The month the discovery paper came out ("2026-10"): finer than the
+    # year, so sort=discovery_date&order=desc lists the newest planets first.
+    "discovery_date": "discovery_pubdate",
 }
 
 # Size bands, by radius in Earth radii. The boundaries are the size classes
@@ -223,6 +226,7 @@ def planet_json(planet):
         "host_star": planet.get("host_star"),
         "is_disputed": bool(planet.get("is_disputed")),
         "discovery_facility": planet.get("discovery_facility"),
+        "discovery_date": planet.get("discovery_pubdate"),
         "facts": planet_facts_json(planet),
         "links": links(planet),
     }
@@ -237,6 +241,7 @@ def planet_summary_json(planet):
         "host_star": planet.get("host_star"),
         "is_disputed": bool(planet.get("is_disputed")),
         "discovery_year": planet.get("discovery_year"),
+        "discovery_date": planet.get("discovery_pubdate"),
         "discovery_method": planet.get("discovery_method"),
         "highlights": {
             field: {key: facts[field][key] for key in ("value", "unit", "status", "earth_terms")}

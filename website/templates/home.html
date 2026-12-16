@@ -89,6 +89,28 @@
 </section>
 {% endif %}
 
+{# ---- 2c. Just discovered: the newest planets in the archive ---- #}
+{% if newest %}
+<section class="stamp-sheet new-sheet" aria-labelledby="new-title">
+  <div class="sheet-head">
+    <h2 id="new-title">Just discovered</h2>
+    <p>The newest worlds in NASA's archive, by the month their discovery paper came out.</p>
+  </div>
+  <ul class="sheet-grid">
+    {% for c in newest %}
+    <li>
+      <a class="sheet-stamp" href="{{ url_for('pages.planet', slug=c.planet.slug) }}">
+        {{ planet_stamp(c.planet) }}
+        <span class="sheet-title">{{ c.month or "Date unknown" }}</span>
+        <span class="sheet-fact">{{ c.size }}{% if c.planet.discovery_method %}, found by {{ c.planet.discovery_method|lower }}{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="sheet-more"><a href="{{ url_for('pages.just_discovered') }}">Every new arrival &rarr;</a></p>
+</section>
+{% endif %}
+
 {# ---- 3. Four ways in: mini postcards ---- #}
 <section class="postcards" aria-labelledby="postcards-title">
   <h2 id="postcards-title">Four ways in</h2>
