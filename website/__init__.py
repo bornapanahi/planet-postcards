@@ -44,8 +44,8 @@ SUBTITLE = "Every confirmed world beyond our sun"
 NAV_LINKS = [
     ("Surprise me", "pages.surprise"),
     ("Explore", "pages.explore"),
-    ("Discover", [("Record breakers", "pages.records"), ("Weird worlds", "pages.weird_worlds"),
-                  ("Star systems", "pages.all_systems")]),
+    ("Discover", [("Just discovered", "pages.just_discovered"), ("Record breakers", "pages.records"),
+                  ("Weird worlds", "pages.weird_worlds"), ("Star systems", "pages.all_systems")]),
     ("Charts", "pages.charts"),
     ("About", "pages.about"),
 ]

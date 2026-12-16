@@ -42,6 +42,10 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Weird worlds.** A planet wider than the star it orbits. One that circles a dead star. One lighter than water. The headlines are written by hand, the numbers under them are NASA's, and anything worked out from them shows its formula.
 
+**Just discovered.** The newest planets in the archive, grouped by the month their discovery paper came out. Each card has the planet's stamp, one sentence written from its numbers, its size, mass, year and distance with their labels, how it was found and the paper that announced it. Everything else from the last 12 months follows as a list.
+
+![Just discovered: the newest planets, December 2026 first, each on a card with its stamp](screenshots/just-discovered.png)
+
 **Charts.** Two questions, answered with every planet in the archive: how did we find thousands of worlds, and what sizes of planets are out there?
 
 **Today's postcard.** The home page features a different planet every day.
@@ -58,6 +62,7 @@ Every planet is also available as JSON: free, read-only, no key, and callable fr
 | [`/api/planets/kepler-22-b`](https://planet-postcards.onrender.com/api/planets/kepler-22-b) | Every value for one planet, with its unit, label and source |
 | [`/api/planets?sort=distance&per_page=1`](https://planet-postcards.onrender.com/api/planets?sort=distance&per_page=1) | The closest known exoplanet |
 | [`/api/planets?max_distance_ly=50&max_radius_earth=1.5&sort=distance`](https://planet-postcards.onrender.com/api/planets?max_distance_ly=50&max_radius_earth=1.5&sort=distance) | Small planets within 50 light-years, nearest first |
+| [`/api/planets?sort=discovery_date&order=desc&per_page=10`](https://planet-postcards.onrender.com/api/planets?sort=discovery_date&order=desc&per_page=10) | The 10 newest planets |
 
 Lists are paginated, can be filtered by size, distance, discovery method and year, and use ETags for caching.
 

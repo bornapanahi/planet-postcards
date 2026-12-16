@@ -44,7 +44,7 @@ SHORT_CACHE = "public, max-age=86400"
 
 # The pages listed in the sitemap besides the planets. Pages that don't exist
 # yet (for example About before it's merged) are skipped automatically.
-MAIN_PAGES = ["pages.home", "pages.explore", "pages.all_planets", "pages.all_systems", "pages.records",
+MAIN_PAGES = ["pages.home", "pages.explore", "pages.all_planets", "pages.all_systems", "pages.just_discovered", "pages.records",
               "pages.weird_worlds", "pages.charts", "pages.about", "pages.api_docs"]
 
 # The home page's description: the gray lines under its title in search
@@ -219,6 +219,27 @@ def page_schema(name, endpoint=None):
     path = url_for(endpoint) if endpoint else request.path
     return {"@context": "https://schema.org",
             **breadcrumbs([("Home", url_for("pages.home")), (name, path)])}
+
+
+def discovered_schema(page):
+    """For Just discovered: the breadcrumb trail, plus the planets on its
+    cards as a numbered list, each linking to its planet page."""
+    path = url_for("pages.just_discovered")
+    graph = [breadcrumbs([("Home", url_for("pages.home")), ("Just discovered", path)])]
+    if page and page["cards"]:
+        graph.append({
+            "@type": "ItemList",
+            "name": "The newest confirmed exoplanets",
+            "url": site_url() + path,
+            "itemListOrder": "https://schema.org/ItemListOrderDescending",
+            "numberOfItems": len(page["cards"]),
+            "itemListElement": [
+                {"@type": "ListItem", "position": number, "name": c["planet"]["name"],
+                 "url": site_url() + url_for("pages.planet", slug=c["planet"]["slug"])}
+                for number, c in enumerate(page["cards"], start=1)
+            ],
+        })
+    return {"@context": "https://schema.org", "@graph": graph}
 
 
 # The planet values repeated in its structured data:

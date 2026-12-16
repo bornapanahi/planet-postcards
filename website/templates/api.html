@@ -100,7 +100,7 @@
     <tbody>
       <tr><td><code>page</code></td><td>Which page to return, from 1.</td><td><code>page=2</code></td></tr>
       <tr><td><code>per_page</code></td><td>Planets per page, 1 to {{ max_per_page }}. Default {{ default_per_page }}.</td><td><code>per_page=50</code></td></tr>
-      <tr><td><code>sort</code></td><td>One of {% for s in sorts %}<code>{{ s }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Default <code>name</code>. Planets with an unknown value always come last.</td><td><code>sort=distance</code></td></tr>
+      <tr><td><code>sort</code></td><td>One of {% for s in sorts %}<code>{{ s }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Default <code>name</code>. Planets with an unknown value always come last. <code>discovery_date</code> is the month the discovery paper was published (e.g. <code>"2026-10"</code>), so <code>sort=discovery_date&amp;order=desc</code> lists the newest planets first.</td><td><code>sort=distance</code></td></tr>
       <tr><td><code>order</code></td><td><code>asc</code> (default) or <code>desc</code>.</td><td><code>order=desc</code></td></tr>
       <tr><td><code>search</code></td><td>Planets whose name, or whose star's name, contains this text. Not case-sensitive.</td><td><code>search=trappist</code></td></tr>
       <tr><td><code>size</code></td><td>A size band by radius, from the classes NASA's Kepler team used (Borucki et al. 2011): {% for key, band in sizes.items() %}<code>{{ key }}</code> ({{ band[0] }}{% if band[1] is none %}, under {{ band[2] }}{% elif band[2] is none %}, {{ band[1] }} or more{% else %}, {{ band[1] }} to under {{ band[2] }}{% endif %} Earth radii){% if not loop.last %}, {% endif %}{% endfor %}.</td><td><code>size=super-earth</code></td></tr>
@@ -115,7 +115,7 @@
 
   <h3 class="api-h3">Example: the closest known exoplanet</h3>
   <pre tabindex="0" class="code"><code>curl "{{ base_url }}/api/planets?sort=distance&amp;per_page=1"</code></pre>
-  <p class="api-try"><a href="{{ url_for('api.planets', sort='distance', per_page=1) }}">Try it</a> · <a href="{{ url_for('api.planets', max_distance_ly=50, max_radius_earth=1.5, sort='distance') }}">Small planets within 50 light-years</a></p>
+  <p class="api-try"><a href="{{ url_for('api.planets', sort='distance', per_page=1) }}">Try it</a> · <a href="{{ url_for('api.planets', max_distance_ly=50, max_radius_earth=1.5, sort='distance') }}">Small planets within 50 light-years</a> · <a href="{{ url_for('api.planets', sort='discovery_date', order='desc', per_page=10) }}">The 10 newest planets</a></p>
   {% if examples.list %}<pre tabindex="0" class="code code-response"><code>{{ examples.list }}</code></pre>{% endif %}
 </section>
 

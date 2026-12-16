@@ -56,6 +56,7 @@ SORT_CHOICES = [
     ("temperature", "Temperature"),
     ("orbital_period", "Length of year"),
     ("discovery_year", "Discovery year"),
+    ("discovery_date", "Discovery paper (month)"),
 ]
 
 # Which fact each card shows: the one you sorted by, so the list visibly
@@ -68,6 +69,7 @@ CARD_FACT = {
     "temperature": "Equilibrium temperature",
     "orbital_period": "Orbital period",
     "discovery_year": "Radius",
+    "discovery_date": "Radius",
 }
 
 

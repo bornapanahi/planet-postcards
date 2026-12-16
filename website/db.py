@@ -189,6 +189,41 @@ def get_all_names():
     return [dict(row) for row in rows]
 
 
+def get_newest(limit=None, since=None):
+    """The most recently announced planets: newest discovery paper first.
+
+    NASA's table gives the month each planet's discovery paper was
+    published ("2026-10"), not the day, and not the date a planet was added
+    to the archive. Many planets share a month, so the name settles ties
+    and the order never changes from one page load to the next. Planets
+    with no publication month are left out.
+
+    limit   at most this many planets
+    since   only papers from this month on, e.g. "2026-01" (months written
+            this way sort correctly as text)
+    """
+    sql = "SELECT * FROM planets WHERE discovery_pubdate IS NOT NULL"
+    params = []
+    if since is not None:
+        sql += " AND discovery_pubdate >= ?"
+        params.append(since)
+    sql += " ORDER BY discovery_pubdate DESC, name ASC"
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(limit)
+    return [dict(row) for row in get_db().execute(sql, params).fetchall()]
+
+
+def count_by_discovery_year(years):
+    """How many planets NASA lists for each of the latest `years` discovery
+    years, newest first: [(2026, 388), (2025, 246), ...]."""
+    rows = get_db().execute(
+        "SELECT discovery_year, COUNT(*) FROM planets WHERE discovery_year IS NOT NULL "
+        "GROUP BY discovery_year ORDER BY discovery_year DESC LIMIT ?", (years,)
+    ).fetchall()
+    return [(row[0], row[1]) for row in rows]
+
+
 def get_discovery_methods():
     """Every discovery method in the data, e.g. ["Imaging", "Transit", ...]."""
     rows = get_db().execute(
