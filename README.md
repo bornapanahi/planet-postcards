@@ -16,9 +16,13 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 ![A planet page for TRAPPIST-1 e: its stamp, its quick facts and a two-sentence summary on the back of the postcard](screenshots/planet-page.png)
 
-**See how we know.** Every number has a "How do we know this?" note that names the technique behind it. A transit measured the radius. The star's wobble gave a minimum mass. Transit timing weighed it. The notes are written by hand and picked from NASA's records of which techniques have detected each planet. When those records can't say which technique produced a value, the note says so and points to the source study instead of guessing.
+**See how we know.** Every number has a "How do we know this?" note that names the technique behind it. A transit measured the radius. The star's wobble gave a minimum mass. Transit timing weighed it. The notes are written by hand and picked from NASA's records of which techniques have detected each planet. When those records can't say which technique produced a value, the note says so and points to the source study instead of guessing. Each section opens with its lead fact beside a drawing made from the data: the planet next to Earth and Jupiter at true scale, its orbit on one line with the Sun's planets, and its star next to the Sun.
 
-![TRAPPIST-1 e's radius, mass, density and temperature, each with its "How do we know this?" note open](screenshots/how-we-know.png)
+![TRAPPIST-1 e's radius beside a true-scale drawing of it next to Earth and Jupiter, then its mass and density, each with its "How do we know this?" note open](screenshots/how-we-know.png)
+
+**Go there yourself.** Every planet page has a "You on that planet" section. Type your weight and age and see what you'd weigh there (from its surface gravity, worked out from NASA's mass and radius), how old you'd be in its years, and how long the trip takes at the speed of light, aboard the Parker Solar Probe, aboard Voyager 1 and by passenger jet. The sums run in your browser, so nothing you type is sent or saved. Where NASA has no mass, radius, year or distance, that part says unknown.
+
+![You on TRAPPIST-1 e: 57.2 kg instead of 70, 1,796 years old instead of 30, and 40.5 years away at light speed](screenshots/you-on-that-planet.png)
 
 **Ask about a planet.** Each planet page has a question box. The answer is written by an AI that is given only that planet's NASA facts, told to answer from them and to say when they don't cover the question. No sign-up, no cookies, and questions aren't stored. In browsers that support it (Chrome, Edge, Safari), you can also speak your question instead of typing it, and any browser that can talk can read the answer aloud. Both use the browser's built-in Web Speech API, so no audio reaches the site's server.
 
@@ -28,7 +32,7 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 **Look one up.** Every planet is also on one plain A to Z list, grouped by catalog (Kepler, TOI, HD...) so it's quick to scan, and each planet's page links to the other planets around its star.
 
-**Star systems.** Every star with more than one known planet has its own page, like [TRAPPIST-1](https://planet-postcards.onrender.com/system/trappist-1): all its planets side by side in one table, closest orbit first, with the star's own facts below. Each one is illustrated from the data: a stamp of the star colored by its temperature, the orbits drawn to scale from above, and the planets side by side at true size next to Earth. When NASA's entries for different planets give the star different values from different studies, the page says so and shows the range.
+**Star systems.** Every star with more than one known planet has its own page, like [TRAPPIST-1](https://planet-postcards.onrender.com/system/trappist-1): all its planets side by side in one table, closest orbit first, with the star's own facts below. Each one is illustrated from the data: a stamp of the star colored by its temperature, the orbits drawn to scale from above, and the planets side by side at true size next to Earth. When NASA's entries for different planets give the star different values from different studies, the page says so and shows the range. The [Star systems list](https://planet-postcards.onrender.com/systems) opens with a few standout systems, picked from the data on every refresh: the most crowded, the one with the most Earth-size planets, and the closest to us.
 
 ![The TRAPPIST-1 system page: a stamp of the red dwarf star and the seven orbits drawn to scale](screenshots/star-system.png)
 

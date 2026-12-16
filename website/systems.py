@@ -272,3 +272,115 @@ def index_groups(systems):
         groups.setdefault(system["planets"], []).append(system)
     return [(count, sorted(groups[count], key=lambda s: natural_key(s["host_star"])))
             for count in sorted(groups, reverse=True)]
+
+
+# ---------------------------------------------------------------------------
+# The standout systems at the top of /systems
+# ---------------------------------------------------------------------------
+
+# Why a system is in the standout cards: the eyebrow on its card.
+STANDOUT_REASONS = {
+    "most": "Most known planets",
+    "most-2": "Runner-up for most planets",
+    "earth": "Most Earth-size planets",
+    "near-1": "Closest to us",
+    "near-2": "Second closest",
+    "near-3": "Third closest",
+}
+
+
+def standout_picks(rows):
+    """A handful of systems worth opening first, picked from the data every
+    time it is refreshed (so they always name the current holders):
+
+    - the two stars with the most known planets,
+    - the star with the most planets measured in the Earth-size band
+      (only if it has at least two),
+    - the three closest stars with two or more planets.
+
+    `rows` is db.get_systems(). A star is only picked once; if it holds two
+    of these, the next one in line takes the second place. Ties go to the
+    closer star, then to the name. Returns [(reason, row), ...] in the order
+    above.
+    """
+    far = float("inf")
+
+    def by_distance(row):
+        d = row.get("distance_pc")
+        return (far if d is None else d, natural_key(row["host_star"]))
+
+    picked, taken = [], set()
+
+    def take(reason, candidates):
+        for row in candidates:
+            if row["host_star"] not in taken:
+                taken.add(row["host_star"])
+                picked.append((reason, row))
+                return
+
+    crowded = sorted(rows, key=lambda r: (-r["planets"], *by_distance(r)))
+    take("most", crowded)
+    take("most-2", crowded)
+    earthy = [r for r in rows if (r.get("earth_size") or 0) >= 2]
+    take("earth", sorted(earthy, key=lambda r: (-r["earth_size"], -r["planets"], *by_distance(r))))
+    near = sorted((r for r in rows if r.get("distance_pc") is not None), key=by_distance)
+    for reason in ("near-1", "near-2", "near-3"):
+        take(reason, near)
+    return picked
+
+
+def standout_line(reason, record, planets):
+    """One sentence for a standout card, from NASA's values, saying why the
+    system earned its place. None if the values it needs are unknown."""
+    if reason.startswith("most"):
+        timed = [p for p in planets if p.get("orbital_period_days") is not None]
+        if len(timed) >= 2:
+            return (f"Its planets' years run from {duration(timed[0]['orbital_period_days'])} "
+                    f"to {duration(timed[-1]['orbital_period_days'])}.")
+        return None
+    if reason == "earth":
+        n = dict(size_counts(planets)).get("earth", 0)
+        some = f"All {n}" if n == len(planets) else f"{n} of its {len(planets)}"
+        return f"{some} planets measure under 1.25 times Earth's radius, the Earth-size band."
+    d = record.get("distance_pc")
+    if d is None:
+        return None
+    return (f"Its light takes about {plural(d * LIGHT_YEARS_PER_PARSEC, 'year')} to reach us, "
+            "so you see the star as it was then.")
+
+
+def other_names(star, planets):
+    """Other names the star goes by, read off its planets' names: NASA lists
+    the planets of KOI-351 as "KOI-351 b" ... but also "Kepler-90 i", so the
+    star is also known as Kepler-90."""
+    names = set()
+    for planet in planets:
+        name = planet.get("name") or ""
+        if not name.startswith(star) and " " in name:
+            names.add(name.rsplit(" ", 1)[0])
+    return sorted(names, key=natural_key)
+
+
+def standout_card(reason, star, record, planets):
+    """What one standout card shows (the template draws it)."""
+    t = record.get("star_temperature_k")
+    kind = record.get("star_type")
+    if kind and t is not None:
+        star_line = f"{kind} star, {exact(t)} K"
+    elif kind:
+        star_line = f"{kind} star, temperature unknown"
+    elif t is not None:
+        star_line = f"Star type unknown, {exact(t)} K"
+    else:
+        star_line = "Star type and temperature unknown"
+    return {
+        "reason": STANDOUT_REASONS[reason],
+        "other_names": other_names(star, planets),
+        "key": reason,
+        "star": star,
+        "slug": system_slug(star),
+        "count": len(planets),
+        "light_years": light_years(record.get("distance_pc")) or "Distance unknown",
+        "star_line": star_line,
+        "line": standout_line(reason, record, planets),
+    }

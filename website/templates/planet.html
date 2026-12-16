@@ -122,13 +122,24 @@
   {% for section in page.sections %}
   <section class="fact-section">
     <h2>{{ section.title }}</h2>
+    {# The section's lead fact, full width, beside its drawing (views.planet_leads). #}
+    {% set lead = leads[loop.index0] %}
     <div class="fact-grid">
-      {% for fact in section.facts %}
+      {% if lead %}
+      <div class="fact-lead">
+        {{ pc.fact_box(lead.fact, status_labels) }}
+        <figure class="lead-art">{{ lead.art }}<figcaption>{{ lead.caption }} <span class="art-note">Illustration from NASA data, not a photo.</span></figcaption></figure>
+      </div>
+      {% endif %}
+      {% for fact in (lead.rest if lead else section.facts) %}
       {{ pc.fact_box(fact, status_labels) }}
       {% endfor %}
     </div>
   </section>
   {% if loop.first %}{{ ask_box() }}{% endif %}
+  {# Your weight, age and the trip there, right after the planet's year
+     and orbit: the numbers they're worked out from are just above. #}
+  {% if loop.index == 2 %}{% include "_you.html" %}{% endif %}
   {% endfor %}
 
   {# ---- The rest of its star system: links to the other planets NASA
@@ -172,5 +183,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/you.js') }}" defer></script>
 {% if ask_enabled %}<script src="{{ url_for('static', filename='js/ask.js') }}" defer></script>{% endif %}
 {% endblock %}

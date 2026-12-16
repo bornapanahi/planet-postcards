@@ -1491,3 +1491,165 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 .sheet-more { margin: 18px 0 0; text-align: right; }
 @media (max-width: 860px) { .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; } }
 @media (prefers-reduced-motion: reduce) { .sheet-stamp svg { transition: none; } }
+
+/* ---- You on that planet (templates/_you.html) ----
+   A travel form on cream paper: fill in the blanks in one sentence, and
+   the answers are written in stamp red underneath. The trip is a small
+   timetable with a dashed rule between rows, like a ticket stub. */
+
+.you-lead { color: var(--muted); max-width: 62ch; margin: -6px 0 18px; line-height: 1.5; }
+.you-card {
+  border-radius: var(--radius);
+  padding: 24px 28px 26px;
+  box-shadow: 0 0 0 6px var(--bg), 0 0 0 9px var(--panel-edge);
+}
+.you-card .fact-detail, .you-card .fact-more p, .you-card .fact-more strong { color: var(--ink); }
+
+.you-form { border-bottom: 1px dashed #1c1b2940; padding-bottom: 16px; margin-bottom: 20px; }
+.you-sentence {
+  margin: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  font-family: var(--heading-font); font-size: 1.3rem; font-weight: 500;
+}
+.you-sentence input, .you-sentence select {
+  font: inherit; font-weight: 700; color: var(--ink-red);
+  background: transparent;
+  border: 0; border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 0 4px;
+}
+.you-sentence input { width: 4.2em; text-align: center; -moz-appearance: textfield; }
+.you-sentence input::-webkit-inner-spin-button,
+.you-sentence input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.you-sentence select { cursor: pointer; padding-right: 2px; }
+.you-sentence input:focus, .you-sentence select:focus { outline: 2px solid var(--ink-red); outline-offset: 3px; }
+.you-privacy { margin: 8px 0 0; font-size: 0.8rem; color: var(--ink-muted); }
+
+.you-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+.you-result p, .you-trip p { margin: 0; }
+.you-card h3 {
+  margin: 0;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.you-big { margin: 10px 0 2px !important; font-size: 0.95rem; color: var(--ink-muted); line-height: 1.4; }
+.you-big strong {
+  display: block;
+  font-family: var(--heading-font); font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 700;
+  color: var(--ink-red); line-height: 1.1; margin: 2px 0;
+  font-variant-numeric: tabular-nums;
+}
+.you-card .fact-headline { font-size: 1.08rem; margin: 8px 0 4px !important; color: var(--ink); }
+.you-card .fact-unknown .fact-headline { color: var(--unknown); }
+.you-caveat { margin-top: 10px !important; padding-left: 10px; border-left: 2px solid var(--estimated); font-size: 0.85rem; line-height: 1.5; color: var(--ink); }
+.you-aside { margin-top: 10px !important; font-size: 0.88rem; font-style: italic; color: var(--ink); }
+
+.you-trip { margin-top: 24px; padding-top: 20px; border-top: 1px dashed #1c1b2940; }
+.you-trips { width: 100%; border-collapse: collapse; margin: 16px 0 12px; font-size: 0.92rem; }
+.you-trips th, .you-trips td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px dashed #1c1b2933; }
+.you-trips thead th {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-muted); padding-top: 0;
+}
+.you-trips tbody th { font-family: var(--heading-font); font-weight: 600; width: 45%; }
+.you-trips tr:last-child th, .you-trips tr:last-child td { border-bottom: 0; }
+.trip-speed { white-space: nowrap; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.trip-time strong { font-family: var(--heading-font); font-size: 1.12rem; color: var(--ink-red); }
+.trip-note { display: block; margin-top: 3px; font-family: var(--body-font); font-weight: 400; font-size: 0.8rem; color: var(--ink-muted); line-height: 1.45; }
+.trip-light .trip-time strong { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .you-card { padding: 20px 18px 22px; }
+  .you-sentence { font-size: 1.12rem; }
+  .you-sentence input, .you-sentence select { font-size: 1.12rem; }  /* 16px+ keeps phones from zooming in */
+  .you-grid { grid-template-columns: minmax(0, 1fr); }
+  /* The timetable folds into one block per row: name, then speed and time. */
+  .you-trips thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .you-trips, .you-trips tbody, .you-trips tr, .you-trips th, .you-trips td { display: block; width: auto; }
+  .you-trips tr { padding: 10px 0; border-bottom: 1px dashed #1c1b2933; }
+  .you-trips tr:last-child { border-bottom: 0; }
+  .you-trips th, .you-trips td { border: 0; padding: 0; }
+  .you-trips .trip-speed { display: inline; font-size: 0.85rem; }
+  .you-trips .trip-speed::after { content: " · "; }
+  .you-trips .trip-time { display: inline; }
+  .you-trips .trip-time .trip-note { display: inline; margin-left: 4px; }
+  .you-trips .trip-time .trip-note::before { content: "("; }
+  .you-trips .trip-time .trip-note::after { content: ")"; }
+  .you-trips tbody th { width: auto; }
+  .you-trips tbody th .trip-note { margin-bottom: 4px; }
+}
+
+/* ---- Planet page facts: roomier cards, a lead fact per section ----
+   Two wide cards to a row instead of three or four narrow ones, bigger
+   type, and the first fact of a section across the full width beside its
+   drawing (views.planet_leads). A lone card left over at the end of a
+   section takes the whole row instead of leaving a gap. */
+
+.planet .fact-section h2 { font-size: 1.9rem; }
+.planet .fact-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.planet .fact { padding: 24px 26px; }
+.planet .fact h3 { font-size: 0.86rem; }
+.planet .fact > .fact-headline { font-size: 1.7rem; }
+.planet .fact > .fact-detail { font-size: 1.02rem; }
+.planet .fact > .fact-explain { font-size: 0.98rem; }
+.planet .fact > .fact-source, .planet .fact > .fact-more { font-size: 0.9rem; }
+.planet .fact-grid:has(.fact-lead) > .fact:last-child:nth-child(even),
+.planet .fact-grid:not(:has(.fact-lead)) > .fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.fact-lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.fact-lead > .fact { border: 0; border-radius: 0; }
+.planet .fact-lead .fact > .fact-headline { font-size: 2.2rem; }
+.lead-art { margin: 0; padding: 20px; display: flex; flex-direction: column; justify-content: center; background: var(--bg); }
+.lead-art svg { display: block; width: 100%; height: auto; max-height: 300px; min-width: 0 !important; max-width: 100% !important; }
+.lead-art figcaption { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-top: 10px; }
+@media (max-width: 760px) {
+  .fact-lead { grid-template-columns: 1fr; }
+  .planet .fact-section h2 { font-size: 1.55rem; }
+  .planet .fact > .fact-headline { font-size: 1.45rem; }
+  .planet .fact-lead .fact > .fact-headline { font-size: 1.8rem; }
+  .planet .fact { padding: 20px; }
+  .lead-art { padding: 16px; }
+}
+.planet .fact-unknown > .fact-headline { font-size: 1.1rem; }
+/* ---- Star systems list: standout cards, then the full list ----
+   The cards reuse the Record breakers card (stamp on the left, cream
+   paper on the right); the star's stamp is art.star_stamp. */
+
+.section-lead { color: var(--muted); max-width: 46rem; margin: 0 0 20px; line-height: 1.55; }
+.standouts { padding-top: 12px; }
+.standouts h2, .every-system h2 { font-size: 1.6rem; margin: 0 0 8px; }
+.standout-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.standout-card { grid-template-columns: 138px minmax(0, 1fr); }
+.standout-card .record-art { text-decoration: none; }
+.standout-card .record-body { gap: 8px; }
+.standout-stats { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.86rem; }
+.standout-stats li { border: 1px solid #1c1b2933; border-radius: 3px; padding: 3px 8px; color: var(--ink); background: #fffaf0; }
+.standout-stats strong { font-family: var(--heading-font); }
+.standout-card .record-detail { color: var(--ink-muted); line-height: 1.5; }
+.every-system { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--panel-edge); }
+.directory .every-system h2 { margin-top: 0; }
+.find-star { display: flex; flex-direction: column; gap: 6px; max-width: 520px; margin: 14px 0 18px; }
+.find-star label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.find-row { display: flex; gap: 8px; }
+.find-star input {
+  flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; padding: 9px 12px;
+  color: var(--ink); background: var(--paper); border: 0; border-radius: 3px;
+}
+.find-star button {
+  min-height: 44px; padding: 0 18px; font: inherit; font-weight: 700; cursor: pointer;
+  color: var(--ink); background: var(--accent); border: 0; border-radius: 3px;
+}
+.find-star button:hover { background: #ff7a5e; }
+.find-star input:focus-visible, .find-star button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .standout-card { grid-template-columns: 96px minmax(0, 1fr); }
+  .standouts h2, .every-system h2 { font-size: 1.35rem; }
+  .every-system { margin-top: 40px; }
+}

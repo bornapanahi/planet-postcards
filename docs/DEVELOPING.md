@@ -15,6 +15,7 @@ planet-postcards/
 │   ├── __init__.py          create_app(): builds the app
 │   ├── db.py                reads planets from data/planets.db
 │   ├── facts.py             turns raw numbers into facts in Earth terms
+│   ├── you.py               "You on that planet": surface gravity, your age in its years, travel times
 │   ├── how.py               the "How do we know this?" note for each number, picked from NASA's seen-by flags
 │   ├── views.py             the pages: /, /planet/<slug>, /surprise, /explore, /planets, /records, /weird and the /api docs
 │   ├── api.py               the JSON API: /api/planets, /api/planets/<slug>, /api/random
@@ -30,6 +31,7 @@ planet-postcards/
 │   ├── art.py               the SVG illustrations on star system pages (stamp, orbits to scale, sizes, star vs Sun)
 │   ├── templates/           Jinja HTML templates (base.html is the shared layout)
 │   ├── static/js/ask.js     sends a question from the box and shows the answer
+│   ├── static/js/you.js     redoes the weight and age sums in the browser as you type (sends nothing)
 │   ├── static/fonts/        Inter and Space Grotesk, served from the site itself (with their licenses)
 │   └── static/css/style.css the look of the site
 ├── tests/
@@ -44,6 +46,7 @@ planet-postcards/
 │   ├── test_deploy.py       tests for hosting: https behind Render's proxy, /healthz, download retries
 │   ├── test_ask.py          tests for the AI box: providers, fallback, limits, privacy (no real AI calls)
 │   ├── test_daily_refresh.py  tests for the daily refresh script, its workflow, and the refresh date on every page
+│   ├── test_you.py          tests for "You on that planet": gravity, ages, trips, unknowns, privacy
 │   ├── test_how.py          tests for the "How do we know this?" notes, on the page, in the API and for the AI
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry

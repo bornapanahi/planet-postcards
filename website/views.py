@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, art, db, directory, explore as ex, highlights, systems, weird
+from . import about as about_info, api, art, db, directory, explore as ex, highlights, systems, weird, you
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
@@ -106,9 +106,44 @@ def planet(slug):
     return render_template("planet.html", planet=planet, page=page, color=color,
                            status_labels=STATUS_LABELS, siblings=siblings, trail=trail,
                            system_url=siblings and trail[-1][1],
+                           you=you.build(planet, highlights.today_utc().year),
+                           leads=planet_leads(planet, page),
                            title=seo.planet_title(planet), summary=summary,
                            share_text=seo.planet_share_text(planet, page),
                            schema=seo.planet_schema(planet, page, summary, trail))
+
+
+def planet_leads(planet, page):
+    """The full-width fact that opens each section of a planet page, with
+    its drawing: the planet next to Earth and Jupiter, its orbit next to
+    the Sun's planets, its star next to the Sun. One entry per section
+    (None when the section has no lead), each {"fact", "rest", "art",
+    "caption"}. A section only gets a lead when its drawing can be made,
+    so a planet with an unknown radius keeps the plain grid there."""
+    star = planet.get("host_star") or "Its star"
+    drawings = [
+        (["Radius"], art.size_lineup(planet["name"], [planet], with_jupiter=True) if planet.get("radius_earth") else None,
+         "At true scale, next to Earth and Jupiter."),
+        # The year leads; if its length is unknown, the orbit size the
+        # drawing shows takes its place.
+        (["Orbital period", "Semi-major axis"], art.orbit_scale(planet),
+         "Its orbit to scale, on one line with the Sun's planets. "
+         "1 au is Earth's distance from the Sun."),
+        (["Stellar radius"], art.star_vs_sun(star, planet),
+         f"{star} next to the Sun at true relative size, each colored by its surface temperature."),
+    ]
+    leads = []
+    for i, section in enumerate(page["sections"]):
+        lead = None
+        if i < len(drawings) and drawings[i][1] is not None:
+            labels, drawing, caption = drawings[i]
+            known = [f for f in section["facts"] if f["label"] in labels and f["status"] != "unknown"]
+            fact = min(known, key=lambda f: labels.index(f["label"]), default=None)
+            if fact is not None:
+                lead = {"fact": fact, "rest": [f for f in section["facts"] if f is not fact],
+                        "art": drawing, "caption": caption}
+        leads.append(lead)
+    return leads
 
 
 @pages.route("/system/<slug>")
@@ -141,9 +176,17 @@ def system(slug):
 
 @pages.route("/systems")
 def all_systems():
-    """Every star with two or more known planets, most planets first."""
-    groups = systems.index_groups(db.get_systems(systems.MIN_PLANETS))
-    return render_template("systems.html", groups=groups,
+    """Every star with two or more known planets: a few standout systems
+    first (systems.standout_picks), then all of them, most planets first."""
+    rows = db.get_systems(systems.MIN_PLANETS)
+    groups = systems.index_groups(rows)
+    standouts = []
+    for reason, row in systems.standout_picks(rows):
+        planets = db.get_system(row["host_star"])
+        record, _ = systems.star_record(planets)
+        card = systems.standout_card(reason, row["host_star"], record, planets)
+        standouts.append({**card, "stamp": art.star_stamp(row["host_star"], record, planets)})
+    return render_template("systems.html", groups=groups, standouts=standouts,
                            total=sum(len(group) for _, group in groups),
                            schema=seo.page_schema("Star systems", "pages.all_systems"))
 

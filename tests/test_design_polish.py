@@ -7,6 +7,7 @@ Run from the project folder:
     python -m unittest
 """
 
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,10 +103,12 @@ class PagesTests(unittest.TestCase):
         html = self.html("/planet/kepler-22-b")
         self.assertIn("What is this? How do we know?", html)
         self.assertNotIn('class="fact-define"><summary>', html)
-        cards = html.split('<div class="fact fact-')[1:]
+        # Fact cards, plus the result cards of "You on that planet" (each card
+        # ends where the next one, or the next section, begins).
+        cards = re.split(r'<div class="(?:fact|you-result|you-trip) fact-', html)[1:]
         self.assertTrue(cards)
         for card in cards:
-            self.assertLessEqual(card.count("<details"), 1)
+            self.assertLessEqual(card.split("<section")[0].count("<details"), 1)
 
     def test_all_planets_links_stay_in_the_html(self):
         html = self.html("/planets")
