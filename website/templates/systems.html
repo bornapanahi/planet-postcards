@@ -12,12 +12,49 @@
     <h1>Stars with company</h1>
     <p class="lead">
       {% if total %}{{ "{:,}".format(total) }} {{ "star is" if total == 1 else "stars are" }} known to have two or more planets.{% else %}No star systems yet.{% endif %}
-      Each one has a page with all of its planets side by side and the star's own facts.
-      The most crowded come first. A star with a single known planet is on that planet's page;
-      <a href="{{ url_for('pages.all_planets') }}">All planets, A to Z</a> lists them all.
+      Each one has a page with all of its planets side by side, drawn to scale, and the star's own facts.
     </p>
   </div>
 </section>
+
+{% if standouts %}
+<section class="standouts" aria-labelledby="standouts-title">
+  <h2 id="standouts-title">Where to start</h2>
+  <p class="section-lead">Picked from the data each time NASA's archive is refreshed: the most crowded systems,
+    the one with the most Earth-size planets, and the closest to us.</p>
+  <ul class="record-grid standout-grid">
+    {% for s in standouts %}
+    <li class="record-card standout-card" id="standout-{{ s.key }}">
+      <a class="record-art" href="{{ url_for('pages.system', slug=s.slug) }}" tabindex="-1" aria-hidden="true">{{ s.stamp }}</a>
+      <div class="record-body paper">
+        <p class="eyebrow">{{ s.reason }}</p>
+        <h3 class="record-name"><a href="{{ url_for('pages.system', slug=s.slug) }}">{{ s.star }}</a></h3>
+        {% if s.other_names %}<p class="record-host">also known as {{ s.other_names|join(", ") }}</p>{% endif %}
+        <ul class="standout-stats">
+          <li><strong>{{ s.count }}</strong> planets</li>
+          <li>{{ s.light_years }}</li>
+          <li>{{ s.star_line }}</li>
+        </ul>
+        {% if s.line %}<p class="record-detail">{{ s.line }}</p>{% endif %}
+        <p class="record-foot"><a class="turn-over" href="{{ url_for('pages.system', slug=s.slug) }}">All {{ s.count }} planets side by side &rarr;</a></p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="every-system" aria-labelledby="every-title">
+<h2 id="every-title">Every star system</h2>
+<form class="find-star" method="get" action="{{ url_for('pages.explore') }}" role="search">
+  <label for="find-star">Know the name? Search stars and planets</label>
+  <span class="find-row">
+    <input id="find-star" name="search" type="search" placeholder="e.g. Kepler-11, HD 10180" autocomplete="off">
+    <button type="submit">Search</button>
+  </span>
+</form>
+<p class="section-lead">Grouped by how many planets each star has, most first, A to Z inside each group.
+  A star with a single known planet is on that planet's page; <a href="{{ url_for('pages.all_planets') }}">All planets, A to Z</a> lists them all.</p>
 
 {% if groups|length > 1 %}
 <nav class="directory-pages" aria-label="Jump to">
@@ -41,6 +78,7 @@
   </ul>
 </details>
 {% endfor %}
+</section>
 
 </article>
 {% endblock %}
