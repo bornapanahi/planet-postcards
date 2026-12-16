@@ -29,6 +29,7 @@
       <div class="record-body paper">
         <p class="eyebrow">{{ s.reason }}</p>
         <h3 class="record-name"><a href="{{ url_for('pages.system', slug=s.slug) }}">{{ s.star }}</a></h3>
+        {% if s.other_names %}<p class="record-host">also known as {{ s.other_names|join(", ") }}</p>{% endif %}
         <ul class="standout-stats">
           <li><strong>{{ s.count }}</strong> planets</li>
           <li>{{ s.light_years }}</li>

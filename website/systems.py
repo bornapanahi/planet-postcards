@@ -340,13 +340,25 @@ def standout_line(reason, record, planets):
         return None
     if reason == "earth":
         n = dict(size_counts(planets)).get("earth", 0)
-        return (f"{n} of its {len(planets)} planets measure under 1.25 times Earth's radius, "
-                "the Earth-size band.")
+        some = f"All {n}" if n == len(planets) else f"{n} of its {len(planets)}"
+        return f"{some} planets measure under 1.25 times Earth's radius, the Earth-size band."
     d = record.get("distance_pc")
     if d is None:
         return None
     return (f"Its light takes about {plural(d * LIGHT_YEARS_PER_PARSEC, 'year')} to reach us, "
             "so you see the star as it was then.")
+
+
+def other_names(star, planets):
+    """Other names the star goes by, read off its planets' names: NASA lists
+    the planets of KOI-351 as "KOI-351 b" ... but also "Kepler-90 i", so the
+    star is also known as Kepler-90."""
+    names = set()
+    for planet in planets:
+        name = planet.get("name") or ""
+        if not name.startswith(star) and " " in name:
+            names.add(name.rsplit(" ", 1)[0])
+    return sorted(names, key=natural_key)
 
 
 def standout_card(reason, star, record, planets):
@@ -363,6 +375,7 @@ def standout_card(reason, star, record, planets):
         star_line = "Star type and temperature unknown"
     return {
         "reason": STANDOUT_REASONS[reason],
+        "other_names": other_names(star, planets),
         "key": reason,
         "star": star,
         "slug": system_slug(star),

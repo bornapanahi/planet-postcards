@@ -98,6 +98,13 @@ class StandoutCardTests(unittest.TestCase):
         self.assertEqual(self.card("most", star_type="M8.0 V")["star_line"], "M8.0 V star, temperature unknown")
         self.assertEqual(self.card("most", star_temperature_k=2566)["star_line"], "Star type unknown, 2,566 K")
 
+    def test_all_earth_size_and_other_names(self):
+        planets = [{"name": "KOI-351 b", "radius_earth": 1.0}, {"name": "Kepler-90 i", "radius_earth": 1.1}]
+        card = systems.standout_card("earth", "KOI-351", {}, planets)
+        self.assertTrue(card["line"].startswith("All 2 planets measure"))
+        self.assertEqual(card["other_names"], ["Kepler-90"])
+        self.assertEqual(self.card("most")["other_names"], [])
+
     def test_card_links_to_the_system_page(self):
         card = self.card("most", star_type="G2 V", star_temperature_k=5800)
         self.assertEqual((card["slug"], card["count"], card["reason"]), ("x", 3, "Most known planets"))
