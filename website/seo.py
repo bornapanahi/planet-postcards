@@ -189,6 +189,25 @@ def planet_share_text(planet, page):
 CREATOR = {"@type": "Person", "name": "Borna Panahi", "url": "https://github.com/bornapanahi"}
 
 
+# Where every number on the site comes from. Google checks any "Dataset"
+# it finds and needs a description of at least 50 characters; the creator
+# is optional but recommended. No license is given because the archive
+# doesn't publish one.
+SOURCE_DATASET = {
+    "@type": "Dataset",
+    "name": "NASA Exoplanet Archive",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/",
+    "description": (
+        "NASA's public catalog of confirmed planets beyond our solar system and "
+        "the stars they orbit, run by the NASA Exoplanet Science Institute at "
+        "Caltech/IPAC. Planet Postcards reads its Planetary Systems Composite "
+        "Parameters table; the site is unofficial and not endorsed by NASA."
+    ),
+    "creator": {"@type": "Organization", "name": "NASA Exoplanet Science Institute",
+                "url": "https://nexsci.caltech.edu/"},
+}
+
+
 def breadcrumbs(trail):
     """A breadcrumb trail: where this page sits in the site. `trail` is a
     list of (name, path) pairs from the home page down to this page. Search
@@ -213,8 +232,7 @@ def site_schema(description):
         "description": description,
         "inLanguage": "en",
         "creator": CREATOR,
-        "isBasedOn": {"@type": "Dataset", "name": "NASA Exoplanet Archive",
-                      "url": "https://exoplanetarchive.ipac.caltech.edu/"},
+        "isBasedOn": SOURCE_DATASET,
     }
 
 

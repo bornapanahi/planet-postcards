@@ -102,6 +102,17 @@ class SeoTests(unittest.TestCase):
         self.assertEqual(data["url"], SITE + "/")
         self.assertEqual(data["creator"]["name"], "Borna Panahi")
 
+    def test_home_page_names_its_data_source_fully(self):
+        # Google flags a Dataset with no description (or one under 50
+        # characters) as invalid.
+        source = structured_data(self.html("/"))["isBasedOn"]
+        self.assertEqual(source["@type"], "Dataset")
+        self.assertEqual(source["name"], "NASA Exoplanet Archive")
+        self.assertGreaterEqual(len(source["description"]), 50)
+        self.assertLessEqual(len(source["description"]), 5000)
+        self.assertIn("not endorsed by NASA", source["description"])
+        self.assertEqual(source["creator"]["name"], "NASA Exoplanet Science Institute")
+
     def test_planet_page_describes_the_planet_with_only_known_values(self):
         graph = structured_data(self.html("/planet/kepler-22-b"))["@graph"]
         by_type = {item["@type"]: item for item in graph}
