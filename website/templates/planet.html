@@ -103,8 +103,16 @@
   {% for section in page.sections %}
   <section class="fact-section">
     <h2>{{ section.title }}</h2>
+    {# The section's lead fact, full width, beside its drawing (views.planet_leads). #}
+    {% set lead = leads[loop.index0] %}
     <div class="fact-grid">
-      {% for fact in section.facts %}
+      {% if lead %}
+      <div class="fact-lead">
+        {{ pc.fact_box(lead.fact, status_labels) }}
+        <figure class="lead-art">{{ lead.art }}<figcaption>{{ lead.caption }} <span class="art-note">Illustration from NASA data, not a photo.</span></figcaption></figure>
+      </div>
+      {% endif %}
+      {% for fact in (lead.rest if lead else section.facts) %}
       {{ pc.fact_box(fact, status_labels) }}
       {% endfor %}
     </div>

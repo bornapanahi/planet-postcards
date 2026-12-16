@@ -1532,3 +1532,43 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
   .you-trips tbody th { width: auto; }
   .you-trips tbody th .trip-note { margin-bottom: 4px; }
 }
+
+/* ---- Planet page facts: roomier cards, a lead fact per section ----
+   Two wide cards to a row instead of three or four narrow ones, bigger
+   type, and the first fact of a section across the full width beside its
+   drawing (views.planet_leads). A lone card left over at the end of a
+   section takes the whole row instead of leaving a gap. */
+
+.planet .fact-section h2 { font-size: 1.9rem; }
+.planet .fact-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.planet .fact { padding: 24px 26px; }
+.planet .fact h3 { font-size: 0.86rem; }
+.planet .fact > .fact-headline { font-size: 1.7rem; }
+.planet .fact > .fact-detail { font-size: 1.02rem; }
+.planet .fact > .fact-explain { font-size: 0.98rem; }
+.planet .fact > .fact-source, .planet .fact > .fact-more { font-size: 0.9rem; }
+.planet .fact-grid:has(.fact-lead) > .fact:last-child:nth-child(even),
+.planet .fact-grid:not(:has(.fact-lead)) > .fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.fact-lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.fact-lead > .fact { border: 0; border-radius: 0; }
+.planet .fact-lead .fact > .fact-headline { font-size: 2.2rem; }
+.lead-art { margin: 0; padding: 20px; display: flex; flex-direction: column; justify-content: center; background: var(--bg); }
+.lead-art svg { display: block; width: 100%; height: auto; max-height: 300px; min-width: 0 !important; max-width: 100% !important; }
+.lead-art figcaption { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-top: 10px; }
+@media (max-width: 760px) {
+  .fact-lead { grid-template-columns: 1fr; }
+  .planet .fact-section h2 { font-size: 1.55rem; }
+  .planet .fact > .fact-headline { font-size: 1.45rem; }
+  .planet .fact-lead .fact > .fact-headline { font-size: 1.8rem; }
+  .planet .fact { padding: 20px; }
+  .lead-art { padding: 16px; }
+}
+.planet .fact-unknown > .fact-headline { font-size: 1.1rem; }

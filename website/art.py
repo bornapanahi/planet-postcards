@@ -426,11 +426,14 @@ def orbit_caption(star, low, high, log_scale, planets, known):
 # 3. Size line-up: the planets side by side at true scale
 # ---------------------------------------------------------------------------
 
-def size_lineup(star, planets):
+def size_lineup(star, planets, with_jupiter=False):
     """Every planet with a known radius, side by side at true relative size,
     closest orbit first, with Earth (and Jupiter, if any planet is bigger
     than Neptune-size) for scale. Planets without a radius are listed at the
     end as dashed "?" circles, clearly not to scale.
+
+    with_jupiter=True always adds Jupiter (a planet page: one small planet
+    next to both Earth and Jupiter shows what "0.9 times Earth" means).
 
     Returns None if no planet has a known radius.
     """
@@ -439,7 +442,7 @@ def size_lineup(star, planets):
         return None
     unsized = [p for p in planets if not p.get("radius_earth")]
     references = [("Earth", 1.0)]
-    if max(p["radius_earth"] for p in sized) >= 4:
+    if with_jupiter or max(p["radius_earth"] for p in sized) >= 4:
         references.append(("Jupiter", JUPITER_RADIUS_IN_EARTHS))
     biggest = max([p["radius_earth"] for p in sized] + [r for _, r in references])
     top_r = 80
@@ -491,6 +494,70 @@ def size_lineup(star, planets):
     # scrolls sideways instead), so the names stay readable.
     style = f' style="max-width:{width:.0f}px;min-width:{width * 0.6:.0f}px"'
     return svg(width, height, label, "".join(body), "art-sizes", style)
+
+
+# ---------------------------------------------------------------------------
+# 3b. One planet's orbit next to the Sun's planets
+# ---------------------------------------------------------------------------
+
+# Orbit sizes (semi-major axes) of the Sun's planets, in au, from NASA's
+# planetary fact sheets. A planet page draws its planet's orbit on the same
+# line as the ones that help most to picture it.
+SOLAR_ORBITS = [("Mercury", 0.387), ("Earth", 1.0), ("Jupiter", 5.20), ("Neptune", 30.07)]
+
+
+def orbit_scale(planet):
+    """The planet's distance from its star on a straight line, to scale,
+    next to how far the Sun's planets are from the Sun: Mercury and Earth
+    always, then Jupiter and Neptune when the orbit reaches out that far.
+
+    The line runs to just past the farthest mark, so a planet far out
+    (some directly imaged planets orbit hundreds of au out) squeezes the
+    inner marks together; a mark that would sit on top of another drops its
+    label rather than overlap. Returns None if the orbit size is unknown.
+    """
+    a = planet.get("orbit_size_au")
+    if a is None or a <= 0:
+        return None
+    references = [ref for ref in SOLAR_ORBITS[:2]]
+    for name, au in SOLAR_ORBITS[2:]:
+        if a > references[-1][1] * 1.5:
+            references.append((name, au))
+    width, height, line_y = 640, 176, 84
+    x0, x1 = 56, width - 56
+    far = max(a, references[-1][1])
+    x_of = lambda au: x0 + (x1 - x0) * au / far
+    key = uid("orbit", planet.get("slug") or planet.get("name"))
+    body = [f'<rect width="{width}" height="{height}" fill="{SPACE}"/>',
+            starfield(seeded(f"{planet.get('name')} orbit"), 0, 0, width, height, 34),
+            f'<line x1="{x0}" y1="{line_y}" x2="{x1 + 20}" y2="{line_y}" stroke="{CREAM}" stroke-width="1" opacity="0.35"/>',
+            star_disc(planet.get("star_temperature_k"), x0 - 18, line_y, 16)]
+    # Labels from the farthest mark inward, so the widest orbit shown is
+    # always named; a mark too close to one already named stays unnamed.
+    labeled_x = []
+    for name, au in reversed(references):
+        x = x_of(au)
+        body.append(f'<circle cx="{x:.1f}" cy="{line_y}" r="6" fill="none" stroke="{CREAM}" '
+                    f'stroke-width="1.4" stroke-dasharray="3 2"/>')
+        tx = max(x, x0 + 30)
+        if all(abs(tx - other) >= 70 for other in labeled_x):
+            labeled_x.append(tx)
+            anchor = "middle" if tx == x else "start"
+            body.append(f'<text x="{tx - (12 if anchor == "start" else 0):.1f}" y="{line_y + 36}" text-anchor="{anchor}" '
+                        f'font-family="Space Grotesk, sans-serif" font-weight="600" font-size="19" fill="{CREAM}">{name}</text>')
+            body.append(f'<text x="{tx - (12 if anchor == "start" else 0):.1f}" y="{line_y + 60}" text-anchor="{anchor}" '
+                        f'font-family="Inter, sans-serif" font-size="15" fill="{CREAM}" opacity="0.65">{nice_number(au)} au</text>')
+    x = x_of(a)
+    anchor = "start" if x < x0 + 40 else ("end" if x > x1 - 40 else "middle")
+    body.append(planet_disc(planet, x, line_y, 9, key, ring=False))
+    body.append(f'<text x="{x:.1f}" y="{line_y - 36}" text-anchor="{anchor}" font-family="Space Grotesk, sans-serif" '
+                f'font-weight="700" font-size="21" fill="{RED}">{escape(planet.get("name") or "")}</text>')
+    body.append(f'<text x="{x:.1f}" y="{line_y - 16}" text-anchor="{anchor}" font-family="Inter, sans-serif" '
+                f'font-size="15" fill="{CREAM}" opacity="0.8">{nice_number(a)} au</text>')
+    shown = ", ".join(f"{name} {nice_number(au)} au" for name, au in references)
+    label = (f"{planet.get('name')}'s orbit, {nice_number(a)} au from its star, drawn to scale on one line "
+             f"with the orbits of the Sun's planets: {shown}. {NOT_A_PHOTO}.")
+    return svg(width, height, label, "".join(body), "art-orbit-scale")
 
 
 # ---------------------------------------------------------------------------

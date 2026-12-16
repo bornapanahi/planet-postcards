@@ -16,9 +16,9 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 ![A planet page for TRAPPIST-1 e: its stamp, its quick facts and a two-sentence summary on the back of the postcard](screenshots/planet-page.png)
 
-**See how we know.** Every number has a "How do we know this?" note that names the technique behind it. A transit measured the radius. The star's wobble gave a minimum mass. Transit timing weighed it. The notes are written by hand and picked from NASA's records of which techniques have detected each planet. When those records can't say which technique produced a value, the note says so and points to the source study instead of guessing.
+**See how we know.** Every number has a "How do we know this?" note that names the technique behind it. A transit measured the radius. The star's wobble gave a minimum mass. Transit timing weighed it. The notes are written by hand and picked from NASA's records of which techniques have detected each planet. When those records can't say which technique produced a value, the note says so and points to the source study instead of guessing. Each section opens with its lead fact beside a drawing made from the data: the planet next to Earth and Jupiter at true scale, its orbit on one line with the Sun's planets, and its star next to the Sun.
 
-![TRAPPIST-1 e's radius, mass, density and temperature, each with its "How do we know this?" note open](screenshots/how-we-know.png)
+![TRAPPIST-1 e's radius beside a true-scale drawing of it next to Earth and Jupiter, then its mass and density, each with its "How do we know this?" note open](screenshots/how-we-know.png)
 
 **Go there yourself.** Every planet page has a "You on that planet" section. Type your weight and age and see what you'd weigh there (from its surface gravity, worked out from NASA's mass and radius), how old you'd be in its years, and how long the trip takes at the speed of light, aboard the Parker Solar Probe, aboard Voyager 1 and by passenger jet. The sums run in your browser, so nothing you type is sent or saved. Where NASA has no mass, radius, year or distance, that part says unknown.
 
