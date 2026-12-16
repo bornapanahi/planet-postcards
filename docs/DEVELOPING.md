@@ -50,7 +50,7 @@ planet-postcards/
 │   ├── test_how.py          tests for the "How do we know this?" notes, on the page, in the API and for the AI
 │   ├── sample_pscomppars.csv  a tiny made-up sample file used by the tests
 │   └── sample_weird.csv     made-up planets that each win one record or weird entry
-├── tools/share-image.html  the design of the link-preview picture (static/img/share-card.jpg)
+├── tools/make_share_card.py  remakes static/img/share-card.jpg, the backup of the link-preview picture
 ├── data/                    planets.db and raw downloads go here (not in Git)
 ├── docs/DEVELOPING.md       these notes
 ├── screenshots/             the pictures in the README

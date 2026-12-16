@@ -46,6 +46,10 @@ BUILT_WITH = [
                       "its radius), orbit diagrams to scale, size line-ups and star colors from "
                       "surface temperature. Drawn on the server, so there are no image files to "
                       "download."),
+    ("Link previews", "Shareable postcard pictures (1200 x 630 PNG) for every planet and for the "
+                      "site itself, drawn as SVG in Python and turned into PNG with resvg, with "
+                      "the current NASA values, planet count and refresh date. Cached in memory "
+                      "and with ETags, so each is drawn once per data refresh."),
     ("Testing", "Automated tests with Python's unittest, run against a small sample database."),
     ("Hosting", "Render, with the gunicorn web server. Every push to GitHub redeploys the site, "
                 "each deploy rebuilds the database from fresh NASA data, and a health check "

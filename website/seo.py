@@ -23,12 +23,13 @@ This file holds:
 """
 
 import os
+import sqlite3
 from xml.sax.saxutils import escape
 
 from flask import (Blueprint, Response, current_app, render_template, request,
                    send_from_directory, url_for)
 
-from . import aliases, api, db, directory
+from . import aliases, api, db, directory, postcard
 from .systems import MIN_PLANETS, system_slug, title as system_title
 
 # Where the site lives once it's online. A different address (for example a
@@ -420,6 +421,22 @@ def favicon():
 # Plugging it all into the app
 # ---------------------------------------------------------------------------
 
+# What the site card shows, in words (og:image:alt).
+SITE_CARD_ALT = ("Planet Postcards: Real planets. Real data. Wish you were there. "
+                 "Postage stamp illustrations of three exoplanets, drawn from NASA data, not photos.")
+
+
+def site_card_version():
+    """A short code that changes with the site card's design and with
+    every data refresh, for the ?v= part of its address. Error pages are
+    drawn even when the database is missing, so that case gets a code too."""
+    try:
+        refresh = db.get_refresh()
+    except (db.NoDataError, sqlite3.Error):
+        refresh = None
+    return postcard.site_etag(refresh)[:10]
+
+
 def init_app(app):
     app.config.setdefault("SITE_URL", os.environ.get("SITE_URL", DEFAULT_SITE_URL))
     # Google Search Console proves we own the site by asking for one <meta>
@@ -434,8 +451,11 @@ def init_app(app):
     def add_share_info():
         return {"site_url": site_url, "canonical_url": canonical_url,
                 "google_site_verification": current_app.config["GOOGLE_SITE_VERIFICATION"],
-                "share_image_url": site_url() + url_for("static", filename="img/share-card.jpg"),
-                "share_image_alt": None}
+                # The site card is drawn from the data (pages.site_card). The
+                # ?v= part changes with the design and each data refresh, so
+                # social sites that keep pictures by address fetch the new one.
+                "share_image_url": site_url() + url_for("pages.site_card", v=site_card_version()),
+                "share_image_alt": SITE_CARD_ALT}
 
     # Version numbers on static files: url_for("static", filename="css/style.css")
     # becomes /static/css/style.css?v=1765678901 (the time the file last

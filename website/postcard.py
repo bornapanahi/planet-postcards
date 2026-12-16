@@ -46,9 +46,11 @@ log = logging.getLogger("website")
 
 WIDTH, HEIGHT = 1200, 630
 
-# Change this when the design changes, so browsers and social sites fetch
-# the new picture instead of keeping the old one (it's part of the ETag).
-DESIGN_VERSION = "1"
+# Change these when a design changes, so browsers and social sites fetch
+# the new picture instead of keeping the old one (they're part of the ETag,
+# and the site card's version is also part of its web address).
+DESIGN_VERSION = "1"          # the planet postcards
+SITE_DESIGN_VERSION = "2"     # the site-wide card (1 was the fixed JPEG)
 
 FONT_DIR = os.path.join(os.path.dirname(__file__), "fonts")
 FONT_FILES = [os.path.join(FONT_DIR, name) for name in
@@ -385,6 +387,73 @@ def card_svg(planet, page, refresh):
 
 
 # ---------------------------------------------------------------------------
+# The site-wide card (home page and every page that isn't a planet)
+# ---------------------------------------------------------------------------
+
+# The three planets on the site's own card, left to right, back to front:
+# a cool, a scorching and a temperate world, so the stamps show the color
+# range. Any that are missing from the data (renamed, or in the tests' small
+# database) are replaced by other planets with a known size and temperature.
+SITE_CARD_PLANETS = ["kepler-186-f", "wasp-121-b", "trappist-1-e"]
+LIGHT = "#ECEAF2"        # the site's text color on dark space
+SOFT = "#C9C6D6"         # its quieter text color
+
+
+def site_card_planets():
+    planets = [p for p in (db.get_planet(slug) for slug in SITE_CARD_PLANETS) if p]
+    if len(planets) < len(SITE_CARD_PLANETS):
+        taken = {p["slug"] for p in planets}
+        rows = db.get_db().execute(
+            "SELECT * FROM planets WHERE radius_earth IS NOT NULL AND temperature_k IS NOT NULL "
+            "ORDER BY name LIMIT 10").fetchall()
+        planets += [dict(row) for row in rows if row["slug"] not in taken]
+    return planets[:len(SITE_CARD_PLANETS)]
+
+
+def _placed_stamp(planet, x, y, scale, turn):
+    """One planet's stamp, shrunk, turned a little and dropped at (x, y),
+    with a hard shadow under it."""
+    body, _label = art.stamp_parts(planet)
+    w, h = art.STAMP_W * scale, art.STAMP_H * scale
+    return (f'<g transform="translate({x} {y}) rotate({turn} {w / 2:.1f} {h / 2:.1f}) scale({scale})">'
+            f'<rect x="6" y="12" width="{art.STAMP_W}" height="{art.STAMP_H}" fill="#000" fill-opacity="0.35"/>'
+            f'{body}</g>')
+
+
+def site_card_svg(planets, refresh):
+    """The site's own link-preview picture: the tagline on dark space and
+    three planet stamps. With `refresh` it also gives the planet count and a
+    postmark with the refresh date; without it (the fixed fallback picture,
+    static/img/share-card.jpg) it leaves both out, since a fixed picture
+    can't keep a number up to date."""
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" '
+           f'viewBox="0 0 {WIDTH} {HEIGHT}">', _background()]
+
+    # ---- Left: the name, the tagline and the address ----
+    out.append(f'<rect x="80" y="89" width="26" height="26" rx="2" fill="{RED}"/>')
+    out.append(_text(118, 110, SITE_NAME.upper(), 19, "heading", LIGHT, spacing=2.6))
+    for i, (line, color) in enumerate([("Real planets.", LIGHT), ("Real data.", LIGHT),
+                                       ("Wish you", RED), ("were there.", RED)]):
+        out.append(_text(78, 206 + i * 70, line, 64, "heading", color))
+    count = refresh and refresh.get("planet_count")
+    lines = (["Every confirmed world beyond our sun:", f"all {count:,} of them, from NASA's archive."]
+             if count else ["Every confirmed world beyond our sun,", "from the NASA Exoplanet Archive."])
+    for i, line in enumerate(lines):
+        out.append(_text(80, 478 + i * 34, line, 26, "body", SOFT))
+    out.append(_text(80, 580, "planet-postcards.onrender.com", 22, "body-bold", RED))
+
+    # ---- Right: the stamps, fanned out, and the postmark ----
+    for planet, (x, y, scale, turn) in zip(planets, [(640, 120, 0.74, -10), (930, 70, 0.74, 8),
+                                                     (772, 196, 0.86, -1)]):
+        out.append(_placed_stamp(planet, x, y, scale, turn))
+    # The postmark in cream ink, so it shows on dark space.
+    out.append(_postmark(1080, 470, refresh).replace(INK_RED, PAPER))
+
+    out.append('</svg>')
+    return "".join(out)
+
+
+# ---------------------------------------------------------------------------
 # SVG -> PNG
 # ---------------------------------------------------------------------------
 
@@ -427,3 +496,18 @@ def _cached_png(slug, etag):
 
 def planet_png(slug, etag):
     return _cached_png(slug, etag)
+
+
+def site_etag(refresh):
+    stamp = refresh["downloaded_at"] if refresh else "none"
+    return hashlib.sha1(f"(site)|{stamp}|{SITE_DESIGN_VERSION}".encode()).hexdigest()[:20]
+
+
+@lru_cache(maxsize=2)
+def _cached_site_png(etag):
+    """The site-wide card, drawn once per data refresh (per worker)."""
+    return svg_to_png(site_card_svg(site_card_planets(), db.get_refresh()))
+
+
+def site_png(etag):
+    return _cached_site_png(etag)
