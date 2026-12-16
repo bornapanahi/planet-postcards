@@ -20,6 +20,10 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 ![TRAPPIST-1 e's radius, mass, density and temperature, each with its "How do we know this?" note open](screenshots/how-we-know.png)
 
+**Go there yourself.** Every planet page has a "You on that planet" section. Type your weight and age and see what you'd weigh there (from its surface gravity, worked out from NASA's mass and radius), how old you'd be in its years, and how long the trip takes at the speed of light, aboard the Parker Solar Probe, aboard Voyager 1 and by passenger jet. The sums run in your browser, so nothing you type is sent or saved. Where NASA has no mass, radius, year or distance, that part says unknown.
+
+![You on TRAPPIST-1 e: 57.2 kg instead of 70, 1,796 years old instead of 30, and 40.5 years away at light speed](screenshots/you-on-that-planet.png)
+
 **Surprise me.** One click, one random world out of all 6,477.
 
 **Explore.** Opens on the nearest planets first. Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.

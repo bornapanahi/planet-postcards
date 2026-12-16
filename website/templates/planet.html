@@ -110,6 +110,9 @@
     </div>
   </section>
   {% if loop.first %}{{ ask_box() }}{% endif %}
+  {# Your weight, age and the trip there, right after the planet's year
+     and orbit: the numbers they're worked out from are just above. #}
+  {% if loop.index == 2 %}{% include "_you.html" %}{% endif %}
   {% endfor %}
 
   {# ---- The rest of its star system: links to the other planets NASA
@@ -153,5 +156,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/you.js') }}" defer></script>
 {% if ask_enabled %}<script src="{{ url_for('static', filename='js/ask.js') }}" defer></script>{% endif %}
 {% endblock %}

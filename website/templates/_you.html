@@ -1,0 +1,124 @@
+{#
+  "You on that planet" (see website/you.py): your weight, your age and the
+  trip there. Included in planet.html, so it sees `planet`, `you`,
+  `status_labels`.
+
+  The page is complete without JavaScript: it shows an example visitor
+  (70 kg, 30 years old). static/js/you.js un-hides the "I weigh ..." line
+  and redoes the sums in the browser as the visitor types. The inputs have
+  no `name` and the form has no address to send to, so nothing typed here
+  ever leaves the browser.
+#}
+{% set w, a, t = you.weight, you.age, you.trip %}
+
+{# One result's label, source and notes: the same parts as a fact card. #}
+{% macro you_notes(fact) %}
+  {% if fact.detail %}<p class="fact-detail">{{ fact.detail }}</p>{% endif %}
+  {% if fact.explain %}<p class="fact-explain">{{ fact.explain }}</p>{% endif %}
+  {% if fact.status != "unknown" %}
+  <p class="fact-source">Source:
+    {% if fact.source_url %}<a href="{{ fact.source_url }}" rel="noopener">{{ fact.source_name }}</a>{% else %}{{ fact.source_name }}{% endif %}
+  </p>
+  {% endif %}
+  {% set how = fact.how if fact.status != "unknown" else None %}
+  {% if fact.define or how %}
+  <details class="fact-more">
+    <summary>{% if fact.define and how %}What is this? How do we know?{% elif how %}How do we know this?{% else %}What is this?{% endif %}</summary>
+    {% if fact.define %}<p class="fact-define">{% if how %}<strong>What is this?</strong> {% endif %}{{ fact.define }}</p>{% endif %}
+    {% if how %}<p class="fact-how">{% if fact.define %}<strong>How do we know this?</strong> {% endif %}{{ how }}</p>{% endif %}
+  </details>
+  {% endif %}
+{% endmacro %}
+
+<section class="fact-section you" id="you" aria-labelledby="you-title"
+         data-gravity="{{ w.gravity if w.gravity is not none else '' }}"
+         data-minimum="{{ 'true' if w.minimum else '' }}"
+         data-period-days="{{ a.period if a.period is not none else '' }}">
+  <h2 id="you-title">You on {{ planet.name }}</h2>
+  <p class="you-lead">Pack a bag. Here is what {{ planet.name }} would do to your weight, your age and your calendar,
+    worked out from the same NASA numbers as the rest of this page.</p>
+
+  <div class="you-card paper">
+    <form class="you-form" hidden onsubmit="return false">
+      <p class="you-sentence">
+        <label for="you-weight">I weigh</label>
+        <input id="you-weight" type="number" inputmode="decimal" min="1" max="1000" step="any"
+               value="70" autocomplete="off" aria-describedby="you-privacy">
+        <label class="visually-hidden" for="you-unit">Unit</label>
+        <select id="you-unit">
+          <option value="kg">kg</option>
+          <option value="lb">lb</option>
+        </select>
+        <label for="you-age">and I'm</label>
+        <input id="you-age" type="number" inputmode="decimal" min="0" max="150" step="any"
+               value="30" autocomplete="off" aria-describedby="you-privacy">
+        <span>years old.</span>
+      </p>
+      <p class="you-privacy" id="you-privacy">Worked out in your browser. Nothing you type is sent anywhere or saved.</p>
+    </form>
+
+    <div class="you-grid" aria-live="polite">
+
+      {# ---- Weight ---- #}
+      <div class="you-result fact-{{ w.fact.status }}">
+        <div class="fact-top">
+          <h3>Your weight</h3>
+          <span class="badge badge-{{ w.fact.status }}" title="{{ w.fact.status_note }}">{{ status_labels[w.fact.status] }}</span>
+        </div>
+        {% if w.gravity is not none %}
+        <p class="you-big"><span data-you="weight-intro">Someone who weighs 70 kg on Earth would weigh</span>
+          <strong><span data-you="weight">{{ "at least " if w.minimum }}{{ w.example }}</span> <span data-you="unit">kg</span></strong> on {{ planet.name }}</p>
+        <p class="fact-headline">{{ w.fact.headline }}</p>
+        {{ you_notes(w.fact) }}
+        {% if w.caveat %}<p class="you-caveat">{{ w.caveat }}</p>{% endif %}
+        {% if w.jump %}<p class="you-aside">{{ w.jump }}</p>{% endif %}
+        {% else %}
+        <p class="fact-headline">{{ w.fact.headline }}</p>
+        {% endif %}
+      </div>
+
+      {# ---- Age ---- #}
+      <div class="you-result fact-{{ a.fact.status }}">
+        <div class="fact-top">
+          <h3>Your age</h3>
+          <span class="badge badge-{{ a.fact.status }}" title="{{ a.fact.status_note }}">{{ status_labels[a.fact.status] }}</span>
+        </div>
+        {% if a.period is not none %}
+        <p class="you-big"><span data-you="age-intro">A 30-year-old would be</span>
+          <strong><span data-you="age">{{ a.example }}</span></strong> in {{ planet.name }} years</p>
+        <p class="fact-headline">{{ a.fact.headline }}</p>
+        {{ you_notes(a.fact) }}
+        {% else %}
+        <p class="fact-headline">{{ a.fact.headline }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ---- The trip ---- #}
+    <div class="you-trip fact-{{ t.fact.status }}">
+      <div class="fact-top">
+        <h3>Getting there</h3>
+        <span class="badge badge-{{ t.fact.status }}" title="{{ t.fact.status_note }}">{{ status_labels[t.fact.status] }}</span>
+      </div>
+      <p class="fact-headline">{{ t.fact.headline }}</p>
+      {% if t.fact.detail %}<p class="fact-detail">{{ t.fact.detail }}</p>{% endif %}
+      {% if t.fact.explain %}<p class="fact-explain">{{ t.fact.explain }}</p>{% endif %}
+      {% if t.trips %}
+      <table class="you-trips">
+        <caption class="visually-hidden">How long the trip to {{ planet.name }} takes at real speeds</caption>
+        <thead><tr><th scope="col">Going by</th><th scope="col">Speed</th><th scope="col">The trip takes</th></tr></thead>
+        <tbody>
+          {% for trip in t.trips %}
+          <tr class="trip-{{ trip.key }}">
+            <th scope="row">{{ trip.name }}<span class="trip-note">{{ trip.note }}</span></th>
+            <td class="trip-speed">{{ trip.speed }}</td>
+            <td class="trip-time"><strong>{{ trip.time }}</strong>{% if trip.aside %}<span class="trip-note">{{ trip.aside }}</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {{ you_notes(dict(t.fact, detail=None, explain=None)) }}
+    </div>
+  </div>
+</section>

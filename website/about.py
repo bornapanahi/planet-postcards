@@ -13,7 +13,7 @@ Plain functions and lists, no Flask, so they're easy to test.
 
 from pipeline.update_data import MIN_EXPECTED_PLANETS
 
-from . import api
+from . import api, you
 from .facts import (DISCOVERY_METHODS, EARTH_DENSITY, JUPITER_MASS_IN_EARTHS,
                     JUPITER_RADIUS_IN_EARTHS, LIGHT_YEARS_PER_PARSEC,
                     SUN_TEMPERATURE_K, build_planet_page)
@@ -129,6 +129,25 @@ def formulas():
             ],
         },
         {
+            "title": "You on that planet (planet pages)",
+            "rows": [
+                ("Surface gravity, in Earth g",
+                 "mass in Earth masses ÷ (radius in Earth radii)²"),
+                ("Surface gravity, in m/s²", f"gravity in Earth g × {you.STANDARD_GRAVITY}"),
+                ("Your weight there", "your weight on Earth × gravity in Earth g "
+                 "(worked out in your browser; nothing you type is sent or saved)"),
+                ("Your age there",
+                 f"your age in Earth years × {you.DAYS_PER_YEAR} ÷ orbital period in days"),
+                ("How high a jump goes",
+                 f"{you.EARTH_JUMP_CM} cm ÷ gravity in Earth g (shown for planets under "
+                 f"{you.NO_SURFACE_RADIUS} Earth radii, the ones that might have ground)"),
+                ("Travel time", f"distance in light-years × {fmt(you.KM_PER_LIGHT_YEAR)} km ÷ "
+                 f"speed in km/s ÷ {fmt(int(you.SECONDS_PER_YEAR))} s per year"),
+                ("The speeds", "; ".join(f"{s['name']} {fmt(s['km_s'])} km/s" for s in you.SPEEDS)),
+                ("Human generations", f"years ÷ {you.YEARS_PER_GENERATION}"),
+            ],
+        },
+        {
             "title": "Worked out on the Weird worlds page",
             "rows": [
                 ("Average orbital speed",
@@ -180,6 +199,10 @@ EXTRA_TERMS = {
                 "star's light. How much light it blocks gives the planet's size compared with its star."),
     "Disputed": ("NASA flags a planet as disputed (controversial) when published studies disagree "
                  "on whether it exists. Disputed planets never hold a record on this site."),
+    "Surface gravity": ("How hard a planet pulls on things at its surface, compared with "
+                        "Earth's pull (1 g). It grows with the planet's mass and shrinks with "
+                        "the square of its radius."),
+    "Light-year": "The distance light travels in one year: about 9.46 trillion km.",
     "Kelvin (K)": "The temperature scale that starts at absolute zero. 0 °C is 273.15 K.",
 }
 

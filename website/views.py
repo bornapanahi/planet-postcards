@@ -10,7 +10,7 @@ import json
 from flask import (Blueprint, abort, make_response, redirect, render_template,
                    request, url_for)
 
-from . import about as about_info, api, art, db, directory, explore as ex, highlights, systems, weird
+from . import about as about_info, api, art, db, directory, explore as ex, highlights, systems, weird, you
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
@@ -106,6 +106,7 @@ def planet(slug):
     return render_template("planet.html", planet=planet, page=page, color=color,
                            status_labels=STATUS_LABELS, siblings=siblings, trail=trail,
                            system_url=siblings and trail[-1][1],
+                           you=you.build(planet, highlights.today_utc().year),
                            title=seo.planet_title(planet), summary=summary,
                            share_text=seo.planet_share_text(planet, page),
                            schema=seo.planet_schema(planet, page, summary, trail))
