@@ -63,6 +63,18 @@ class ProviderChoiceTests(unittest.TestCase):
                "AI_PROVIDER": "groq", "AI_FALLBACK": "off"}
         self.assertEqual([p.name for p in ai.providers_from_env(env)], ["groq"])
 
+    def test_cloudflare_gemma_has_thinking_off_and_room_to_answer(self):
+        cloudflare = ai.providers_from_env({"CLOUDFLARE_ACCOUNT_ID": " acc \n",
+                                            "CLOUDFLARE_API_TOKEN": " tok "})[0]
+        self.assertEqual(cloudflare.extra, {"chat_template_kwargs": {"enable_thinking": False}})
+        self.assertGreater(cloudflare.max_tokens, ai.MAX_ANSWER_TOKENS)
+        # Stray spaces from copy-paste are trimmed.
+        self.assertIn("/accounts/acc/ai/v1/", cloudflare.url)
+        self.assertEqual(cloudflare.api_key, "tok")
+        other = ai.providers_from_env({"CLOUDFLARE_ACCOUNT_ID": "a", "CLOUDFLARE_API_TOKEN": "t",
+                                       "CLOUDFLARE_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"})[0]
+        self.assertEqual(other.extra, {})
+
     def test_model_can_be_changed_without_code(self):
         env = {"GROQ_API_KEY": "gk", "GROQ_MODEL": "some/other-model"}
         self.assertEqual(ai.providers_from_env(env)[0].model, "some/other-model")
@@ -100,6 +112,51 @@ class OpenAICompatibleTests(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", return_value=chat_reply("   ")):
             with self.assertRaises(ai.ProviderError):
                 self.provider.ask("RULES", QUESTION)
+
+    def test_sends_a_user_agent(self):
+        with mock.patch("urllib.request.urlopen", return_value=chat_reply("Hi")) as urlopen:
+            self.provider.ask("RULES", QUESTION)
+        self.assertEqual(urlopen.call_args.args[0].get_header("User-agent"), ai.USER_AGENT)
+
+    def test_failures_are_sorted_into_kinds(self):
+        for status, kind in [(401, ai.MISCONFIGURED), (403, ai.MISCONFIGURED), (400, ai.MISCONFIGURED),
+                             (429, ai.LIMIT), (500, ai.DOWN), (503, ai.DOWN)]:
+            body = io.BytesIO(json.dumps({"errors": [{"code": 10000, "message": "Authentication error"}]}).encode())
+            error = urllib.error.HTTPError("u", status, "x", {}, body)
+            with mock.patch("urllib.request.urlopen", side_effect=error):
+                with self.assertRaises(ai.ProviderError) as caught:
+                    self.provider.ask("RULES", QUESTION)
+            self.assertEqual(caught.exception.kind, kind)
+            self.assertIn(f"HTTP {status}", str(caught.exception))
+            self.assertIn("10000", str(caught.exception))
+            # Codes only: the provider's message text stays out of the log.
+            self.assertNotIn("Authentication error", str(caught.exception))
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError()):
+            with self.assertRaises(ai.ProviderError) as caught:
+                self.provider.ask("RULES", QUESTION)
+        self.assertEqual(caught.exception.kind, ai.DOWN)
+
+    def test_thinking_only_reply_is_a_bad_reply(self):
+        reply = FakeResponse(json.dumps({"choices": [{"message": {"content": None, "reasoning_content": "hmm"},
+                                                      "finish_reason": "length"}]}).encode())
+        with mock.patch("urllib.request.urlopen", return_value=reply):
+            with self.assertRaises(ai.ProviderError) as caught:
+                self.provider.ask("RULES", QUESTION)
+        self.assertEqual(caught.exception.kind, ai.BAD_REPLY)
+        self.assertIn("length", str(caught.exception))
+
+    def test_settings_problems_are_logged_as_errors(self):
+        class Misconfigured:
+            name = "cf"
+
+            def ask(self, system_prompt, question):
+                raise ai.ProviderError("cf [misconfigured] answered HTTP 401", ai.MISCONFIGURED)
+
+        with self.assertLogs("website.ai", level="WARNING") as logs:
+            with self.assertRaises(ai.ProviderError):
+                ai.ask([Misconfigured(), BrokenProvider()], "Planet: X", QUESTION)
+        self.assertTrue(logs.output[0].startswith("ERROR") and "settings problem" in logs.output[0])
+        self.assertTrue(logs.output[1].startswith("WARNING"))
 
     def test_falls_back_to_the_next_provider(self):
         answer, name = ai.ask([BrokenProvider(), ai.FakeProvider()], "Planet: X", QUESTION)

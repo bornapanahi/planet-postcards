@@ -74,6 +74,10 @@ def create_app(test_config=None):
     # the terminal and in Render's Logs tab. Tests stay quiet.
     if not app.config.get("TESTING"):
         logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+        # One line at start-up saying which AI providers have keys (names
+        # only), so the Logs tab shows whether Render's settings were read.
+        names = ", ".join(p.name for p in app.config["AI_PROVIDERS"]) or "none (box hidden)"
+        logging.getLogger(__name__).info("ask: AI providers ready: %s", names)
 
     if app.config["TRUST_PROXY"]:
         # Trust exactly one proxy (Render's) in front of us.
