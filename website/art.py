@@ -214,11 +214,11 @@ def star_disc(temperature_k, cx, cy, r, glow=True):
     out = []
     if glow:
         for scale, opacity in [(2.1, 0.08), (1.65, 0.13), (1.3, 0.22)]:
-            out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * scale:.1f}" fill="{color}" opacity="{opacity}"/>')
+            out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * scale:.1f}" fill="{color}" fill-opacity="{opacity}"/>')
     out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{color}"/>')
     # A lighter core, offset like a second ink layer.
     core = hex_color(mix(star_rgb(temperature_k), (0xFF, 0xFF, 0xF4), 0.55))
-    out.append(f'<circle cx="{cx - r * 0.12:.1f}" cy="{cy - r * 0.12:.1f}" r="{r * 0.62:.1f}" fill="{core}" opacity="0.7"/>')
+    out.append(f'<circle cx="{cx - r * 0.12:.1f}" cy="{cy - r * 0.12:.1f}" r="{r * 0.62:.1f}" fill="{core}" fill-opacity="0.7"/>')
     return "".join(out)
 
 
@@ -231,7 +231,7 @@ def starfield(rng, x0, y0, x1, y1, count, avoid=()):
         if any((x - ax) ** 2 + (y - ay) ** 2 < (ar + 6) ** 2 for ax, ay, ar in avoid):
             continue
         size = rng.choice([0.7, 0.7, 1.0, 1.4])
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size}" fill="{CREAM}" opacity="{rng.uniform(0.35, 0.9):.2f}"/>')
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size}" fill="{CREAM}" fill-opacity="{rng.uniform(0.35, 0.9):.2f}"/>')
     return "".join(out)
 
 
@@ -628,6 +628,14 @@ def planet_stamp(planet, css_class="art-stamp planet-stamp", heading=None):
     `heading` replaces the line under the name (Record breakers uses it to
     name the record).
     """
+    body, label = stamp_parts(planet, heading)
+    return svg(STAMP_W, STAMP_H, label, body, css_class)
+
+
+def stamp_parts(planet, heading=None):
+    """The drawing inside a planet's stamp and its description, as
+    (svg_body, label). planet_stamp() wraps them for a web page; the
+    share postcard (postcard.py) places the same drawing on its card."""
     name = planet["name"]
     key = uid("pstamp", planet.get("slug") or name)
     rng = seeded(name + " stamp")
@@ -647,7 +655,7 @@ def planet_stamp(planet, css_class="art-stamp planet-stamp", heading=None):
     # Its star, peeking in from the top right as stepped rings of glow.
     star = hex_color(star_rgb(planet.get("star_temperature_k")))
     for ring_r, opacity in [(118, 0.10), (92, 0.17), (66, 0.28), (40, 0.5)]:
-        body.append(f'<circle cx="290" cy="8" r="{ring_r}" fill="{star}" opacity="{opacity}"/>')
+        body.append(f'<circle cx="290" cy="8" r="{ring_r}" fill="{star}" fill-opacity="{opacity}"/>')
     body.append(starfield(rng, 22, 22, 278, 260, 46, avoid=[(cx, cy, r + 4), (290, 8, 120)]))
     body.append(planet_disc(planet, cx, cy, r, key))
     value = "? K" if t is None else f"{exact(t if t < 10 else round(t))} K"
@@ -665,16 +673,16 @@ def planet_stamp(planet, css_class="art-stamp planet-stamp", heading=None):
             if planet.get("radius_is_calculated"):
                 heading += " (est.)"
     body.append(f'<text x="22" y="314" font-family="Inter, sans-serif" font-size="12" fill="{INK}" '
-                f'opacity="0.8">{escape(heading)}</text>')
+                f'fill-opacity="0.8">{escape(heading)}</text>')
     body.append(f'<rect x="22" y="326" width="34" height="3" fill="{RED}"/>')
     body.append(f'<text x="278" y="350" text-anchor="end" font-family="Inter, sans-serif" font-size="7" '
-                f'letter-spacing="1" fill="{INK}" opacity="0.65">{NOT_A_PHOTO.upper()}</text>')
+                f'letter-spacing="1" fill="{INK}" fill-opacity="0.65">{NOT_A_PHOTO.upper()}</text>')
     body.append('</g>')
     temp_words = "an unknown temperature" if t is None else f"about {exact(t if t < 10 else round(t))} K"
     size_words = "unknown size" if band is None else f"{nice_number(radius)} times Earth's radius"
     label = (f"Stamp illustration of {name}: colored by {temp_words}, drawn at {size_words}. "
              f"{NOT_A_PHOTO}.")
-    return svg(STAMP_W, STAMP_H, label, "".join(body), css_class)
+    return "".join(body), label
 
 
 def planet_icon(planet, size=40, key=None):

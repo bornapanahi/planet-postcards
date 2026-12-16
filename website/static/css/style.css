@@ -1718,3 +1718,33 @@ main:focus { outline: none; }   /* the skip link's target, not something to clic
 .aka { margin: -10px 0 18px; font-size: 0.95rem; line-height: 1.4; opacity: 0.8; }
 .system-hero .aka { margin: 8px 0 0; font-size: 1.05rem; }
 .alias-note { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
+/* ---- Send this postcard (planet pages, js/share.js) ----
+   A row of small outlined buttons under the postcard. */
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 18px 0 0;
+  font-size: 0.92rem;
+}
+.share-label { color: var(--muted); margin-right: 2px; }
+.share-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.share-button:hover { background: var(--accent); color: var(--bg); }
+.share-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.share-button[hidden] { display: none; }
+.share-status { color: var(--measured); font-size: 0.88rem; }

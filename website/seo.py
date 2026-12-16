@@ -434,7 +434,8 @@ def init_app(app):
     def add_share_info():
         return {"site_url": site_url, "canonical_url": canonical_url,
                 "google_site_verification": current_app.config["GOOGLE_SITE_VERIFICATION"],
-                "share_image_url": site_url() + url_for("static", filename="img/share-card.jpg")}
+                "share_image_url": site_url() + url_for("static", filename="img/share-card.jpg"),
+                "share_image_alt": None}
 
     # Version numbers on static files: url_for("static", filename="css/style.css")
     # becomes /static/css/style.css?v=1765678901 (the time the file last

@@ -6,15 +6,19 @@ Every page of the site is added here.
 """
 
 import json
+import logging
+import os
 
-from flask import (Blueprint, abort, make_response, redirect, render_template,
+from flask import (Blueprint, abort, current_app, make_response, redirect, render_template,
                    request, url_for)
 
 from . import about as about_info, aliases, api, art, db, directory, discovered, explore as ex, highlights, systems, weird, you
 from .facts import STATUS_LABELS, build_planet_page, nasa_page_url, quick_facts
 
 from . import charts as chart_data
-from . import seo
+from . import postcard, seo
+
+log = logging.getLogger("website")
 
 pages = Blueprint("pages", __name__)
 
@@ -118,7 +122,45 @@ def planet(slug):
                            leads=planet_leads(planet, page),
                            title=seo.planet_title(planet), summary=summary,
                            share_text=seo.planet_share_text(planet, page),
+                           share_image_url=seo.site_url() + url_for("pages.planet_postcard", slug=slug),
+                           share_image_alt=postcard.alt_text(planet, page),
                            schema=seo.planet_schema(planet, page, summary, trail))
+
+
+@pages.route("/planet/<slug>/postcard.png")
+def planet_postcard(slug):
+    """The planet's shareable postcard picture (see postcard.py): its link
+    preview, and the image behind "Download postcard".
+
+    Browsers and social sites send back the ETag they got last time; if
+    nothing has changed (same planet, same data download, same design) the
+    answer is a tiny "304 Not Modified" and nothing is drawn. If drawing
+    fails, the site-wide preview picture is sent instead, so a shared link
+    never shows a broken image.
+    """
+    if db.get_planet(slug) is None:
+        abort(404)
+    etag = postcard.card_etag(slug, db.get_refresh())
+    if request.if_none_match.contains(etag):
+        response = make_response("", 304)
+    else:
+        try:
+            png = postcard.planet_png(slug, etag)
+        except postcard.RenderError as error:
+            log.warning("postcard: couldn't draw %s (%s); sent the fallback image", slug, error)
+            with open(os.path.join(current_app.static_folder, "img", "share-card.jpg"), "rb") as file:
+                response = make_response(file.read())
+            response.mimetype = "image/jpeg"
+            # Try again soon rather than keeping the fallback for a day.
+            response.headers["Cache-Control"] = "public, max-age=300"
+            return response
+        response = make_response(png)
+        response.mimetype = "image/png"
+        if request.args.get("download"):
+            response.headers["Content-Disposition"] = f'attachment; filename="planet-postcards-{slug}.png"'
+    response.set_etag(etag)
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
 
 
 def planet_leads(planet, page):

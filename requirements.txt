@@ -4,3 +4,7 @@ Flask>=3.1
 # gunicorn is the production web server that runs the site on Render
 # (Linux only: on Windows, keep using "flask --app website run").
 gunicorn>=23.0
+# resvg-py turns the planets' share postcards (SVG) into PNG pictures for
+# link previews (website/postcard.py). Ready-built for Linux, Windows and
+# Mac, with no system libraries to install.
+resvg-py>=0.5,<0.6

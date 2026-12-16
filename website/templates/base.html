@@ -25,9 +25,10 @@
   <meta property="og:image" content="{{ share_image_url }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Planet Postcards: Real planets. Real data. Wish you were there.">
+  <meta property="og:image:alt" content="{{ share_image_alt or 'Planet Postcards: Real planets. Real data. Wish you were there.' }}">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ share_image_url }}">
 
   {# The icon in the browser tab, on phone home screens, and the color of
      the browser's bar on phones. #}

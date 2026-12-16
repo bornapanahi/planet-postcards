@@ -118,6 +118,19 @@
     </div>
   </header>
 
+  {# ---- Share this postcard: the planet's postcard picture (postcard.py)
+       is its link preview. Without JavaScript only the download link
+       shows; share.js adds Share (where the browser has a share menu) and
+       Copy link. Nothing here loads anything from other sites. ---- #}
+  <div class="share" data-share-url="{{ canonical_url() }}" data-share-title="Greetings from {{ planet.name }}">
+    <span class="share-label">Send this postcard:</span>
+    <button type="button" class="share-button" data-share="native" hidden>Share&hellip;</button>
+    <button type="button" class="share-button" data-share="copy" hidden>Copy link</button>
+    <a class="share-button" href="{{ url_for('pages.planet_postcard', slug=planet.slug, download=1) }}"
+       download="planet-postcards-{{ planet.slug }}.png">Download image</a>
+    <span class="share-status" role="status" aria-live="polite"></span>
+  </div>
+
   {{ pc.legend() }}
 
   {% for section in page.sections %}
@@ -185,5 +198,6 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/you.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/share.js') }}" defer></script>
 {% if ask_enabled %}<script src="{{ url_for('static', filename='js/ask.js') }}" defer></script>{% endif %}
 {% endblock %}
