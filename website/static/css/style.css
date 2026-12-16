@@ -700,9 +700,55 @@ a.postcard:hover { border-color: var(--accent); color: var(--text); transform: t
 .badge-ai { color: var(--airmail-blue); margin-right: 6px; }
 .ask-error { margin: 0; color: var(--ink-red); font-weight: 500; }
 
+/* Voice: a rubber-stamp outline next to the Ask stamp. While it listens it
+   is inked in red, with a slow pulse, and its label says how to stop. */
+.ask-buttons { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ask-mic, .ask-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.ask-mic[hidden], .ask-listen[hidden] { display: none; }
+.ask-mic { padding: 9px 16px; font-size: 1rem; min-height: 44px; }
+.ask-mic svg, .ask-listen svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+.ask-mic svg rect, .ask-listen svg path:first-child { fill: currentColor; fill-opacity: 0.15; }
+.ask-mic:hover, .ask-listen:hover { color: var(--ink-red); border-color: var(--ink-red); }
+.ask-mic:focus-visible, .ask-listen:focus-visible { outline: 2px solid var(--ink-red); outline-offset: 2px; }
+.ask-mic:disabled { cursor: not-allowed; opacity: 0.5; }
+.ask-mic[aria-pressed="true"], .ask-listen[aria-pressed="true"] {
+  color: #fbf6ea;
+  background: var(--ink-red);
+  border-color: var(--ink-red);
+}
+.ask-mic[aria-pressed="true"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbf6ea;
+  animation: ask-pulse 1.2s ease-in-out infinite;
+}
+@keyframes ask-pulse { 50% { opacity: 0.25; transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) {
+  .ask-mic[aria-pressed="true"]::before { animation: none; }
+}
+.ask-voice-status { margin: 12px 0 0; font-size: 0.9rem; color: var(--ink); font-weight: 500; }
+.ask-voice-status.is-problem { color: var(--ink-red); }
+.ask-voice-note { margin: 12px 0 0; font-size: 0.78rem; line-height: 1.45; color: var(--ink-muted); max-width: 70ch; }
+.ask-listen { margin-top: 12px; padding: 5px 12px; font-size: 0.85rem; }
+
 @media (max-width: 640px) {
   .ask-card { padding: 20px 18px 22px; }
   .ask-chip { text-align: left; }
+  .ask-row { flex-wrap: wrap; row-gap: 10px; }
+  .ask-buttons { gap: 10px; flex-wrap: nowrap; }
 }
 
 /* ---- API docs ----

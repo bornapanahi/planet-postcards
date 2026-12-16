@@ -59,7 +59,10 @@ BUILT_WITH = [
                               "and say when they don't cover the question. Cloudflare Workers AI "
                               "answers, with Groq as a backup, behind one swappable adapter. "
                               "Fair-use limits are counted per visitor through a daily-salted hash, "
-                              "so no cookies, no sign-up, and no question is ever stored."),
+                              "so no cookies, no sign-up, and no question is ever stored. "
+                              "Visitors can also speak a question and hear the answer read "
+                              "aloud, through the browser's built-in Web Speech API, so no "
+                              "audio ever reaches the server."),
 ]
 
 REPO_URL = "https://github.com/bornapanahi/planet-postcards"

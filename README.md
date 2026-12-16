@@ -20,6 +20,8 @@ Live since December 2026. 6,477 planets, refreshed from the NASA Exoplanet Archi
 
 ![TRAPPIST-1 e's radius, mass, density and temperature, each with its "How do we know this?" note open](screenshots/how-we-know.png)
 
+**Ask about a planet.** Each planet page has a question box. The answer is written by an AI that is given only that planet's NASA facts, told to answer from them and to say when they don't cover the question. No sign-up, no cookies, and questions aren't stored. In browsers that support it (Chrome, Edge, Safari), you can also speak your question instead of typing it, and any browser that can talk can read the answer aloud. Both use the browser's built-in Web Speech API, so no audio reaches the site's server.
+
 **Surprise me.** One click, one random world out of all 6,477.
 
 **Explore.** Opens on the nearest planets first. Search every planet by name or star, filter by size, distance, discovery method and year, and sort by any of them.
@@ -57,7 +59,7 @@ Lists are paginated, can be filtered by size, distance, discovery method and yea
 
 ## Built with
 
-Python, Flask, SQLite, Jinja, hand-written HTML and CSS, SVG, JavaScript, Chart.js, unittest, GitHub Actions, Render and gunicorn.
+Python, Flask, SQLite, Jinja, hand-written HTML and CSS, SVG, JavaScript, the Web Speech API, Chart.js, Cloudflare Workers AI, unittest, GitHub Actions, Render and gunicorn.
 
 ## How it works
 
